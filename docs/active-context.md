@@ -6,6 +6,11 @@
 - **2026-10-14 sessiyaları (P2b–P4c)** `docs/archive/active-context-2026-10-14.md` faylına köçürülüb.
 - **2026-10-14 sessiyalarının qalanı** (minor-lar, hand-off, P5, P3c, P7) `docs/archive/active-context-2026-10-14.md` faylına köçürülüb (2026-10-17).
 
+### 2026-12-21: README ekran görüntüləri yeniləndi
+- **Nəticə:** 16 panel və 6 Center şəkli (`web/public/photo/`), hər birində mənalı alt mətn; "köhnə versiya" qeydi silindi. Yanvar şəkillərində real server IP-ləri vardı (git tarixçəsində qalır).
+- **Necə çəkilib:** panel — izolə konteynerlərdə real panel, control plane, PostgreSQL, WireGuard və nftables, demo məlumatla; host alətləri (`systemctl`, `fail2ban-client`, `apt`) və cihaz trafiki demo skriptlə. Center — real `index.html`, serverin bütün cavabları brauzerdə demo. IP-lər sənədləşmə aralıqlarındandır.
+- **Tapılıb, düzəldilməyib:** qaranlıq rejimdə bəzi mətnlər qara üzərində qaradır (`web/index.html`-də `body`-nin `dark:text-*` rəngi yoxdur): Cihazlar sayı, Audit hadisələri, "Quick Actions". 7 cihazlı şəbəkədə topologiya qutuları üst-üstə düşür.
+
 ### 2026-12-21: panel — rol adı və WebSocket qalığı
 - **Nəticə:** az mətnlərində Viewer hər yerdə "İzləyici"-dir (`settings.json`; test `roles.test.mjs`). `useWebSocket.ts`, store-dakı `recentEvents`/`addEvent`/`clearEvents`, WebSocket tipləri və `VITE_WS_URL` silindi: heç yerdə işlənmirdi, serverdə WebSocket marşrutu yoxdur.
 - **Yoxlanılıb:** tsc, vite, 131 test (1 ötürülüb), biome 0 (LF nüsxədə; CRLF checkout-da biome hər faylda format xətası verir).
@@ -23,7 +28,6 @@
 - **Qalan bələdçilər (ikinci commit):** server, Center və web DEVELOPER_GUIDE(_AZ), Center və web USER_GUIDE(_AZ) koda görə yenidən yazıldı; təfərrüat üçün `docs/`-a link verilir. CHANGELOG-a `[0.7.0]` və `[Unreleased]` əlavə olundu; 1.0.0/1.1.0 yalnız Center-in köhnə nömrələridir.
 - **Yoxlanılıb (skript):** API yolları OpenAPI ilə, Center marşrutları `server.js` ilə, ağaclardakı yollar, linklər, panel düymə adları locale faylları ilə, EN/AZ quruluşu.
 - **Tapılan kod məsələləri (düzəldilməyib):** Center `node server.js` ilə Install/Update edə bilmir (`PROJECT_ROOT` sabit `/project_root`).
-- **Davam:** ekran görüntüləri (yanvar) köhnədir.
 
 ### 2026-10-20: öz şəbəkələri olan rol + 100+ şəbəkə
 - **Tapşırıq:** rolun istifadəçisi mövcud şəbəkələrin heç birini görməsin, yalnız özünün yaratdıqlarını görsün; yaratma limiti olsun; ən azı 100 şəbəkə mümkün olsun.
@@ -249,6 +253,7 @@
 ## Son Dəyişikliklər
 | Tarix | Dəyişiklik | Fayllar | Səbəb |
 |---|---|---|---|
+| 2026-12-21 | README ekran görüntüləri hazırkı panel və Center-dən | web/public/photo/, README.md, README_AZ.md | Yanvar şəkilləri köhnə idi, real IP-lər görünürdü |
 | 2026-12-21 | Panel: Viewer = "İzləyici"; istifadəsiz WebSocket kodu silindi | web/src/{i18n/locales/az/settings.json,store,types,hooks}, web/tests/roles.test.mjs | İki fərqli ad; ölü kod |
 | 2026-12-21 | Center: ad yoxlaması, Prune mətni, konteyner düymələri | NovusGate Center/{server.js,lib/validate.js,modules/fail2ban.js,public/index.html,test/} | Ad yoxlanmadan shell-ə gedirdi; import yox idi |
 | 2026-12-21 | Qalan bələdçilər və CHANGELOG hazırkı sistemə uyğun | server/DEVELOPER_GUIDE(_AZ).md, NovusGate Center/*_GUIDE(_AZ).md, web/*_GUIDE(_AZ).md, CHANGELOG.md | JWT, köhnə yollar, köhnə menyu və portlar yazılmışdı |

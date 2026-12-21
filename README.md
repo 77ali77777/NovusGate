@@ -464,31 +464,35 @@ All VPN traffic passes through the hub; the VPN rules decide which traffic may p
 
 ### Web Dashboard
 <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-  <img src="web/public/photo/web/0.png" alt="Web 0" width="45%">
-  <img src="web/public/photo/web/1.png" alt="Web 1" width="45%">
-  <img src="web/public/photo/web/2.png" alt="Web 2" width="45%">
-  <img src="web/public/photo/web/3.png" alt="Web 3" width="45%">
-  <img src="web/public/photo/web/4.png" alt="Web 4" width="45%">
-  <img src="web/public/photo/web/5.png" alt="Web 5" width="45%">
-  <img src="web/public/photo/web/6.png" alt="Web 6" width="45%">
-  <img src="web/public/photo/web/7.png" alt="Web 7" width="45%">
-  <img src="web/public/photo/web/8.png" alt="Web 8" width="45%">
-  <img src="web/public/photo/web/9.png" alt="Web 9" width="45%">
-  <img src="web/public/photo/web/10.png" alt="Web 10" width="45%">
-  <img src="web/public/photo/web/11.png" alt="Web 11" width="45%">
-  <img src="web/public/photo/web/12.png" alt="Web 12" width="45%">
+  <img src="web/public/photo/web/0.png" alt="Sign in" title="Sign in" width="45%">
+  <img src="web/public/photo/web/1.png" alt="Overview: server status, networks, devices and traffic" title="Overview: server status, networks, devices and traffic" width="45%">
+  <img src="web/public/photo/web/2.png" alt="Networks with their tunnel mode and interface status" title="Networks with their tunnel mode and interface status" width="45%">
+  <img src="web/public/photo/web/3.png" alt="Devices of a network: status, traffic, groups and quota" title="Devices of a network: status, traffic, groups and quota" width="45%">
+  <img src="web/public/photo/web/4.png" alt="Device page with traffic history" title="Device page with traffic history" width="45%">
+  <img src="web/public/photo/web/5.png" alt="Connect a device: config, QR code and guides for each system" title="Connect a device: config, QR code and guides for each system" width="45%">
+  <img src="web/public/photo/web/6.png" alt="Network page: hub, traffic, devices, rules and limits" title="Network page: hub, traffic, devices, rules and limits" width="45%">
+  <img src="web/public/photo/web/7.png" alt="Device groups" title="Device groups" width="45%">
+  <img src="web/public/photo/web/8.png" alt="Topology: who may reach whom" title="Topology: who may reach whom" width="45%">
+  <img src="web/public/photo/web/9.png" alt="Firewall, Between networks: &quot;Who can reach whom?&quot; and network policies" title="Firewall, Between networks: &quot;Who can reach whom?&quot; and network policies" width="45%">
+  <img src="web/public/photo/web/10.png" alt="Firewall, Server protection: open ports and blocked addresses" title="Firewall, Server protection: open ports and blocked addresses" width="45%">
+  <img src="web/public/photo/web/11.png" alt="Limit profiles: speed, connections, schedule and quota" title="Limit profiles: speed, connections, schedule and quota" width="45%">
+  <img src="web/public/photo/web/12.png" alt="Fail2Ban" title="Fail2Ban" width="45%">
+  <img src="web/public/photo/web/13.png" alt="Audit log" title="Audit log" width="45%">
+  <img src="web/public/photo/web/14.png" alt="Server: services, network, kernel and system" title="Server: services, network, kernel and system" width="45%">
+  <img src="web/public/photo/web/15.png" alt="Settings: users, roles, backups and notifications" title="Settings: users, roles, backups and notifications" width="45%">
 </div>
 
 ### NovusGate Center
 <div style="display: flex; flex-wrap: wrap; gap: 10px;">
-  <img src="web/public/photo/installer/0.png" alt="Center 0" width="45%">
-  <img src="web/public/photo/installer/1.png" alt="Center 1" width="45%">
-  <img src="web/public/photo/installer/2.png" alt="Center 2" width="45%">
-  <img src="web/public/photo/installer/3.png" alt="Center 3" width="45%">
-  <img src="web/public/photo/installer/4.png" alt="Center 4" width="45%">
+  <img src="web/public/photo/installer/0.png" alt="Add a server" title="Add a server" width="45%">
+  <img src="web/public/photo/installer/1.png" alt="Server page: actions, containers, Fail2ban, images and volumes" title="Server page: actions, containers, Fail2ban, images and volumes" width="45%">
+  <img src="web/public/photo/installer/2.png" alt="Installation with live log and progress" title="Installation with live log and progress" width="45%">
+  <img src="web/public/photo/installer/3.png" alt="Installation settings" title="Installation settings" width="45%">
+  <img src="web/public/photo/installer/4.png" alt="Web terminal" title="Web terminal" width="45%">
+  <img src="web/public/photo/installer/5.png" alt="Join a server to the VPN" title="Join a server to the VPN" width="45%">
 </div>
 
-> Note: the screenshots are from an earlier version; newer pages (Groups, Limits, Server, Audit and others) are not in them.
+> The screenshots show version 0.7.0 with demo data. The panel is also available in Azerbaijani and in dark mode.
 
 ---
 

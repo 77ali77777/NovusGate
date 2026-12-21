@@ -25,6 +25,7 @@ Changes since 0.7.0, made in October 2026.
 - Real interface status of each network (Running or Down with the reason) and a **Restart** button.
 
 ### Changed
+- New screenshots of the panel and NovusGate Center in the README, with demo data.
 - WireGuard tools run on the host instead of inside the container.
 - NovusGate Center uses the colours of the web panel.
 
