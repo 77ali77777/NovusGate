@@ -30,7 +30,7 @@ NovusGate Center/
 │   ├── sse.js             # SSE helpers
 │   ├── ssh.js             # connection, sudo for non-root users
 │   ├── store.js           # data/servers.json
-│   └── validate.js        # install form and container names
+│   └── validate.js        # install form, Docker and Fail2ban names
 ├── modules/
 │   ├── fail2ban.js        # Fail2ban routes
 │   └── log_service.js     # live container log

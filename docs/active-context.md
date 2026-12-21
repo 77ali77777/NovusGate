@@ -6,6 +6,11 @@
 - **2026-10-14 sessiyaları (P2b–P4c)** `docs/archive/active-context-2026-10-14.md` faylına köçürülüb.
 - **2026-10-14 sessiyalarının qalanı** (minor-lar, hand-off, P5, P3c, P7) `docs/archive/active-context-2026-10-14.md` faylına köçürülüb (2026-10-17).
 
+### 2026-12-21: Center — Prune mətni və ad yoxlaması
+- **Nəticə:** image, volume, jail adı və ban ünvanı shell-dən əvvəl `lib/validate.js`-də yoxlanır (400); Prune sualı bütün serverdəki istifadəsiz image-lərin silindiyini yazır; `<none>` tag-lı image id ilə silinir; uğursuz silmə göstərilir.
+- **Tapılıb və düzəldilib:** `server.js` `validContainerName`-i import etmirdi (656e141-dən bəri), ona görə konteyner düymələri cavabsız qalırdı. Köhnə test yalnız mətnə baxırdı; `test/name-routes.test.js` Center-i real işə salır.
+- **Yoxlanılıb:** node 20-də 130/130; səhifə müvəqqəti Center-də brauzerlə. **İcra olunmayıb:** real serverdə real silmə.
+
 ### 2026-12-21: README və server bələdçiləri koda uyğunlaşdırıldı
 - **Tapşırıq:** README-ni bütün commit-lər və kodla tutuşdurmaq, sonra düzəltmək.
 - **README / README_AZ:** nftables keçidinin son addımı (`setup-firewall.sh` əl ilə; yalnız `.env` dəyişəndə Center Update onu işə salmır — `update.sh`-in yoxlama hissəsi icra edilib təsdiqləndi), portların real əhatəsi (3007 yalnız wg0, 5432 yalnız loopback), tunel rejimi şəbəkə üzrə, hub DNS, yeni konfiq tələb edən hallar, fərdi rollar və öz şəbəkələr, panel adları.
@@ -13,7 +18,7 @@
 - **İcra olunmayıb:** manual quraşdırma və nftables addımları real serverdə.
 - **Qalan bələdçilər (ikinci commit):** server, Center və web DEVELOPER_GUIDE(_AZ), Center və web USER_GUIDE(_AZ) koda görə yenidən yazıldı; təfərrüat üçün `docs/`-a link verilir. CHANGELOG-a `[0.7.0]` və `[Unreleased]` əlavə olundu; 1.0.0/1.1.0 yalnız Center-in köhnə nömrələridir.
 - **Yoxlanılıb (skript):** API yolları OpenAPI ilə, Center marşrutları `server.js` ilə, ağaclardakı yollar, linklər, panel düymə adları locale faylları ilə, EN/AZ quruluşu.
-- **Tapılan kod məsələləri (düzəldilməyib):** Center `node server.js` ilə Install/Update edə bilmir (`PROJECT_ROOT` sabit `/project_root`); image/volume silmədə ad shell-ə yoxlanmadan gedir; Prune pəncərəsi "dangling" yazır, əmr isə istifadəsiz bütün image-ləri silir (`-af`); `VITE_WS_URL`/`useWebSocket` istifadəsizdir; "İzləyici"/"Baxışçı" fərqi.
+- **Tapılan kod məsələləri (düzəldilməyib):** Center `node server.js` ilə Install/Update edə bilmir (`PROJECT_ROOT` sabit `/project_root`); `VITE_WS_URL`/`useWebSocket` istifadəsizdir; "İzləyici"/"Baxışçı" fərqi.
 - **Davam:** ekran görüntüləri (yanvar) köhnədir.
 
 ### 2026-10-20: öz şəbəkələri olan rol + 100+ şəbəkə
@@ -240,6 +245,7 @@
 ## Son Dəyişikliklər
 | Tarix | Dəyişiklik | Fayllar | Səbəb |
 |---|---|---|---|
+| 2026-12-21 | Center: ad yoxlaması, Prune mətni, konteyner düymələri | NovusGate Center/{server.js,lib/validate.js,modules/fail2ban.js,public/index.html,test/} | Ad yoxlanmadan shell-ə gedirdi; import yox idi |
 | 2026-12-21 | Qalan bələdçilər və CHANGELOG hazırkı sistemə uyğun | server/DEVELOPER_GUIDE(_AZ).md, NovusGate Center/*_GUIDE(_AZ).md, web/*_GUIDE(_AZ).md, CHANGELOG.md | JWT, köhnə yollar, köhnə menyu və portlar yazılmışdı |
 | 2026-12-21 | README və server istifadəçi bələdçiləri hazırkı sistemə uyğun | README.md, README_AZ.md, server/USER_GUIDE.md, server/USER_GUIDE_AZ.md | Köhnə və səhv iddialar, çatışmayan rollar |
 | 2026-10-20 | Öz şəbəkələri olan rol: limit, sahib, panel UI | server/…/store/{network_owner.go,migrations_sql/026_network_owner.sql}, api/rest/{custom_roles,roles,handlers}.go, web/src/{lib/roles.ts,pages/Settings/RolesCard.tsx,pages/Networks/{Networks,NetworkDetail}.tsx}, i18n | İstifadəçi: hər kəs yalnız öz şəbəkəsini görsün, limitlə |

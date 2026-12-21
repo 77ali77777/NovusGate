@@ -141,3 +141,6 @@
 - Rol dəyişikliyi dərhal tətbiq olunur (hər sorğuda rol oxunur). İstifadəçisi olan rol silinmir (409 `role_in_use`).
 - Review düzəlişləri (2026-10-20): `devices: edit` olub `configs` olmayan rol cihaz yaradanda cavabda konfiq (private açar) gəlmir; sahəsi olan rolda yoxlana bilməyən cihaz ID-si 403 (fail closed); silinmiş şəbəkə rolun siyahısında qalır (boş siyahı = bütün şəbəkələr olduğundan avtomatik çıxarılmır), admin onu redaktorda özü götürür; 025 rollback-i fərdi rollu istifadəçilər olanda da işləyir (real Postgres-də yoxlanıb).
 - Öz şəbəkələri (`scope_mode: own`, 2026-10-20): istifadəçi mövcud şəbəkələrin heç birini görmür; yalnız özü yaratdıqlarını (`owner_user_id`) görür və idarə edir. Limit (`max_networks`) tranzaksiyada istifadəçi sətri kilidlənərək sayılır — eyni anda iki sorğu limiti keçə bilmir. Sahibi yalnız admin dəyişir (`PUT /networks/{id}/owner`); sahib sorğu gövdəsindən götürülmür.
+
+## Center: shell-ə gedən adlar (2026-12-21)
+- Konteyner, image, volume və jail adları, ban ünvanı `lib/validate.js`-də yoxlanır; uyğun gəlməyənə server axtarılmadan və SSH açılmadan 400 qaytarılır.

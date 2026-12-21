@@ -2125,7 +2125,8 @@
         let imagesHtml = '<div style="margin-bottom: 8px;"><button class="btn-mini warning" onclick="pruneImages()" style="padding: 4px 8px; font-size: 0.7rem;">🧹 Prune</button></div>';
         
         images.slice(0, 5).forEach(i => {
-          const deleteId = i.repository === '<none>' ? i.id : `${i.repository}:${i.tag}`;
+          // "<none>" is no name docker accepts: such an image is deleted by its id.
+          const deleteId = i.repository === '<none>' || i.tag === '<none>' ? i.id : `${i.repository}:${i.tag}`;
           const displayName = i.repository === '<none>' ? i.id.slice(0,12) : i.repository;
           imagesHtml += `
             <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px; background: var(--bg); border-radius: 4px; margin-bottom: 4px; font-size: 0.8rem;">
@@ -2153,7 +2154,9 @@
       if (!confirm(`Delete image "${name}"?`)) return;
       
       try {
-        await fetch(`/api/servers/${selectedServer.id}/images/${encodeURIComponent(name)}`, { method: 'DELETE' });
+        const res = await fetch(`/api/servers/${selectedServer.id}/images/${encodeURIComponent(name)}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!data.success) alert('Error: ' + (data.error || data.output || 'The image was not deleted'));
         loadImages();
       } catch (err) {
         alert('Error: ' + err.message);
@@ -2231,7 +2234,9 @@
       if (!confirm(`Delete volume "${name}"?`)) return;
       
       try {
-        await fetch(`/api/servers/${selectedServer.id}/volumes/${name}`, { method: 'DELETE' });
+        const res = await fetch(`/api/servers/${selectedServer.id}/volumes/${encodeURIComponent(name)}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (!data.success) alert('Error: ' + (data.error || data.output || 'The volume was not deleted'));
         loadVolumes();
       } catch (err) {
         alert('Error: ' + err.message);
@@ -2318,7 +2323,7 @@
           alert('IP unbanned!');
           loadFail2ban();
         } else {
-          alert('Error: ' + (data.message || 'Unknown error'));
+          alert('Error: ' + (data.message || data.error || 'Unknown error'));
         }
       } catch (err) {
         alert('Error: ' + err.message);
@@ -2536,9 +2541,9 @@
       loadVolumes();
     }
     
-    // Prune dangling images
+    // Prune images: the server runs "docker image prune -a"
     async function pruneImages() {
-      if (!confirm('Delete all dangling images?')) return;
+      if (!confirm('Delete every image that no container uses?\n\nThis covers the whole server, including images of your other projects. A deleted image must be pulled or built again before it can be used.')) return;
       
       document.getElementById('outputTitle').textContent = 'Image Prune';
       document.getElementById('outputLog').textContent = 'Starting...';

@@ -30,7 +30,7 @@ NovusGate Center/
 │   ├── sse.js             # SSE köməkçiləri
 │   ├── ssh.js             # qoşulma, root olmayan istifadəçi üçün sudo
 │   ├── store.js           # data/servers.json
-│   └── validate.js        # quraşdırma forması və konteyner adları
+│   └── validate.js        # quraşdırma forması, Docker və Fail2ban adları
 ├── modules/
 │   ├── fail2ban.js        # Fail2ban marşrutları
 │   └── log_service.js     # konteynerin canlı logu

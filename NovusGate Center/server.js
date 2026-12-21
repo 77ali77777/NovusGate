@@ -17,7 +17,7 @@ const {
 const { endWithError } = require('./lib/sse');
 const { runScript, doneMessage } = require('./lib/run');
 const { createJobLogs, teeSSE } = require('./lib/joblog');
-const { validateInstallConfig } = require('./lib/validate');
+const { validateInstallConfig, validContainerName, validImageRef, validVolumeName } = require('./lib/validate');
 const { createStore } = require('./lib/store');
 const { createJobLock } = require('./lib/jobs');
 const { createProjectArchive } = require('./lib/archive');
@@ -304,11 +304,12 @@ app.get('/api/servers/:id/docker', async (req, res) => {
 // Stream Docker Logs (Live) - Add this BEFORE or AFTER generic docker actions
 app.get('/api/servers/:id/docker/logs/stream', async (req, res) => {
   const { container } = req.query;
+  if (!validContainerName(container)) return res.status(400).json({ error: 'A valid container name is required' });
+
   const data = loadServers();
   const server = data.servers.find(s => s.id === req.params.id);
   
   if (!server) return res.status(404).json({ error: 'Server not found' });
-  if (!validContainerName(container)) return res.status(400).json({ error: 'A valid container name is required' });
   
   await logService.streamContainerLogs(server, container, req, res);
 });
@@ -435,6 +436,11 @@ app.post('/api/servers/:id/prune', async (req, res) => {
 
 // DELETE /api/servers/:id/images/:name - Delete Docker image
 app.delete('/api/servers/:id/images/:name', async (req, res) => {
+  const { name } = req.params; // already decoded by Express
+  if (!validImageRef(name)) {
+    return res.status(400).json({ error: 'A valid image name or id is required' });
+  }
+
   const data = loadServers();
   const server = data.servers.find(s => s.id === req.params.id);
   
@@ -444,7 +450,7 @@ app.delete('/api/servers/:id/images/:name', async (req, res) => {
   
   try {
     const conn = await createSSHConnection(server);
-    const result = await execSSH(conn, `docker rmi -f ${decodeURIComponent(req.params.name)}`);
+    const result = await execSSH(conn, `docker rmi -f ${name}`);
     conn.end();
     
     res.json({ success: result.code === 0, output: result.stdout + result.stderr });
@@ -479,6 +485,11 @@ app.get('/api/servers/:id/volumes', async (req, res) => {
 
 // DELETE /api/servers/:id/volumes/:name - Delete Docker volume
 app.delete('/api/servers/:id/volumes/:name', async (req, res) => {
+  const { name } = req.params;
+  if (!validVolumeName(name)) {
+    return res.status(400).json({ error: 'A valid volume name is required' });
+  }
+
   const data = loadServers();
   const server = data.servers.find(s => s.id === req.params.id);
   
@@ -488,7 +499,7 @@ app.delete('/api/servers/:id/volumes/:name', async (req, res) => {
   
   try {
     const conn = await createSSHConnection(server);
-    const result = await execSSH(conn, `docker volume rm -f ${req.params.name}`);
+    const result = await execSSH(conn, `docker volume rm -f ${name}`);
     conn.end();
     
     res.json({ success: result.code === 0, output: result.stdout + result.stderr });
