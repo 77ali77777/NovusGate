@@ -455,7 +455,7 @@ Bütün VPN trafiki hub üzərindən keçir; VPN qaydaları hansı trafikin şə
 ### Veb Panel
 <div style="display: flex; flex-wrap: wrap; gap: 10px;">
   <img src="web/public/photo/web/0.png" alt="Giriş" title="Giriş" width="45%">
-  <img src="web/public/photo/web/1.png" alt="Ümumi baxış: server vəziyyəti, şəbəkələr, cihazlar və trafik" title="Ümumi baxış: server vəziyyəti, şəbəkələr, cihazlar və trafik" width="45%">
+  <img src="web/public/photo/web/1.png" alt="İcmal: server vəziyyəti, şəbəkələr, cihazlar və trafik" title="İcmal: server vəziyyəti, şəbəkələr, cihazlar və trafik" width="45%">
   <img src="web/public/photo/web/2.png" alt="Şəbəkələr: tunel rejimi və interfeys vəziyyəti" title="Şəbəkələr: tunel rejimi və interfeys vəziyyəti" width="45%">
   <img src="web/public/photo/web/3.png" alt="Şəbəkənin cihazları: vəziyyət, trafik, qruplar və kvota" title="Şəbəkənin cihazları: vəziyyət, trafik, qruplar və kvota" width="45%">
   <img src="web/public/photo/web/4.png" alt="Cihaz səhifəsi və trafik tarixçəsi" title="Cihaz səhifəsi və trafik tarixçəsi" width="45%">
@@ -463,8 +463,8 @@ Bütün VPN trafiki hub üzərindən keçir; VPN qaydaları hansı trafikin şə
   <img src="web/public/photo/web/6.png" alt="Şəbəkə səhifəsi: hub, trafik, cihazlar, qaydalar və limitlər" title="Şəbəkə səhifəsi: hub, trafik, cihazlar, qaydalar və limitlər" width="45%">
   <img src="web/public/photo/web/7.png" alt="Cihaz qrupları" title="Cihaz qrupları" width="45%">
   <img src="web/public/photo/web/8.png" alt="Topologiya: kim kimə çata bilər" title="Topologiya: kim kimə çata bilər" width="45%">
-  <img src="web/public/photo/web/9.png" alt="Firewall, Şəbəkələr arası: &quot;Kim kimə çata bilər?&quot; və şəbəkə siyasətləri" title="Firewall, Şəbəkələr arası: &quot;Kim kimə çata bilər?&quot; və şəbəkə siyasətləri" width="45%">
-  <img src="web/public/photo/web/10.png" alt="Firewall, Server qorunması: açıq portlar və bloklanmış ünvanlar" title="Firewall, Serverin qorunması: açıq portlar və bloklanmış ünvanlar" width="45%">
+  <img src="web/public/photo/web/9.png" alt="Firewall, Şəbəkələr arası: &quot;Kim kimi görür?&quot; və &quot;Şəbəkə siyasətləri&quot;" title="Firewall, Şəbəkələr arası: &quot;Kim kimi görür?&quot; və &quot;Şəbəkə siyasətləri&quot;" width="45%">
+  <img src="web/public/photo/web/10.png" alt="Firewall, Server qorunması: açıq portlar və bloklanmış ünvanlar" title="Firewall, Server qorunması: açıq portlar və bloklanmış ünvanlar" width="45%">
   <img src="web/public/photo/web/11.png" alt="Limit profilləri: sürət, qoşulma sayı, vaxt cədvəli və kvota" title="Limit profilləri: sürət, qoşulma sayı, vaxt cədvəli və kvota" width="45%">
   <img src="web/public/photo/web/12.png" alt="Fail2Ban" title="Fail2Ban" width="45%">
   <img src="web/public/photo/web/13.png" alt="Audit jurnalı" title="Audit jurnalı" width="45%">
