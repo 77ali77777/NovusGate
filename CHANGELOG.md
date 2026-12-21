@@ -1,8 +1,87 @@
 # Changelog
 
-All notable changes to this project will be documented in this file.
+All notable changes to this project are documented in this file.
 
-## [1.1.0] - 2026-01-18
+One release number covers the control plane, the web panel and NovusGate Center since 0.7.0. The entries 1.0.0 and 1.1.0 below are older: they are the former numbers of the Center alone (then called "Installer"), not newer releases.
+
+## [Unreleased]
+
+Changes since 0.7.0, made in October 2026.
+
+### Upgrade notes
+- **Networks are now isolated in iptables mode too.** Traffic between networks passes only where a VPN rule allows it. Check your rules before you update.
+- **Download device configs once more.** Older configs route single networks; new ones route the whole address pool. The panel marks affected devices with "Config outdated".
+- WireGuard interfaces are now systemd units on the host (`wg-quick@wgN`). Existing interfaces are taken over.
+
+### Added
+- **VPN rules in five questions**, one-way or both ways, with the result in one plain sentence.
+- **"Who can reach whom?"** for two networks, devices or groups, with the rule that decides.
+- **Custom roles**: hidden, view or change for each section; for every network, chosen networks, or only the networks a user creates, up to a limit.
+- **VPN address pool** (default `10.0.0.0/8`): networks get the next free `/24`, and a new network or rule needs no new device config.
+- **Server address by domain**: configs name the domain, so a server move changes only DNS. NovusGate Center asks for it during the installation (optional).
+- **DNS through the hub**: devices ask the server, which forwards to the network's DNS servers.
+- **New key** for a device whose config leaked.
+- **Network page** with devices, access and rules, groups and limits, and topology.
+- Real interface status of each network (Running or Down with the reason) and a **Restart** button.
+
+### Changed
+- WireGuard tools run on the host instead of inside the container.
+- NovusGate Center uses the colours of the web panel.
+
+### Fixed
+- Networks created in the panel stayed down on hosts with AppArmor profiles for `wg` and `wg-quick`.
+- In iptables mode every network's WireGuard port is opened. Before, the 82nd network and later ones were unreachable.
+- Routing errors are shown in the panel's language.
+
+## [0.7.0] - 2026-10-16
+
+The server, panel and Center were rebuilt in large parts.
+
+### Upgrade notes
+- The minimum system is Ubuntu 22.04 or Debian 12.
+- All logins end: sessions replace the old tokens.
+- PostgreSQL is published on the loopback address only. Use an SSH tunnel for direct access.
+- API errors have the form `{"error": {"code", "message"}}`.
+- Keep a copy of `.env`. It now holds `MASTER_KEY`, which seals the devices' private keys.
+
+### Added
+- **Firewall:** an optional nftables engine with confirm-or-rollback, change history and restore, live counters, services, port forwarding and a policy table. iptables stays the default.
+- **Limits:** speed, connections, allowed times and monthly traffic quota per device or group (nftables engine).
+- **Device groups** for rules and limits.
+- **Roles** admin, operator and viewer.
+- **Sessions** with logout, a list of active logins, and a limit on failed logins.
+- **Audit log** of changes and login attempts, kept for 180 days.
+- **Server page:** services, kernel settings, host name, time, package updates and reboot, after entering the password again.
+- **Tunnel mode** per network (split or full tunnel), with an exception per device.
+- **DNS servers** per network.
+- **Traffic history** per device (30 days), **backups** from the panel, **Telegram notifications**.
+- **Topology** page.
+- **English and Azerbaijani** panel, and a "?" with an explanation on the inputs of the panel and the Center.
+- **Linux install script** with a one-time token that expires after 15 minutes.
+- **Reconciler** that restores lost WireGuard peers and removes expired ones.
+- **OpenAPI document** generated from the code, component states in `/health`, structured logs.
+- **NovusGate Center:** host checks before the installation, update with backup and automatic rollback, Join VPN, full job logs, and a warning when the Center itself is out of date.
+
+### Changed
+- The panel calls the API through its own nginx, which adds the API key. The key is no longer part of the JavaScript bundle.
+- NovusGate Center builds new images before it swaps the containers, and uses Docker Compose v2.
+- One release number for all parts.
+
+### Fixed
+- Active devices are restored after a restart, and all containers start again after a reboot.
+- Reinstall keeps the database and the Admin VPN config. A fresh installation refuses to overwrite an existing one.
+- Uninstall removes only what belongs to NovusGate.
+- Closing a port matches rules exactly, and custom SSH ports stay open.
+- VPN rules that block traffic take effect in iptables mode.
+
+### Security
+- Device private keys are stored encrypted and are no longer returned by the API.
+- "Allow IP" never opens the panel, database or API ports.
+- `/health` shows details only to authenticated callers.
+- NovusGate Center accepts API and terminal requests only from its own page.
+- `.env` files are no longer tracked in git. Installations that used the API key from the old `web/.env` should replace it.
+
+## [1.1.0] - 2026-01-18 (NovusGate Center only)
 ### Added
 - **Web Terminal**: Interactive SSH terminal directly in the browser using `xterm.js` and `socket.io`.
 - **Server Dashboard**: Real-time server monitoring (CPU, RAM, Disk, Uptime) with auto-polling.
@@ -20,7 +99,7 @@ All notable changes to this project will be documented in this file.
 - **Duplicate UI Elements**: User interface cleanup (removed duplicate buttons).
 - **SSH Connection**: Improved error handling for SSH connections.
 
-## [1.0.0] - 2025-12-30
+## [1.0.0] - 2025-12-30 (Installer only)
 ### Added
 - Initial Release of NovusGate Installer.
 - Basic SSH Password Authentication.

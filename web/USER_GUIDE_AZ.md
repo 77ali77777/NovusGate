@@ -1,334 +1,254 @@
-# NovusGate Web Dashboard - İstifadəçi Təlimatı
+# NovusGate Veb Panel - İstifadəçi Təlimatı
 
 ## Giriş
 
-NovusGate Web Dashboard, WireGuard VPN şəbəkəsini idarə etmək üçün vizual idarəetmə mərkəzinizdir. İstənilən brauzerdən cihazlar əlavə etməyə, əlaqələri izləməyə, konfiqurasiyaları yükləməyə və istifadəçi girişini idarə etməyə imkan verir.
-
-## Başlamaq
-
-### Dashboard-a Giriş
-
-Quraşdırmadan sonra dashboard bu ünvanda əlçatandır:
-- **URL:** `https://SERVER_IP_UNVANI:3007` (və ya konfiqurasiya edilmiş domeniniz)
-- **Defolt Port:** 3007 (HTTPS)
-
-### İlk Giriş
-
-1. Brauzerdə dashboard URL-ni açın
-2. Öz-imzalı sertifikat xəbərdarlığını qəbul edin (əgər varsa)
-3. Məlumatlarınızı daxil edin:
-   - **İstifadəçi adı:** `admin` (və ya konfiqurasiya edilmiş istifadəçi adı)
-   - **Şifrə:** Quraşdırma zamanı yaradılıb (quraşdırma loglarını yoxlayın)
-4. **Login** düyməsinə klikləyin
-
-## Dashboard İcmalı
-
-```
-+-------------------------------------------------------------+
-|  NovusGate                            [Qaranliq Rejim] [👤] |
-+-------------+-----------------------------------------------+
-|             |                                               |
-|  Dashboard  |   NovusGate-e Xos Gelmisiniz                  |
-|  Nodes      |                                               |
-|  Networks   |   +---------+ +---------+ +---------+         |
-|  Settings   |   | Umumi   | | Online  | | Offline |         |
-|             |   |   12    | |    8    | |    4    |         |
-|             |   +---------+ +---------+ +---------+         |
-|             |                                               |
-|             |   Son Aktivlik                                |
-|             |   - Elinin Telefonu   Online   2 deq evvel    |
-|             |   - Ofis Notebooku    Online   5 deq evvel    |
-|             |   - Ev Serveri        Offline  1 saat evvel   |
-|             |                                               |
-|  [Cixis]    |                                               |
-+-------------+-----------------------------------------------+
-```
-
-## Xüsusiyyətlər
-
-### Dashboard (İdarə Paneli)
-
-Əsas icmal səhifəsi göstərir:
-- **Ümumi Node-lar:** Bütün qeydiyyatdan keçmiş cihazlar
-- **Online Node-lar:** Hazırda qoşulmuş cihazlar
-- **Offline Node-lar:** Ayrılmış cihazlar
-- **Son Aktivlik:** Ən son əlaqə hadisələri
-
-### Nodes (Peer İdarəçiliyi)
-
-Bura VPN-ə qoşulmuş bütün cihazları idarə etdiyiniz yerdir.
-
-#### Node-ları Görmək
-
-Node cədvəli göstərir:
-
-| Sütun | Təsvir |
-|-------|--------|
-| Ad | Cihazın dost adı |
-| Status | Online, Offline, Gözləmədə, Vaxtı Bitmiş |
-| IP Ünvanı | Təyin edilmiş VPN IP |
-| Son Handshake | Son uğurlu əlaqə vaxtı |
-| Transfer | Göndərilən/alınan data |
-| Bitmə Vaxtı | Girişin bitmə tarixi |
-| Əməliyyatlar | Redaktə, Konfiq, Silmə düymələri |
-
-#### Yeni Cihaz (Peer) Əlavə Etmək
-
-1. **+ Create Peer** düyməsinə klikləyin
-2. Formu doldurun:
-   - **Peer Adı:** Dost ad (məsələn, "Əlinin iPhone-u", "Ofis PC")
-   - **Bitmə Vaxtı:** Giriş müddətini seçin:
-     - **Daimi (Forever):** Vaxt limiti yoxdur
-     - **1 Saat:** Müvəqqəti giriş
-     - **1 Gün:** Gündəlik giriş
-     - **1 Həftə:** Həftəlik giriş
-     - **Xüsusi:** Dəqiq tarix/vaxt təyin edin
-3. **Create & Download Config** düyməsinə klikləyin
-4. Əlaqə seçimləri ilə modal açılır
-
-#### Cihazı Qoşmaq
-
-Peer yaratdıqdan sonra bir neçə tab-lı **Server Config Modal** görəcəksiniz:
-
-**Config & QR Tab:**
-- WireGuard konfiqurasiya mətnini görün
-- Konfiqurasiyanı buferə kopyalayın
-- `.conf` faylını yükləyin
-- Mobil tətbiq ilə QR kodu oxudun
-
-**Windows Tab:**
-1. WireGuard quraşdırıcısını yükləyin
-2. Tətbiqi quraşdırın
-3. "Import tunnel(s) from file" klikləyin
-4. Yüklənmiş `.conf` faylını seçin
-5. "Activate" klikləyin
-
-**macOS Tab:**
-1. Mac App Store-dan WireGuard yükləyin
-2. Tətbiqi açın
-3. Konfiqurasiya faylını import edin
-4. Tuneli aktivləşdirin
-
-**Linux Tab:**
-- **Asan Quraşdırma:** Bir sətirlik quraşdırma skriptini kopyalayıb işə salın
-- **Manual Quraşdırma:**
-  ```bash
-  sudo apt install wireguard
-  sudo nano /etc/wireguard/wg0.conf
-  # Konfiqurasiyanı yapışdırın
-  sudo wg-quick up wg0
-  ```
-
-**Docker Tab:**
-```bash
-docker run -d \
-  --name=wireguard-client \
-  --cap-add=NET_ADMIN \
-  --cap-add=SYS_MODULE \
-  -v /path/to/wg0.conf:/config/wg0.conf \
-  linuxserver/wireguard
-```
-
-#### Cihazı Redaktə Etmək
+Veb panel NovusGate serverinizi brauzerdən idarə edir: şəbəkələr, cihazlar, giriş qaydaları, limitlər, istifadəçilər və serverin özü. Panel azərbaycanca və ingiliscədir; dil seçimi yan menyudadır.
 
-1. İstənilən node-da **Redaktə** düyməsinə klikləyin
-2. Parametrləri dəyişdirin:
-   - **Ad:** Cihaz adını dəyişin
-   - **Status:** Aktiv və ya Söndürülmüş
-   - **Bitmə Vaxtı:** Vaxt limitini uzadın və ya dəyişdirin
-   - **Cihaz Məlumatı:** ƏS, Arxitektura, Hostname yeniləyin
-3. **Save Changes** klikləyin
-
-#### Cihazı Silmək
-
-1. **Sil** düyməsinə klikləyin
-2. Silməni təsdiqləyin
-3. Cihaz həmişəlik silinir və giriş ləğv edilir
-
-### Networks (Şəbəkələr)
+Demək olar ki, hər sahənin yanında **?** var. O, sahənin nə olduğunu, kimə lazım olduğunu və onu dəyişməyin nəyə səbəb olduğunu deyir.
 
-VPN şəbəkə konfiqurasiyalarını idarə edin:
-- Mövcud şəbəkələri görün
-- Yeni şəbəkələr yaradın — CIDR boş qala bilər, server ünvan hovuzundan növbəti boş /24-ü verir
-- Şəbəkə səhifəsində "Hub üzərindən DNS" vəziyyətini görün (hub DNS-ə cavab verir, ya yox və səbəbi)
-- Şəbəkə parametrlərini redaktə edin
-- İstifadə olunmayan şəbəkələri silin
+## Başlanğıc
 
-### 🔥 Firewall
-
-Firewall səhifəsi həm host səviyyəsində, həm də VPN şəbəkələrarası trafik üzərində hərtərəfli nəzarət təmin edir.
+### Paneli açmaq
 
-#### Overview Tab (İcmal)
+Panel yalnız **Admin VPN** daxilində cavab verir:
 
-Xülasə statistikasını göstərir:
-- **Ümumi Qaydalar:** Bütün chain-lərdəki firewall qaydaları
-- **Bloklanmış IP-lər:** Bloklanmış IP ünvanlarının sayı
-- **Açıq Portlar:** Gələn trafikə icazə verən portlar
-- **VPN Qaydaları:** Şəbəkələrarası trafik qaydaları
+1. `admin-vpn.conf` faylını WireGuard tətbiqinə import edin və qoşulun. Bu faylı NovusGate Center verir (**Credentials → Download admin-vpn.conf**).
+2. `https://10.99.0.1:3007` ünvanını açın (quraşdırmada gateway ünvanını dəyişmisinizsə, öz ünvanınızı).
+3. Özü imzalanmış sertifikat haqqında xəbərdarlığı qəbul edin.
+4. Quraşdırmada verilən admin adı və parolu ilə daxil olun.
 
-#### Host Rules Tab (Host Qaydaları)
-
-Server üçün iptables qaydalarını idarə edin:
+Giriş 24 saat etibarlıdır. 15 dəqiqədə 10 səhv paroldan sonra server ünvanınızdan gələn cəhdləri bir müddət rədd edir.
 
-| Xüsusiyyət | Təsvir |
-|------------|--------|
-| **Chain Seçimi** | INPUT, OUTPUT, FORWARD chain-ləri arasında keçid |
-| **Qaydaları Gör** | Hədəf, protokol, mənbə, təyinat ilə bütün qaydaları görün |
-| **Qaydaları Sil** | Qorunmayan qaydaları silin |
-| **Qorunan Qaydalar** | SSH, WireGuard, API qaydaları silinə bilməz |
+### İlk addımlar
 
-#### Open Ports Tab (Açıq Portlar)
+1. Parolunuzu dəyişin: **Parametrlər → Parolu dəyiş**.
+2. Cihazlara konfiq paylamazdan əvvəl **Parametrlər**-də **VPN ünvan hovuzunu** və **server ünvanını** seçin.
+3. Şəbəkə, sonra ilk cihazı yaradın.
+4. Ehtiyat nüsxə alın: **Parametrlər → Ehtiyat nüsxələr → İndi ehtiyat nüsxə al**.
 
-Gələn əlaqələri qəbul edən portları idarə edin:
+## Menyu
 
-| Sütun | Təsvir |
-|-------|--------|
-| Port | Port nömrəsi |
-| Protokol | TCP, UDP və ya Hər ikisi |
-| Mənbə | İcazə verilən mənbə IP (Any = hamısı) |
-| Interface | Şəbəkə interfeysi |
-| Status | Açıq və ya Qorunan |
-| Əməliyyatlar | Portu bağla (qorunmayan isə) |
+| Səhifə | Nə üçündür |
+|--------|------------|
+| **İcmal** | serverin vəziyyəti (CPU, yaddaş, disk, işləmə müddəti), şəbəkələr, müddəti bitən cihazlar |
+| **Şəbəkələr** | VPN şəbəkələri və hər birinin öz səhifəsi |
+| **Cihazlar** | seçilmiş şəbəkənin cihazları |
+| **Qruplar** | qaydalar və limitlər üçün qruplaşdırılmış cihazlar |
+| **Topologiya** | şəbəkələr və cihazlar şəkil kimi |
+| **Firewall** | serverin qorunması, şəbəkələr arası giriş, limitlər |
+| **Fail2Ban** | ban edilmiş ünvanlar |
+| **Audit jurnalı** | paneldə kim nə edib |
+| **Server** | servislər, kernel parametrləri, yeniləmələr, yenidən başlatma (yalnız admin) |
+| **Parametrlər** | parol, sessiyalar, istifadəçilər, rollar, ehtiyat nüsxələr, bildirişlər, VPN parametrləri |
 
-**Qorunan Portlar:** SSH (22), WireGuard (51820+) və Admin API portları bağlana bilməz ki, serverdən kəsilməyəsiniz.
+Yalnız rolunuzun icazə verdiyi səhifələri görürsünüz.
 
-#### VPN Rules Tab (VPN Qaydaları)
+## Şəbəkələr
 
-VPN şəbəkələri arasında trafik axınını idarə edin:
+Şəbəkələr bir-birindən ayrıdır: qayda icazə verməyənə qədər bir şəbəkənin cihazları başqasına çata bilmir.
 
-Şəbəkələr standart olaraq bir-birini görmür (VLAN kimi); yalnız qaydanın icazə verdiyi keçir.
+**Yaratmaq:** **Şəbəkələr → Şəbəkə yarat**, adı yazın. Ünvan aralığı boş qala bilər; onda server hovuzdakı növbəti boş `/24`-ü götürür. Özünüz yazdığınız aralıq hovuzun daxilində olmalıdır.
 
-**VPN Qaydası Yaratmaq** (Firewall → Şəbəkələr arası → **VPN qaydası**) — 5 sual:
-1. **Kim?** — əlaqəni başladan tərəf: şəbəkə, bir cihaz, qrup, IP ünvanı və ya hər kəs
-2. **Kimə?** — çatmaq istədiyi tərəf
-3. **Nəyə?** — hər şey, ya da hazır xidmət (Veb, SSH, Uzaq masaüstü, Fayl paylaşımı, Ping) və ya protokol + port
-4. **İstiqamət** — **bir tərəfli** (A → B; B yalnız cavab verir) və ya **qarşılıqlı** (A ⇄ B)
-5. **Qərar** — İcazə ver, Blokla və ya Rədd et
+İlk şəbəkə, **Admin VPN** (`wg0`), panelə aparır. Onun cihaz konfiqlərini yalnız administratorlara verin. Bu şəbəkəni silmək olmaz.
 
-Altda qaydanın nə edəcəyi adi cümlə ilə yazılır. Ad, sıra (prioritet) və qeyd **Ətraflı** bölməsindədir; ad boş qalsa "A ⇄ B" kimi avtomatik verilir.
+**Şəbəkə kartı** şəbəkənin interfeysinin işləyib-işləmədiyini göstərir:
 
-**Kim kimi görür?** kartında iki şəbəkə, cihaz və ya qrup seçin: cavab bir cümlə ilə, hər istiqamətin səbəbi və qərar verən qayda ilə görünür; buradan birbaşa "Bu cüt üçün qayda yaz" da olar.
+| Vəziyyət | Mənası |
+|----------|--------|
+| İşləyir | cihazlar qoşula bilər |
+| Dayanıb | cihazlar qoşula bilmir; səbəb göstərilir, **Yenidən qaldır** təkrar cəhd edir |
+| Naməlum | server bu barədə cavab verməyib |
 
-**İstifadə Nümunələri:**
-- Ofis şəbəkəsinin admin panelinə girişinə icazə vermək
-- Development şəbəkəsinin production-a girişini bloklamaq
-- Şəbəkələr arasında yalnız HTTP/HTTPS-ə icazə vermək
-- Qonaq şəbəkəsini daxili resurslardan izolyasiya etmək
+**Şəbəkə səhifəsində** (şəbəkəni basın) beş tab var:
 
-**VPN Qaydaları Necə İşləyir:**
-```
-Mənbə Node → VPN Server (FORWARD chain) → Hədəf Node
-```
-Bütün VPN trafiki server üzərindən keçir. VPN qaydaları hansı trafikin yönləndirilə biləcəyini idarə edir.
+| Tab | Məzmun |
+|-----|--------|
+| Xülasə | ünvanlar, port, DNS, tunel rejimi, ən çox trafik işlədən cihazlar |
+| Cihazlar | hər cihazın vəziyyəti, son görünməsi, trafiki, qrupları və limitləri |
+| Giriş və qaydalar | hansı şəbəkələrə çatır və ona hansılar çatır |
+| Qruplar və limitlər | cihazlarını əhatə edən qruplar və limit profilləri |
+| Topologiya | bu şəbəkənin şəkli |
 
-**Vacib:** qaydalar cihaz konfiqini dəyişmir — qayda yadda saxlanan kimi serverdə qüvvəyə minir, cihazlarda heç nə etmək lazım deyil.
+"Diqqət tələb edir" köhnəlmiş konfiqləri, 7 gün ərzində müddəti bitəcək və artıq bitmiş cihazları sayır.
 
-#### Blocked IPs Tab (Bloklanmış IP-lər)
+### Tunel rejimi
 
-Bloklanmış IP ünvanlarını görün və idarə edin:
-- Bütün bloklanmış IP-ləri chain və qayda nömrəsi ilə görün
-- Bir kliklə blokdan çıxarma funksiyası
-- Əlaqəli portları görün (port-spesifik blok isə)
+| Rejim | Serverdən nə keçir |
+|-------|--------------------|
+| **VPN (split)** | yalnız VPN şəbəkələri; internet cihazın öz bağlantısında qalır |
+| **Tam tunel** | bütün IPv4 trafiki; internetə çıxış server üzərindəndir |
 
-#### Sürətli Əməliyyatlar
+Admin rejimi hər şəbəkə üçün **Dəyiş** düyməsi ilə seçir. Tək bir cihaz öz şəbəkəsindən fərqlənə bilər. Cihazlar yalnız konfiqi yenidən alandan sonra keçir; pəncərə hansı cihazlar olduğunu deyir.
 
-Bütün tab-larda mövcuddur (Overview xaric):
-- **Open Port:** Portda gələn trafikə icazə verin
-- **Block IP:** IP/CIDR-dən gələn trafiki bloklayın
-- **Allow IP:** IP ünvanını ağ siyahıya əlavə edin
-- **Export Rules:** Cari firewall qaydalarını yükləyin
-- **Refresh:** Firewall statusunu yeniləyin
+### DNS
 
-### Settings (Tənzimləmələr)
+**Klient DNS serverləri** 3 ünvana qədər qəbul edir. Cihazlar serverdən soruşur, server isə sorğunu bu ünvanlara ötürür. Sonra onları dəyişəndə yeni konfiq lazım deyil.
 
-#### VPN ünvan hovuzu və server ünvanı (yalnız admin)
-- **VPN ünvan hovuzu** (defolt `10.0.0.0/8`): bütün cihaz konfiqlərinin marşrutladığı blok; şəbəkələr onun içində yaradılır. Bir dəfə seçin — dəyişsəniz hamı konfiqi bir dəfə yenidən yükləməlidir.
-- **Server ünvanı (domen)**: konfiqlər serveri bu adla tapır (məs. `vpn.example.com`). Server yeni IP-yə köçəndə yalnız DNS yazısını dəyişin.
+## Cihazlar
 
-#### Cihazın açarını yeniləmək
-Cihaz səhifəsində **Yeni açar**: konfiq başqasının əlinə keçibsə və ya server cihazın açarını saxlamırsa. Köhnə konfiq dərhal işləməz olur; yeni konfiqi yükləyin. Qoşulduğunuz cihazın öz açarını dəyişmək olmaz (bağlantınız kəsilərdi) — başqa cihazdan edin.
+### Cihaz əlavə etmək
 
-#### Şifrəni Dəyişmək
+1. **Cihazlar** səhifəsini açın, yan menyuda şəbəkəni seçin və **Cihaz yarat** basın.
+2. **Cihazın adını** və **müddəti** seçin: həmişəlik, 1 saat, 1 gün, 1 həftə və ya tarix.
+3. **Yarat və konfiqurasiyanı yüklə** düyməsini basın. **Qoşul** pəncərəsi açılır.
 
-1. **Settings** səhifəsinə keçin
-2. **Hazırkı Şifrə** daxil edin
-3. **Yeni Şifrə** daxil edin
-4. Yeni şifrəni təsdiqləyin
-5. **Update Password** klikləyin
+### Qoşmaq
 
-#### İstifadəçi İdarəçiliyi (Yalnız Admin)
+| Tab | Necə |
+|-----|------|
+| **Konfiqurasiya və QR** | telefonda WireGuard tətbiqi ilə QR kodu skan edin və ya `.conf` faylını yükləyin |
+| **Windows**, **macOS** | WireGuard-ı quraşdırın, **Import tunnel(s) from file**, sonra **Activate** |
+| **Linux** | **Quraşdırma skriptini yarat** və onu cihazda root kimi icra edin, ya da əl ilə quraşdırın. Skript bir dəfə, 15 dəqiqə ərzində işləyir |
+| **Docker** | WireGuard klient konteyneri üçün `docker run` əmri |
 
-**İstifadəçi Əlavə Etmək:**
-1. **+ Add User** klikləyin
-2. İstifadəçi adı və şifrə daxil edin
-3. Rol seçin (Admin/User)
-4. **Create** klikləyin
+Konfiqdə cihazın özəl açarı var. Fayl kimdədirsə, həmin cihaz kimi qoşula bilər. Hər cihaz üçün ayrıca konfiq işlədin.
 
-**İstifadəçi Silmək:**
-1. Siyahıda istifadəçini tapın
-2. **Sil** klikləyin
-3. Silməni təsdiqləyin
+### Vəziyyət
 
-**Qeyd:** Əsas `admin` istifadəçisi silinə bilməz.
+| Vəziyyət | Mənası |
+|----------|--------|
+| Onlayn | qoşulub |
+| Oflayn | hazırda qoşulu deyil |
+| Gözləyir | yaradılıb, heç vaxt qoşulmayıb |
+| Müddəti bitib | giriş müddəti qurtarıb; server onu daha qəbul etmir |
 
-## Status Göstəriciləri
+### Cihaz səhifəsi
 
-| Status | Mənası |
-|--------|--------|
-| Online | Cihaz qoşulub və aktivdir |
-| Offline | Cihaz hazırda qoşulu deyil |
-| Gözləmədə | Cihaz yaradılıb amma heç vaxt qoşulmayıb |
-| Vaxtı Bitmiş | Giriş vaxtı bitib |
+Cihazı basanda trafik tarixçəsini (24 saat, 7 və ya 30 gün), kvotanı, limitləri və bu əməliyyatları görürsünüz:
 
-## Qaranlıq Rejim
+| Əməliyyat | Məqsəd |
+|-----------|--------|
+| Cihazı redaktə et | ad, müddət, istəyə bağlı sistem məlumatı. Müddəti bitmiş cihaz uzadılandan sonra yenidən işləyir |
+| Konfiqi yüklə, QR kod, Linux skripti | cihazı yenidən qoşmaq |
+| Bağlantını bərpa et | itmiş bağlantıları serverə qaytarır |
+| Yeni açar | konfiq sızanda. Köhnə konfiq dərhal dayanır; yenisini yükləyin. Qoşulduğunuz cihazın özündə işləmir |
 
-Üst naviqasiya panelindəki tema düyməsindən istifadə edərək qaranlıq rejimi aktivləşdirin. Seçiminiz avtomatik saxlanılır.
+### Cihaza konfiq nə vaxt yenidən lazımdır
 
-## Təhlükəsizlik Tövsiyələri
+Belə cihazları **Konfiq köhnədir** nişanı göstərir. O, ünvan hovuzu, server ünvanı, tunel rejimi və ya DNS-in istifadəsi dəyişəndə çıxır. Yeni şəbəkələr və qaydalar adətən yeni konfiq tələb etmir; istisna hovuzdan kənar ünvan aralığı üçün yazılan qaydadır.
 
-1. **Defolt Şifrəni Dəyişin:** İlk girişdən dərhal sonra admin şifrəsini yeniləyin
-2. **Güclü Şifrələr İstifadə Edin:** Minimum 12 simvol, böyük/kiçik hərf, rəqəm və simvollar
-3. **Bitmə Tarixləri Təyin Edin:** Müvəqqəti istifadəçilər üçün vaxt limitli giriş istifadə edin
-4. **Müntəzəm Yoxlama:** İstifadə olunmayan node-ları mütəmadi olaraq nəzərdən keçirin və silin
-5. **Konfiq Fayllarını Qoruyun:** Yüklənmiş `.conf` fayllarını təhlükəsiz saxlayın
-6. **Yalnız HTTPS:** Dashboard-a həmişə HTTPS vasitəsilə daxil olun
-7. **Çıxış Edin:** İşiniz bitdikdə həmişə çıxış edin
+## Qruplar
+
+Qrup istənilən şəbəkədən cihazları birləşdirir. Onu VPN qaydalarında və limit profillərində işlədin ki, qaydaları yox, üzvləri dəyişəsiniz. Qaydada işlənən qrupu silmək olmaz.
+
+## Firewall
+
+### Şəbəkələr arası
+
+**VPN qaydası** beş sual verir:
+
+1. **Kim?** Əlaqəni başladan: şəbəkə, bir cihaz, qrup, IP ünvanı və ya hər kəs.
+2. **Kimə?**
+3. **Nəyə?** Hər şeyə və ya yalnız müəyyən xidmətlərə (veb, SSH, uzaq masaüstü, fayl paylaşımı, ping və ya öz portunuz).
+4. **İstiqamət:** bir tərəfli (qarşı tərəf yalnız cavab verir) və ya qarşılıqlı.
+5. **Qərar:** İcazə ver, Blokla (səssiz) və ya Rədd et (göndərənə bildirilir).
+
+Forma qaydanı bir sadə cümlə ilə təkrarlayır. Qaydalar dərhal işləyir; cihazlarda heç nə etmək lazım deyil. Qaydaların sırası vacibdir, onu **Ətraflı** bölməsində təyin edirsiniz.
+
+**Kim kimi görür?** iki şəbəkə, cihaz və ya qrup üçün hər iki istiqamətdə cavab verir və qərarı verən qaydanın adını deyir. **Şəbəkə siyasətləri** eyni şeyi bütün şəbəkələr üçün cədvəldə göstərir.
+
+### Server qorunması
+
+Serverin özünə kimin çata biləcəyi: host qaydaları, açıq portlar və bloklanmış ünvanlar; düymələr **Port aç**, **IP-ni blokla** və **IP-yə icazə ver**. Qorunan portları (SSH, WireGuard, panel və API) burada bağlamaq olmur ki, özünüzü kənarda qoymayasınız. Dəyişiklikləri admin edir.
+
+### Limitlər
+
+Limit profili yükləmə və göndərmə sürətini, açıq bağlantı sayını, icazə verilən vaxtları və aylıq trafik kvotasını (sonra bloklama və ya yavaşlatma) təyin edir. Onu cihazlara və ya qruplara bağlayın. Hər cihaz limitləri ayrıca alır; onlar bölüşdürülmür.
+
+### Təkmil
+
+Servislər və port yönləndirmə, **Canlı** (sayğaclar, rədd edilən ünvanlar), bərpa imkanı ilə **Tarixçə** və **Sistem qaydaları**.
+
+> **Limitlər və Təkmil nftables mühərriki tələb edir.** Quraşdırmadan sonra server iptables işlədir. Orada limit profilləri yaratmaq olar, amma onlar tətbiq edilmir. Tab adminin nftables-i necə açacağını izah edir.
+
+nftables ilə dəyişiklik təsdiqlənməlidir: geri sayım bitməmiş **Dəyişikliyi təsdiqlə** basın, əks halda əvvəlki qaydalar qayıdır. Qayda öz bağlantınızı kəsərsə, bu sizi xilas edir.
+
+## Fail2Ban
+
+Serverə uğursuz girişlərdən sonra ban edilmiş ünvanları göstərir. Ünvanı ban edə və ban-ı götürə, ağ siyahı saxlaya, ban parametrlərini dəyişə, tarixçəni və logu oxuya bilərsiniz. Dəyişiklikləri admin edir.
+
+## Audit Jurnalı
+
+Hər dəyişiklik və hər giriş cəhdi vaxtı, istifadəçisi və ünvanı ilə. Qeydlər 180 gün saxlanılır.
+
+## Server (admin)
+
+| Tab | Məzmun |
+|-----|--------|
+| Servislər | Docker, Fail2Ban və VPN interfeyslərinin vəziyyəti və yenidən başladılması |
+| Şəbəkə | interfeyslər və marşrutlar, yalnız baxış |
+| Kernel | seçilmiş kernel parametrləri; **Dəyişikliyi saxla** basmasanız, dəyişiklik geri qaytarılır |
+| Sistem | host adı, saat qurşağı, saat, paket yeniləmələri, yenidən başlatma |
+
+Hər dəyişiklik parolunuzu yenidən istəyir; təsdiq 5 dəqiqə qüvvədədir. Yenidən başlatma server qayıdana qədər bütün cihazları ayırır.
+
+## Parametrlər
+
+### İstifadəçilər və rollar (admin)
+
+**İstifadəçilər → İstifadəçi əlavə et**: ad, parol və rol.
+
+| Rol | Nə edə bilər |
+|-----|--------------|
+| **Admin** | hər şey |
+| **Operator** | şəbəkələr, cihazlar, qruplar, VPN qaydaları və limitlər; istifadəçilər, ehtiyat nüsxələr və host firewall dəyişiklikləri yox |
+| **İzləyici** | yalnız baxmaq və öz parolunu dəyişmək |
+
+Sonuncu admini silmək və ya rolunu azaltmaq olmaz. Panel `admin` adlı istifadəçini də silmir.
+
+**Rollar → Yeni rol** öz rolunuzu yaradır. Hər bölmə üçün **Gizli**, **Baxa bilər** və ya **Dəyişə bilər** seçin, sonra harada işlədiyini:
+
+- **Bütün şəbəkələr**
+- **Yalnız seçilmiş şəbəkələr**
+- **Yalnız istifadəçinin yaratdığı şəbəkələr**, maksimum sayla. İstifadəçi başqalarının heç birini görmür.
+
+Bəzi işlər həmişə adminindir: Server səhifəsi, istifadəçilər və rollar, ehtiyat nüsxələr, tunel rejimi və host firewall dəyişiklikləri.
+
+### VPN ünvan hovuzu və server ünvanı (admin)
+
+- **VPN ünvan hovuzu** (default `10.0.0.0/8`): hər cihaz konfiqinin yönləndirdiyi blok. Şəbəkələr onun daxilində yaradılır. Bir dəfə seçin; dəyişəndən sonra hər cihaza konfiq yenidən lazımdır.
+- **Server ünvanı (domen)**: konfiqlər serverə bu adla çatır, məsələn, `vpn.example.com`. Server yeni IP ünvanına köçəndə yalnız DNS qeydini dəyişin.
+
+### Ehtiyat nüsxələr (admin)
+
+**İndi ehtiyat nüsxə al** bazanı və WireGuard konfiqlərini saxlayır. Nüsxə yalnız siz istəyəndə alınır. Onu yükləyin və başqa yerdə saxlayın. Serverdəki `.env` faylı nüsxəyə daxil deyil: onu da ayrıca saxlayın, çünki cihazların saxlanılan açarlarını açan açar oradadır. Bərpa serverdə əl ilə edilir, [server təlimatına](../server/USER_GUIDE_AZ.md) baxın.
+
+### Telegram bildirişləri (admin)
+
+Botun token-ini və chat ID-ni yazın, hadisələri seçin: cihaz oflayn olur və ya qayıdır, müddət bitir, Fail2Ban ünvanı ban edir, firewall dəyişir, kvotanın 80%-i və ya hamısı işlənir. **Test mesajı göndər** parametrləri yoxlayır.
+
+### Aktiv sessiyalar
+
+Hələ etibarlı olan bütün girişlər. **Sessiyanı bitir** həmin brauzeri çıxarır.
+
+## Görünüş və Telefon
+
+Panel sisteminizin və ya brauzerinizin işıqlı və ya qaranlıq rejiminə uyğunlaşır. Telefonda menyunu **☰** ilə açın. `Esc` pəncərəni bağlayır.
 
 ## Problemlərin Həlli
 
-### Dashboard-a Daxil Ola Bilmirəm
+| Problem | Nə etməli |
+|---------|-----------|
+| Panel açılmır | Admin VPN-ə qoşulun; ictimai IP-ni yox, `https://10.99.0.1:3007` ünvanını açın |
+| Yan menyuda "Təhlükəsiz olmayan bağlantı" | paneli ictimai ünvanla açmısınız; Admin VPN işlədin |
+| Parol düzgündür, amma giriş rədd edilir | cəhdlər çox olub: 15 dəqiqə gözləyin |
+| Şəbəkənin heç bir cihazı qoşulmur | şəbəkə kartında vəziyyətə baxın və provayderin firewall-unda onun UDP portuna icazə verin (51820-dən başlayaraq) |
+| Bir cihaz qoşulmur | müddətinin bitmədiyini və konfiqinin köhnə olmadığını yoxlayın; ona təzə konfiq verin |
+| Qoşulub, amma başqa şəbəkə cavab vermir | **Firewall → Şəbəkələr arası → Kim kimi görür?** bölməsinə baxın |
+| Qoşulub, amma internet yoxdur | cihaz tam tuneldədir: şəbəkənin DNS serverlərini və tunel rejimini yoxlayın |
+| "nftables mühərriki tələb olunur" | server iptables işlədir; **Firewall → Limitlər** bölməsinə baxın |
 
-| Problem | Həll |
-|---------|------|
-| Əlaqə rədd edildi | Serverin işlədiyini yoxlayın, port 3007-nin açıq olduğunu təsdiqləyin |
-| Sertifikat xətası | Öz-imzalı sertifikatı qəbul edin və ya düzgün SSL quraşdırın |
-| Giriş uğursuz oldu | Məlumatları yoxlayın, caps lock-u yoxlayın |
+## Təhlükəsizlik Siyahısı
 
-### Cihaz Qoşulmur
-
-| Problem | Həll |
-|---------|------|
-| Handshake timeout | Firewall-un UDP 51820-yə icazə verdiyini yoxlayın |
-| Qoşulduqdan sonra internet yoxdur | Konfiqda AllowedIPs-i yoxlayın |
-| Konfiq işləmir | Konfiqurasiyanı yenidən yükləyin, səhvləri yoxlayın |
-
-### Node Offline Görünür
-
-| Problem | Həll |
-|---------|------|
-| Yenicə yaradılıb | İlk əlaqəni gözləyin |
-| Əvvəl online idi | Cihazın WireGuard tətbiq statusunu yoxlayın |
-| Expired statusu | Node-u redaktə edin və bitmə vaxtını uzadın |
-
-## Mobil Giriş
-
-Dashboard tam responsivdir və mobil cihazlarda işləyir:
-- Naviqasiyaya daxil olmaq üçün hamburger menyusundan istifadə edin
-- QR kodlar mobil oxuma üçün optimallaşdırılıb
-- Toxunma dostu düymələr və idarəetmə elementləri
+1. İlk admin parolunu dəyişin.
+2. Hər kəsə öz istifadəçisini və kifayət edən ən kiçik rolu verin.
+3. Admin VPN konfiqlərini yalnız administratorlara verin.
+4. Qonaqlar və müvəqqəti cihazlar üçün müddət təyin edin.
+5. Telefon itəndə və ya fayl sızanda **Yeni açar** işlədin və ya cihazı silin.
+6. Audit jurnalına və aktiv sessiyalara vaxtaşırı baxın.
 
 ## Dəstək
 
 - **Developer:** [Ali Zeynalli](https://github.com/Ali7Zeynalli)
-- **Sənədləşdirmə:** Texniki detallar üçün DEVELOPER_GUIDE.md-ə baxın
-- **Problemlər:** GitHub repository-də bug-ları bildirin
+- **Quraşdırma və yeniləmə:** [NovusGate Center təlimatı](../NovusGate%20Center/USER_GUIDE_AZ.md)
+- **Texniki detallar:** [DEVELOPER_GUIDE_AZ.md](DEVELOPER_GUIDE_AZ.md)

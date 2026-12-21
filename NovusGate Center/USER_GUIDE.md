@@ -2,238 +2,194 @@
 
 ## Introduction
 
-The NovusGate Center is a web-based control panel for deploying and managing NovusGate VPN servers. It allows you to install, update, and monitor your VPN infrastructure from a simple dashboard.
+NovusGate Center is a web page that runs on **your own computer** and manages NovusGate servers over SSH. It installs, updates, reinstalls and removes NovusGate, and shows the state of each server. Networks, devices and rules are managed in the web panel of the server itself, not here.
 
 ## Quick Start
 
-### Prerequisites
+### What the server needs
 
-- **Target Server:** Ubuntu 22.04 LTS or newer (or Debian 12+)
-- **Access:** Root SSH access (IP, username, password)
-- **Resources:** Minimum 1GB RAM, 10GB disk space
-- **Ports:** 22 (SSH), 51820 (WireGuard), 8080 (API), 3007 (Dashboard)
+| Requirement | Value |
+|-------------|-------|
+| System | Ubuntu 22.04 or newer, or Debian 12 or newer, with systemd |
+| CPU | x86_64 or aarch64 |
+| Memory | about 1 GB; below 2 GB building the panel image is slow |
+| Free disk | at least 3 GB |
+| Free ports | TCP 3007, 5432, 8080, 8443 and UDP 51820 |
+| SSH | `root`, or a user with passwordless `sudo`; password or private key |
+
+The installation checks all of this before it changes anything and lists every problem at once.
+
+If your hosting provider has its own firewall, allow the SSH port (TCP) and UDP 51820 there, plus the next UDP ports (51821, 51822, …) for further networks. Port 3007 does not need to be opened: the panel is reached through the Admin VPN.
 
 ### Starting NovusGate Center
 
-**Option 1: Docker (Recommended)**
+You need Docker with Docker Compose on your computer. In the project folder run:
+
 ```bash
 cd "NovusGate Center"
-docker-compose up -d
+docker compose up -d --build
 ```
 
-**Option 2: Node.js**
-```bash
-cd "NovusGate Center"
-npm install
-node server.js
-```
+Open `http://localhost:3017`.
 
-Access the dashboard at: `http://localhost:3017`
+Starting it with `node server.js` is meant for development. Install, Update and Reinstall do not work that way, because they read the project from the folder that Docker mounts.
 
-## Dashboard Overview
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│  NovusGate                                                  │
-├─────────────┬───────────────────────────────────────────────┤
-│             │                                               │
-│  SERVERS    │   Server Dashboard                            │
-│             │                                               │
-│  ● Prod     │   ┌─────────┐ ┌─────────┐ ┌─────────┐        │
-│  ○ Dev      │   │ Status  │ │ Disk    │ │ Memory  │        │
-│             │   │   ✓     │ │ 45GB    │ │ 2.1GB   │        │
-│             │   └─────────┘ └─────────┘ └─────────┘        │
-│             │                                               │
-│  + New      │   [Install] [Update] [Reinstall] [Uninstall] │
-│             │                                               │
-│             │   Docker Containers                           │
-│             │   ┌─────────────────────────────────────┐    │
-│             │   │ NovusGate-control-plane  Running    │    │
-│             │   │ NovusGate-web            Running    │    │
-│             │   │ NovusGate-postgres       Running    │    │
-│             │   └─────────────────────────────────────┘    │
-└─────────────┴───────────────────────────────────────────────┘
-```
+> **Keep port 3017 private.** The Center has no login of its own, and it stores the SSH credentials of your servers unencrypted in `NovusGate Center/data/servers.json`. Anyone who can open the page can control your servers.
 
 ## Adding a Server
 
-1. Click **+ New Server** in the sidebar
-2. Fill in the details:
-   - **Name:** Friendly name (e.g., "Production VPN")
-   - **Host:** Server IP address
-   - **Port:** SSH port (default: 22)
-   - **Username:** Usually `root`
-   - **Password:** Root password
-3. Click **Add**
+1. Click **+ New Server** in the sidebar.
+2. Fill in the form:
 
-## Installation
+| Field | Meaning |
+|-------|---------|
+| Server Name | a label for you, e.g. "Production VPN" |
+| Host (IP Address) | IP address or DNS name of the server |
+| SSH Port | usually 22 |
+| Username | `root`, or a user with passwordless `sudo` |
+| Authentication Method | **Password** or **SSH Key** (private key in PEM format, with an optional passphrase) |
 
-### Fresh Install
+3. Click **Add Server**.
 
-1. Select your server from the sidebar
-2. Click **📦 Install NovusGate Server**
-3. Configure installation options:
+Every field has a **?** that explains what it is, who needs it and what it changes.
 
-| Option | Default | Description |
-|--------|---------|-------------|
-| Admin Username | `admin` | Dashboard login username |
-| Admin Password | auto | Leave empty to auto-generate |
-| Admin Network IP | `10.99.0.1` | VPN gateway IP for admin access |
+## The Server Page
+
+Select a server on the left. The page refreshes every 10 seconds and shows:
+
+- installation status, number of containers, CPU, uptime, disk and memory;
+- **Quick Actions**: Terminal, Credentials, Install, Update, Migrate, Reinstall, Join VPN, Uninstall, Remove;
+- containers, Fail2ban (banned addresses, with unban), images and volumes;
+- **History** (the latest actions) and **Job logs** (the full output of every job).
+
+One long job runs per server at a time. A second one is refused until the first ends.
+
+## Installing NovusGate
+
+1. Select the server and click **📦 Install**.
+2. Fill in the form:
+
+| Field | Default | Meaning |
+|-------|---------|---------|
+| Admin Username | `admin` | login name of the web panel |
+| Admin Password | generated if empty | password of the web panel |
+| Admin VPN Gateway IP | `10.99.0.1` | the server's address inside the Admin VPN |
+| Server domain | empty | optional, e.g. `vpn.example.com`. Device configs then name the domain, so moving the server to a new IP changes only the DNS record |
 | Database Name | `NovusGate` | PostgreSQL database |
-| Database User | `NovusGate` | PostgreSQL username |
-| Database Password | auto | Leave empty to auto-generate |
+| Database User | `NovusGate` | PostgreSQL user |
+| Database Password | generated if empty | PostgreSQL password |
 
-4. Click **Start Installation 🚀**
-5. Watch the live installation log
-6. **IMPORTANT:** Save the credentials shown at the end!
+   Own passwords must not contain spaces, quotes, `$`, `#` or backslashes. Database values allow only letters, digits and `. _ ~ -`.
 
-### Post-Installation
+3. Click **Start Installation 🚀** and watch the log.
+4. At the end save the admin username and password, the API key and the VPN config.
 
-After installation completes, you'll see:
+Install refuses to run on a server that already has NovusGate. Use **Update** or **Reinstall** there.
 
-```
-==========================================
-  INSTALLATION COMPLETE!
-==========================================
-Server IP: 64.225.108.60
+### Opening the web panel
 
-------------------------------------------
-  🔒 ADMIN VPN CONFIG (REQUIRED)
-------------------------------------------
-The Admin Dashboard is now HIDDEN behind this VPN.
-You MUST connect to this VPN to access the dashboard.
+The panel answers only inside the Admin VPN:
 
-[Interface]
-PrivateKey = ...
-Address = 10.99.0.2/32
-...
+1. Download `admin-vpn.conf` (the download button after the installation, or **🔑 Credentials** at any time).
+2. Import it into the WireGuard app and connect.
+3. Open `https://10.99.0.1:3007` (your own gateway IP if you changed it) and accept the self-signed certificate.
 
-------------------------------------------
-  SECURITY KEYS (SAVE THESE!)
-------------------------------------------
-ADMIN USER:  admin
-ADMIN PASS:  a1b2c3d4e5f6...
-API_KEY:     f6e5d4c3b2a1...
-------------------------------------------
-```
-
-**Steps to connect:**
-1. Download the VPN config file (click **📥 Download admin-vpn.conf**)
-2. Import into WireGuard app
-3. Connect to VPN
-4. Access dashboard at `https://10.99.0.1:3007`
+**🔑 Credentials** reads the values from the server's `.env`. If you change the admin password in the panel, this window still shows the first one.
 
 ## Operations
 
-### 🚀 Update (Smart)
+### 🚀 Update
 
-Updates your server to the latest version while preserving:
-- ✅ Database and all data
-- ✅ User accounts
-- ✅ Configuration files (.env)
-- ✅ WireGuard keys and peers
+Brings the server to the version in your project folder. The database, users, `.env`, WireGuard keys and devices stay.
 
-**Smart Detection:**
-- Only rebuilds containers that have changed
-- Skips unchanged components for faster updates
-- Automatically runs database migrations
+1. The Center compares the files. If nothing changed it stops with "No changes detected".
+2. It saves a backup to `/var/backups/novusgate/update-<time>`: code with `.env`, WireGuard configs, and a database dump. The five newest are kept.
+3. New images are built while the old containers keep running; then the containers are swapped and the migrations run.
+4. It checks the server's health for up to a minute. If something fails, the old code comes back by itself.
+
+The automatic rollback restores the code, not the database. The dump is in the backup folder if you need it.
+
+If you ran `git pull`, rebuild the Center itself first. When its own files are newer than the running copy, a warning with the command appears at the top of the page.
+
+### 🗄️ Migrate
+
+Runs only the database migrations. Files and images do not change. Update does this by itself.
 
 ### 🔄 Reinstall
 
-Use when the server is broken but you want to keep data:
-- Stops all containers
-- Removes system files (keeps data/)
-- Re-deploys from scratch
-- Restores configuration
+For a broken installation whose data you want to keep. It installs the code again and keeps the database, `.env` and `admin-vpn.conf`. The panel is down meanwhile. It stops with an error if there is a database but no `.env`, because the database could not be opened without its password.
 
-**Warning:** This is disruptive - services will be offline during reinstall.
+### 🔐 Join VPN
 
-### 🗄️ Database Migration Only
+Connects **another** server to your VPN as a device:
 
-Runs database migrations without touching files or containers:
-- Safe for schema updates
-- No downtime
-- Preserves all data
+1. In the web panel create the device, then open **Connect → Linux** and click **Generate install script**. The script works once and expires after 15 minutes.
+2. In the Center select the server that should join, click **Join VPN**, paste the script unchanged and click **Run on server**.
+
+Do not run it on the NovusGate server itself.
 
 ### 🗑️ Uninstall
 
-**⚠️ DANGER: This permanently deletes everything!**
-- Stops and removes all containers
-- Deletes all data and configuration
-- Removes WireGuard interfaces
-- Resets firewall rules
+> **This cannot be undone.** Download a backup first if you may need the data.
 
-## Docker Management
+It deletes `/opt/NovusGate` with the database, NovusGate's containers, images and volumes, its WireGuard interfaces, and the firewall and Fail2ban files it created. The server's incoming traffic is then **open to all**: set up your own firewall afterwards.
 
-### Container Controls
+It leaves other containers, other WireGuard interfaces and `/var/backups/novusgate`.
+
+### ❌ Remove
+
+Removes the server from the Center's list together with its job logs. Nothing changes on the server.
+
+## Docker Tools
 
 | Button | Action |
 |--------|--------|
-| ▶ | Start container |
-| ⏹ | Stop container |
-| 🔄 | Restart container |
-| 📋 | View live logs |
-| 🗑️ | Remove container |
+| ▶ | start the container |
+| ⏹ | stop the container |
+| 🔄 | restart the container |
+| 📋 | live log |
+| 🗑️ | delete the container |
 
-### Resource Cleanup
+> **🧹 Prune affects the whole server.** It deletes every image that no container uses, including images of your other projects. The images and volumes lists also show everything on the server, not only NovusGate.
 
-- **Prune Images:** Remove unused Docker images
-- **Prune Volumes:** Remove unused volumes
-- **Prune All:** Complete cleanup (images, containers, volumes)
+## Terminal and Job Logs
+
+- **💻 Terminal** opens an SSH session in the browser.
+- **🧾 Job logs** keeps the full output of each job on your computer in `NovusGate Center/data/jobs/`. These files are not masked: an installation log contains passwords and keys. They are deleted only when you remove the server from the list.
 
 ## Troubleshooting
 
-### Connection Issues
+| Problem | What to do |
+|---------|------------|
+| Center cannot connect | check the address, SSH port, and the server's or provider's firewall |
+| Authentication failed | check the password or key. If root login is disabled, use a user with passwordless `sudo` |
+| `sudo: a password is required` | the user needs `NOPASSWD` in sudoers |
+| Installation stops at the checks | the log lists what is missing (system version, memory, disk, busy ports). Nothing was changed |
+| "Already installed" | use **Update** or **Reinstall** |
+| A job is refused | another job is still running for this server |
+| Update rolled back | open the job log: the reason is above the rollback message |
+| VPN connects, panel does not open | open `https://10.99.0.1:3007`, not the public IP; check that the `web` container runs |
+| VPN does not connect | allow UDP 51820 in the provider's firewall; check the server IP or domain in the config |
 
-| Error | Solution |
-|-------|----------|
-| "Server not found" | Check IP address and network connectivity |
-| "Authentication failed" | Verify password; ensure `PermitRootLogin yes` in sshd_config |
-| "Connection timeout" | Check firewall; ensure port 22 is open |
+Without the Center, over SSH:
 
-### Installation Issues
-
-| Error | Solution |
-|-------|----------|
-| "Cannot execute: required file not found" | Windows line ending issue - automatically fixed |
-| "ADMIN_PASSWORD is required" | Configuration error - check .env file |
-| "No space left on device" | Free up disk space; run Docker prune |
-| "Port already in use" | Stop conflicting services or change ports |
-
-### VPN Issues
-
-| Error | Solution |
-|-------|----------|
-| Can't connect to VPN | Check WireGuard config; verify server IP |
-| Dashboard not loading | Ensure VPN is connected; check https://10.99.0.1:3007 |
-| "Handshake timeout" | Firewall blocking UDP 51820; check iptables |
-
-### Viewing Logs
-
-1. Click on a container
-2. Click 📋 (logs button)
-3. View real-time streaming logs
-4. Check for error messages
-
-### Manual SSH Access
-
-If NovusGate Center can't connect, SSH manually:
 ```bash
 ssh root@your-server-ip
-cd /opt/NovusGate
-docker-compose -f server/deployments/docker/docker-compose.yml logs -f
+cd /opt/NovusGate/server/deployments/docker
+docker compose ps
+docker compose logs -f control-plane
 ```
 
-## Security Best Practices
+## Security Checklist
 
-1. **Change default passwords** after installation
-2. **Keep VPN config secure** - it grants admin access
-3. **Regular updates** - use Smart Update frequently
-4. **Backup data** before major operations
-5. **Monitor logs** for suspicious activity
+1. Keep the Center on your own computer and do not publish port 3017.
+2. Protect the `NovusGate Center/data/` folder: it holds SSH credentials and job logs.
+3. Keep `admin-vpn.conf` safe. It opens the way to the panel.
+4. Change the admin password in the panel after the installation.
+5. Download a backup in the panel (**Settings → Backups**) before large changes, and keep a copy of `.env` with it.
 
 ## Support
 
 - **Developer:** [Ali Zeynalli](https://github.com/Ali7Zeynalli)
-- **Issues:** GitHub repository
-- **Documentation:** See DEVELOPER_GUIDE.md for technical details
+- **The web panel:** [web/USER_GUIDE.md](../web/USER_GUIDE.md)
+- **Technical details:** [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md)

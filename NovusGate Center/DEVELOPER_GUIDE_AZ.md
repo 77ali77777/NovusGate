@@ -2,270 +2,169 @@
 
 ## İcmal
 
-**NovusGate Center**, uzaq Linux serverlərdə NovusGate VPN-in yerləşdirilməsi, yenilənməsi və idarə edilməsi üçün veb əsaslı idarəetmə alətidir. Yerli olaraq (Docker vasitəsilə) işləyir və SSH üzərindən hədəf serverlərə qoşulur.
+**NovusGate Center** operatorun kompüterində işləyən kiçik Node.js tətbiqidir və NovusGate serverlərini SSH ilə idarə edir. Layihə qovluğundan `server/` və `web/`-i arxivləyir, serverə yükləyir, orada bash skripti icra edir və çıxışı brauzerə axıdır.
 
-## Arxitektura
+| Hissə | Texnologiya |
+|-------|-------------|
+| Backend | Node.js 20, Express 4 |
+| Brauzer səhifəsi | bir statik fayl: HTML, CSS və sadə JavaScript |
+| SSH və SFTP | `ssh2` |
+| Terminal | Socket.IO və xterm.js |
+| Axın | Server-Sent Events (SSE) |
+| Testlər | Node-un daxili test aləti |
 
-### Texnologiya Yığını
-| Komponent | Texnologiya |
-|-----------|-------------|
-| Backend | Node.js 20, Express.js |
-| Frontend | HTML5, CSS3, Vanilla JavaScript |
-| SSH | `ssh2` kitabxanası |
-| Fayl Transferi | SFTP (ssh2 vasitəsilə) |
-| Yerləşdirmə | Docker & Docker Compose |
+## Fayl Strukturu
 
-### Fayl Strukturu
 ```
 NovusGate Center/
-├── server.js              # Əsas backend - API endpointləri
-├── lib/                   # scripts.js scripts/*.sh-i doldurur; ssh, jobs, store, run, join, archive
-├── scripts/               # Serverdə işləyən bash (install, reinstall, update, uninstall, migrate,
-│                          #   preflight, helpers); @@NAME@@ yerlərini lib/scripts.js doldurur
-├── test/                  # node --test test/
-├── log_service.js         # Docker log streaming xidməti
-├── public/
-│   └── index.html         # Tək səhifəli frontend tətbiqi
-├── data/
-│   ├── servers.json       # Saxlanılan server məlumatları
-│   └── jobs/<server>/     # Hər işin tam çıxışı (maskasız: parollar var)
-├── Dockerfile             # Konteyner tərifi
-├── docker-compose.yml     # Orkestrasiya konfiqurasiyası
-├── package.json           # Node.js asılılıqları
-└── .env                   # Mühit dəyişənləri (PORT)
+├── server.js              # Express marşrutları, Socket.IO terminalı
+├── lib/
+│   ├── archive.js         # server/ və web/-i arxivləyir (tar)
+│   ├── joblog.js          # hər işin tam çıxışı, data/jobs/
+│   ├── jobs.js            # hər serverdə bir uzun iş
+│   ├── join.js            # Join VPN: panelin skriptini yoxlayır və icra edir
+│   ├── origin.js          # eyni origin yoxlaması
+│   ├── run.js             # skripti SSH ilə icra edir, çıxış kodunu izah edir
+│   ├── scripts.js         # scripts/*.sh-i yükləyir və @@NAME@@ yerlərini doldurur
+│   ├── selfcheck.js       # işləyən nüsxə öz qovluğundan köhnədirmi?
+│   ├── sse.js             # SSE köməkçiləri
+│   ├── ssh.js             # qoşulma, root olmayan istifadəçi üçün sudo
+│   ├── store.js           # data/servers.json
+│   └── validate.js        # quraşdırma forması və konteyner adları
+├── modules/
+│   ├── fail2ban.js        # Fail2ban marşrutları
+│   └── log_service.js     # konteynerin canlı logu
+├── scripts/               # serverdə işləyən bash
+├── public/index.html      # bütün səhifə
+├── test/                  # *.test.js
+├── data/                  # işləyərkən yaranır, git-də yoxdur
+│   ├── servers.json       # serverlər SSH məlumatları ilə (açıq mətn)
+│   └── jobs/<server>/     # iş logları (maskasız)
+├── Dockerfile
+└── docker-compose.yml     # ../-i /project_root kimi və ./data-nı mount edir
 ```
 
-## Əsas Komponentlər
+## İşə Salmaq
 
-### 1. Backend API (`server.js`)
+```bash
+cd "NovusGate Center"
+docker compose up -d --build   # http://localhost:3017
+```
 
-#### Server İdarəetmə Endpointləri
-| Metod | Endpoint | Təsvir |
-|-------|----------|--------|
-| `GET` | `/api/servers` | Bütün serverləri siyahıla |
-| `POST` | `/api/servers` | Yeni server əlavə et |
-| `DELETE` | `/api/servers/:id` | Serveri sil |
-| `GET` | `/api/servers/:id/status` | Server sağlamlığını və quraşdırma statusunu yoxla |
+Səhifə üzərində iş və ya testlər üçün:
 
-#### Quraşdırma Endpointləri
-| Metod | Endpoint | Təsvir |
-|-------|----------|--------|
-| `POST` | `/api/servers/:id/install` | NovusGate quraşdır/yenilə/yenidən quraşdır |
-| `POST` | `/api/servers/:id/uninstall` | Tam silmə |
-| `POST` | `/api/servers/:id/command` | Xüsusi SSH əmri icra et |
+```bash
+npm install
+npm start
+npm test
+```
 
-#### Docker İdarəetmə Endpointləri
-| Metod | Endpoint | Təsvir |
-|-------|----------|--------|
-| `GET` | `/api/servers/:id/docker` | Konteynerləri siyahıla |
-| `POST` | `/api/servers/:id/docker/:action` | Konteyner idarəsi (start/stop/restart/logs) |
-| `GET` | `/api/servers/:id/docker/logs/stream` | Canlı log yayımı (SSE) |
-| `GET` | `/api/servers/:id/images` | Docker şəkillərini siyahıla |
-| `DELETE` | `/api/servers/:id/images/:name` | Şəkil sil |
-| `GET` | `/api/servers/:id/volumes` | Docker volume-ları siyahıla |
-| `DELETE` | `/api/servers/:id/volumes/:name` | Volume sil |
-| `POST` | `/api/servers/:id/prune` | İstifadə olunmayan resursları təmizlə |
+Təkcə `npm start` ilə quraşdırma, yeniləmə və yenidən quraşdırma işləmir: `server.js`-də `PROJECT_ROOT` sabit olaraq compose-un mount etdiyi `/project_root` qovluğudur.
 
-### 2. Daxil Edilmiş Install Skriptləri
+Image-də Center-in öz fayllarının nüsxəsi var, `server/` və `web/` isə mount olunmuş layihə qovluğundan canlı oxunur. **Center-in özünü dəyişəndən sonra onu yenidən yığın.** `lib/selfcheck.js` iki nüsxəni müqayisə edir, fərq olanda səhifə xəbərdarlıq göstərir.
 
-Bütün quraşdırma məntiqi `server.js`-də template literal olaraq saxlanılır:
+Yeganə mühit dəyişəni `PORT`-dur (default `3017`).
+
+## API
+
+Bütün `/api` sorğuları və terminalın WebSocket handshake-i Center-in öz origin-indən gəlməlidir; `Origin` başlığı olmayan sorğuya (məsələn, curl) icazə verilir. Center-də giriş yoxdur.
+
+| Metod | Yol | Məqsəd |
+|-------|-----|--------|
+| GET | `/api/health` | Center-in versiyası və vəziyyəti |
+| GET | `/api/center/status` | işləyən nüsxə köhnədirmi |
+| GET, POST | `/api/servers` | siyahı, əlavə etmə |
+| DELETE | `/api/servers/:id` | iş logları ilə birlikdə siyahıdan çıxarma |
+| GET | `/api/servers/:id/status` | quraşdırılıb ya yox, konteynerlər, disk, yaddaş, CPU, işləmə müddəti |
+| GET | `/api/servers/:id/credentials` | serverin `.env`-indəki dəyərlər |
+| GET | `/api/servers/:id/vpn-config` | `admin-vpn.conf` |
+| POST | `/api/servers/:id/install` | quraşdırma, yenidən quraşdırma, yeniləmə və ya miqrasiya (SSE) |
+| POST | `/api/servers/:id/uninstall` | NovusGate-i silmə |
+| POST | `/api/servers/:id/join-vpn` | panelin cihaz quraşdırma skriptini icra etmə (SSE) |
+| POST | `/api/servers/:id/command` | bir əmr icra etmə |
+| GET | `/api/servers/:id/jobs` | iş logları |
+| GET | `/api/servers/:id/jobs/:name` | bir log; `?download=1` onu yükləyir |
+| GET | `/api/servers/:id/docker` | konteynerlər |
+| POST | `/api/servers/:id/docker/:action` | `start`, `stop`, `restart`, `remove`, `logs` |
+| GET | `/api/servers/:id/docker/logs/stream` | canlı log (SSE) |
+| GET | `/api/servers/:id/images`, `/api/servers/:id/volumes` | image-lər, volume-lar |
+| DELETE | `/api/servers/:id/images/:name`, `/api/servers/:id/volumes/:name` | birini silmə |
+| POST | `/api/servers/:id/prune` | `images`, `containers`, `volumes` və ya `all`, bütün server üzrə |
+| GET | `/api/servers/:id/fail2ban` | jail-lər və ban edilmiş ünvanlar |
+| POST | `/api/servers/:id/fail2ban/unban` | ünvanın ban-ını götürmə |
+
+`/install` `reinstall`, `update` və `migrateOnly`-dən birini qəbul edir; heç biri yoxdursa, təmiz quraşdırmadır. Forma dəyərləri: `adminUsername`, `adminPassword`, `vpnIp`, `vpnDomain`, `dbName`, `dbUser` və `dbPassword`. `lib/validate.js` yalnız həm shell-də, həm də `.env`-də təhlükəsiz olan simvolları qəbul edir.
+
+Eyni serverdə ikinci uzun işə **409** cavabı verilir.
+
+### Axınlar
+
+```
+data: {"text":"[INFO] Connected!\n","stderr":false}
+data: {"done":true,"success":true,"message":""}
+```
+
+Uğursuz işdə `success: false` olur, səbəbi `message` deyir (`lib/run.js`-də `doneMessage`).
+
+## Skriptlər
+
+Bash `scripts/*.sh` fayllarındadır və `lib/scripts.js` tərəfindən doldurulur:
+
+- `@@NAME@@` doldurulacaq yerdir. Dəyəri olmayan və ya işlədilməyən ad Center-i başlanğıcda dayandırır, ona görə yazı səhvi serverə çatmır.
+- Formadan gələn hər dəyər `shellQuote`-dan keçir.
+- Skript yüklənəndə CRLF LF-ə çevrilir.
 
 | Skript | Məqsəd |
 |--------|--------|
-| `GENERATE_INSTALL_SCRIPT(config)` | Konfiqurasiya ilə təmiz quraşdırma |
-| `GENERATE_REINSTALL_SCRIPT(config)` | Məlumatları qoruyaraq yenidən quraşdırma |
-| `UPDATE_SCRIPT` | Ağıllı yeniləmə - yalnız dəyişən komponentlər |
-| `UNINSTALL_SCRIPT` | Tam silmə |
-| `DATABASE_MIGRATE_SCRIPT` | Yalnız verilənlər bazası miqrasiyası |
+| `install.sh` | təmiz quraşdırma |
+| `update.sh` | ehtiyat nüsxə və avtomatik geri qaytarma ilə yeniləmə |
+| `reinstall.sh` | saxlanılan məlumatların üstünə yeni kod |
+| `migrate.sh` | yalnız baza miqrasiyaları |
+| `uninstall.sh` | NovusGate-i silir |
+| `preflight.sh` | heç nə dəyişməzdən əvvəl host-u yoxlayır |
+| `helpers.sh` | `compose`, `apt_get` və başqa ortaq funksiyalar |
+| `already-installed-guard.sh`, `reinstall-db-guard.sh`, `clean-install-dir.sh`, `ensure-master-key.sh` | qoruyucular və ortaq bloklar |
 
-### 3. Quraşdırma Axını
+### Quraşdırma
 
-```
-┌─────────────────┐
-│  İstifadəçi     │
-│  "Install" basır│
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│ Arxiv Yarat     │  tar -czf NovusGate.tar.gz server/ web/
-│ (yerli fayllar) │
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│ SSH Qoşulma     │  ssh2 kitabxanası
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│ Arxiv Yüklə     │  SFTP ilə /tmp/NovusGate.tar.gz
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│ Skript İcra Et  │  INSTALL_SCRIPT uzaq serverdə işləyir
-│ (streaming)     │  stdout/stderr → SSE → Frontend
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│ Çıxışı Oxu      │  Çıxar: API_KEY, ADMIN_PASS, VPN Config
-└─────────────────┘
-```
+1. `createProjectArchive` `server` və `web`-i `.env`, `server/data`, `node_modules` və loglar olmadan arxivləyir.
+2. Arxiv SFTP ilə `/tmp/NovusGate.tar.gz`-ə yüklənir.
+3. Skript NovusGate-in hələ quraşdırılmadığını və host-un uyğun olduğunu yoxlayır. Yalnız bundan sonra paketləri və Docker-i quraşdırır, `wg0.conf` və `.env`-i yazır, `setup-firewall.sh`-ı icra edir və konteynerləri işə salır.
+4. Səhifə giriş məlumatlarını və `BEGIN_VPN_CONFIG` ilə `END_VPN_CONFIG` arasındakı mətni çıxışdan oxuyur. Bu işarələri təkbaşına dəyişməyin.
 
-### 4. Ağıllı Yeniləmə Axını (v2.0)
+### Yeniləmə
 
-Yeniləmə skripti nəyin dəyişdiyini aşkarlayır və yalnız təsirlənən komponentləri yenidən qurur:
+1. Yeni fayllar `/opt/NovusGate` ilə müqayisə olunur: `server/`, `web/`, compose. `.env` nəzərə alınmır. Fərq yoxdursa, dayanır.
+2. `/var/backups/novusgate/update-<vaxt>`-a ehtiyat nüsxə yazılır (`.env` ilə kod, WireGuard konfiqləri, baza dump-ı; beşi saxlanılır).
+3. Fayllar köçürülür və köhnə konteynerlər işləyərkən yeni image-lər yığılır.
+4. Konteynerlər əvəz olunur, miqrasiyalar icra olunur. Server və ya compose faylları dəyişibsə, `setup-firewall.sh` işləyir.
+5. `/health` bir dəqiqəyə qədər gözlənilir. İstənilən xətada köhnə kod bərpa olunur. Baza bərpa olunmur.
 
-```bash
-# Aşkarlama Məntiqi
-SERVER_CHANGED=false   # server/ qovluğu
-WEB_CHANGED=false      # web/ qovluğu
-DOCKER_CHANGED=false   # docker-compose.yml və ya Dockerfile-lar
+## SSH
 
-# Seçici Yenidənqurma
-if SERVER_CHANGED && WEB_CHANGED:
-    control-plane, web yenidən qur
-elif SERVER_CHANGED:
-    yalnız control-plane yenidən qur
-elif WEB_CHANGED:
-    yalnız web yenidən qur
-elif DOCKER_CHANGED:
-    tam yenidənqurma
-else:
-    "Dəyişiklik aşkarlanmadı"
-```
+`lib/ssh.js`-də hər şey üçün bir `connect` var. `root` olmayan istifadəçidə hər əmr `sudo -n bash -c '...'` kimi işləyir, ona görə marşrutlara və skriptlərə ayrıca `sudo` lazım deyil. Terminal SSH istifadəçisinin adi shell-ini açır.
 
-### 5. Frontend (`public/index.html`)
+## Təhlükəsizlik Qeydləri
 
-Tək fayllı SPA:
-- **Server Siyahısı Sidebar** - Çoxlu serverləri idarə et
-- **Dashboard Görünüşü** - Status, resurslar, konteynerlər
-- **Real-vaxt Logları** - Backend-dən SSE streaming
-- **Məlumat Göstərimi** - Install çıxışından avtomatik oxunur
-- **VPN Config Yükləmə** - Install çıxışından çıxarılır
+1. `data/servers.json` parolları və özəl açarları açıq mətnlə saxlayır, iş logları isə maskalanmır. Fayllar 0600 icazəsi ilə yaradılır. `data/`-nı heç vaxt commit etməyin.
+2. Server işlədiyi kompüterin bütün interfeyslərində dinləyir. Portu xaricə açmayın.
+3. Shell-ə çatan hər yeni giriş `lib/validate.js`-də yoxlanmalı və ya `shellQuote` ilə dırnağa alınmalıdır.
+4. Sirlər Center-də yox, serverdə yaradılır (`openssl rand`).
 
-## Əsas Xüsusiyyətlər
+## Yeni Şey Əlavə Etmək
 
-### SSH Bağlantısı
-```javascript
-function createSSHConnection(server) {
-  const config = {
-    host: server.host,
-    port: server.port || 22,
-    username: server.username,
-    readyTimeout: 30000
-  };
-  
-  if (server.privateKey) {
-    config.privateKey = server.privateKey;
-  } else if (server.password) {
-    config.password = server.password;
-  }
-  
-  conn.connect(config);
-}
-```
-
-### Arxiv Yaratma
-```javascript
-const excludes = [
-  '--exclude=node_modules',
-  '--exclude=.git',
-  '--exclude=*.exe',
-  '--exclude=*.tar.gz',
-  '--exclude=*.log',
-  '--exclude=.env',
-  '--exclude=.idea',
-  '--exclude=.vscode'
-];
-
-const tarCommand = `tar -czf "${archivePath}" -C "${PROJECT_ROOT}" ${excludes} server web`;
-```
-
-### Real-vaxt Streaming
-```javascript
-// Backend: SSE (Server-Sent Events)
-res.setHeader('Content-Type', 'text/event-stream');
-res.write(`data: ${JSON.stringify({ text: output })}\n\n`);
-
-// Frontend: EventSource
-const source = new EventSource(`/api/servers/${id}/docker/logs/stream?container=${name}`);
-source.onmessage = (e) => {
-  const data = JSON.parse(e.data);
-  outputLog.textContent += data.text;
-};
-```
-
-## Konfiqurasiya
-
-### Mühit Dəyişənləri
-| Dəyişən | Default | Təsvir |
-|---------|---------|--------|
-| `PORT` | `3017` | NovusGate Center veb server portu |
-
-### Install Konfiqurasiyası (skriptlərə ötürülür)
-| Parametr | Default | Təsvir |
-|----------|---------|--------|
-| `adminUsername` | `admin` | Dashboard admin istifadəçi adı |
-| `adminPassword` | avtomatik | Dashboard admin parolu |
-| `vpnIp` | `10.99.0.1` | Admin VPN gateway IP |
-| `dbName` | `NovusGate` | PostgreSQL verilənlər bazası adı |
-| `dbUser` | `NovusGate` | PostgreSQL istifadəçi adı |
-| `dbPassword` | avtomatik | PostgreSQL parolu |
-
-## İnkişaf
-
-### Yerli İnkişaf
-```bash
-cd "NovusGate Center"
-npm install
-node server.js
-# Giriş: http://localhost:3017
-```
-
-### Docker İnkişafı
-```bash
-cd "NovusGate Center"
-docker-compose up -d --build
-# Giriş: http://localhost:3017
-```
-
-### SSH Bağlantısını Test Etmək
-```javascript
-// /api/servers/:id/command endpoint istifadə edin
-POST /api/servers/abc123/command
-{
-  "command": "whoami && hostname"
-}
-```
-
-## Təhlükəsizlik Mülahizələri
-
-1. **Məlumat Saxlama** - Server parolları `data/servers.json`-da saxlanılır (MVP üçün açıq mətn)
-2. **SSH Açarları** - `privateKey` sahəsi vasitəsilə dəstəklənir
-3. **Yaradılan Sirlər** - API açarları və parollar `openssl rand -hex 16` istifadə edir
-4. **VPN Təhlükəsizliyi** - Admin paneli yalnız WireGuard VPN (wg0) vasitəsilə əlçatandır
+- **Quraşdırma formasına sahə:** `public/index.html`-də **?** izahı ilə sahə → `validate.js` → `server.js`-dəki `config` obyekti → `scripts.js` → skriptdə `@@NAME@@` → test.
+- **Marşrut:** uzun çəkirsə `startJob`, çıxışı iş loglarına düşsün deyə `teeSSE` və ya `logJob` işlədin.
 
 ## Problemlərin Həlli
 
-### Ümumi Problemlər
+| Problem | Səbəb |
+|---------|-------|
+| Center başlamır, mesaj `no value for @@X@@` | `lib/scripts.js`-də dəyəri olmayan yer |
+| "Failed to create archive" | layihə qovluğu `/project_root`-a mount olunmayıb, məsələn, `npm start` ilə |
+| `scripts/`-dəki dəyişiklik təsir etmir | Docker image-i qovluqdan köhnədir: yenidən yığın |
+| API-dən 403 | sorğu başqa origin-dən gəlir |
 
-| Problem | Səbəb | Həll |
-|---------|-------|------|
-| "Cannot execute: required file not found" | Windows CRLF sətir sonları | Skript `sed -i 's/\r$//'` düzəlişi daxildir |
-| "ADMIN_PASSWORD is required" | .env faylı yoxdur | docker-compose-dan əvvəl .env mövcud olmalıdır |
-| Firewall-dan sonra konteynerlər dayanır | Firewall skriptində Docker restart | Skript indi sonra konteynerləri yenidən başladır |
-| Arxiv yaratma uğursuz | tar əmri yoxdur | Windows-da tar quraşdırın və ya WSL istifadə edin |
+## Dəstək
 
-### Debug Endpointləri
-- `GET /api/health` - NovusGate Center sağlamlığını yoxla
-- `POST /api/servers/:id/command` - İstənilən əmri icra et
-
-## Töhfə Vermək
-
-1. **Kod Stili** - ES6+, async/await istifadə edin
-2. **Skriptlər** - Bütün .sh fayllarının LF sətir sonları olduğundan əmin olun
-3. **Test** - Ubuntu 22.04 LTS-də test edin
-4. **Sənədləşdirmə** - Yeni xüsusiyyətlər üçün təlimatları yeniləyin
+Developer: [Ali Zeynalli](https://github.com/Ali7Zeynalli)

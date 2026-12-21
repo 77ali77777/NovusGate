@@ -11,7 +11,10 @@
 - **README / README_AZ:** nftables keçidinin son addımı (`setup-firewall.sh` əl ilə; yalnız `.env` dəyişəndə Center Update onu işə salmır — `update.sh`-in yoxlama hissəsi icra edilib təsdiqləndi), portların real əhatəsi (3007 yalnız wg0, 5432 yalnız loopback), tunel rejimi şəbəkə üzrə, hub DNS, yeni konfiq tələb edən hallar, fərdi rollar və öz şəbəkələr, panel adları.
 - **server/USER_GUIDE(_AZ):** manual quraşdırma repo-nun compose faylı ilə; `wg0.conf` addımı (control plane onu yazmır, yalnız `install.sh` yazır); API yolları OpenAPI ilə tutuşduruldu (43/43).
 - **İcra olunmayıb:** manual quraşdırma və nftables addımları real serverdə.
-- **Davam:** server/DEVELOPER_GUIDE(_AZ) (JWT, köhnə struktur), Center USER_GUIDE(_AZ) (portlar, disk, domen sahəsi), web/USER_GUIDE(_AZ) (rollar), CHANGELOG (1.1.0-da qalıb), ekran görüntüləri (yanvar).
+- **Qalan bələdçilər (ikinci commit):** server, Center və web DEVELOPER_GUIDE(_AZ), Center və web USER_GUIDE(_AZ) koda görə yenidən yazıldı; təfərrüat üçün `docs/`-a link verilir. CHANGELOG-a `[0.7.0]` və `[Unreleased]` əlavə olundu; 1.0.0/1.1.0 yalnız Center-in köhnə nömrələridir.
+- **Yoxlanılıb (skript):** API yolları OpenAPI ilə, Center marşrutları `server.js` ilə, ağaclardakı yollar, linklər, panel düymə adları locale faylları ilə, EN/AZ quruluşu.
+- **Tapılan kod məsələləri (düzəldilməyib):** Center `node server.js` ilə Install/Update edə bilmir (`PROJECT_ROOT` sabit `/project_root`); image/volume silmədə ad shell-ə yoxlanmadan gedir; Prune pəncərəsi "dangling" yazır, əmr isə istifadəsiz bütün image-ləri silir (`-af`); `VITE_WS_URL`/`useWebSocket` istifadəsizdir; "İzləyici"/"Baxışçı" fərqi.
+- **Davam:** ekran görüntüləri (yanvar) köhnədir.
 
 ### 2026-10-20: öz şəbəkələri olan rol + 100+ şəbəkə
 - **Tapşırıq:** rolun istifadəçisi mövcud şəbəkələrin heç birini görməsin, yalnız özünün yaratdıqlarını görsün; yaratma limiti olsun; ən azı 100 şəbəkə mümkün olsun.
@@ -237,6 +240,7 @@
 ## Son Dəyişikliklər
 | Tarix | Dəyişiklik | Fayllar | Səbəb |
 |---|---|---|---|
+| 2026-12-21 | Qalan bələdçilər və CHANGELOG hazırkı sistemə uyğun | server/DEVELOPER_GUIDE(_AZ).md, NovusGate Center/*_GUIDE(_AZ).md, web/*_GUIDE(_AZ).md, CHANGELOG.md | JWT, köhnə yollar, köhnə menyu və portlar yazılmışdı |
 | 2026-12-21 | README və server istifadəçi bələdçiləri hazırkı sistemə uyğun | README.md, README_AZ.md, server/USER_GUIDE.md, server/USER_GUIDE_AZ.md | Köhnə və səhv iddialar, çatışmayan rollar |
 | 2026-10-20 | Öz şəbəkələri olan rol: limit, sahib, panel UI | server/…/store/{network_owner.go,migrations_sql/026_network_owner.sql}, api/rest/{custom_roles,roles,handlers}.go, web/src/{lib/roles.ts,pages/Settings/RolesCard.tsx,pages/Networks/{Networks,NetworkDetail}.tsx}, i18n | İstifadəçi: hər kəs yalnız öz şəbəkəsini görsün, limitlə |
 | 2026-10-20 | iptables rejimində hər şəbəkənin WG portu (NOVUSGATE-WG zənciri) | server/…/api/rest/firewall_handlers.go | 51820:51900 aralığı 81 şəbəkədə tavan qoyurdu |

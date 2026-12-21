@@ -1,342 +1,254 @@
-# NovusGate Web Dashboard - User Guide
+# NovusGate Web Panel - User Guide
 
 ## Introduction
 
-The NovusGate Web Dashboard is your visual command center for managing the WireGuard VPN network. It allows you to add devices, monitor connections, download configurations, and manage user access from any browser.
+The web panel manages your NovusGate server from a browser: networks, devices, access rules, limits, users and the server itself. It speaks English and Azerbaijani; the language switch is in the sidebar.
+
+Almost every field has a **?** beside it. It says what the field is, who needs it, and what changing it does.
 
 ## Getting Started
 
-### Accessing the Dashboard
-
-After installation, the dashboard is available at:
-- **URL:** `https://YOUR_SERVER_IP:3007` (or your configured domain)
-- **Default Port:** 3007 (HTTPS)
-
-### First Login
-
-1. Open the dashboard URL in your browser
-2. Accept the self-signed certificate warning (if applicable)
-3. Enter your credentials:
-   - **Username:** `admin` (or your configured username)
-   - **Password:** Generated during installation (check installation logs)
-4. Click **Login**
-
-## Dashboard Overview
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│  🔷 NovusGate                              [Dark Mode] [👤] │
-├─────────────┬───────────────────────────────────────────────┤
-│             │                                               │
-│  📊 Dashboard│   Welcome to NovusGate                       │
-│  🖥️ Nodes    │                                               │
-│  🌐 Networks │   ┌─────────┐ ┌─────────┐ ┌─────────┐        │
-│  ⚙️ Settings │   │ Total   │ │ Online  │ │ Offline │        │
-│             │   │   12    │ │    8    │ │    4    │        │
-│             │   └─────────┘ └─────────┘ └─────────┘        │
-│             │                                               │
-│             │   Recent Activity                             │
-│             │   ├─ Ali's Phone      Online   2 min ago     │
-│             │   ├─ Office Laptop    Online   5 min ago     │
-│             │   └─ Home Server      Offline  1 hour ago    │
-│             │                                               │
-│  [Logout]   │                                               │
-└─────────────┴───────────────────────────────────────────────┘
-```
-
-## Features
-
-### 📊 Dashboard
-
-The main overview page showing:
-- **Total Nodes:** All registered devices
-- **Online Nodes:** Currently connected devices
-- **Offline Nodes:** Disconnected devices
-- **Recent Activity:** Latest connection events
-
-### 🖥️ Nodes (Peer Management)
-
-This is where you manage all VPN-connected devices.
-
-#### Viewing Nodes
-
-The nodes table displays:
-| Column | Description |
-|--------|-------------|
-| Name | Device friendly name |
-| Status | Online (🟢), Offline (⚫), Pending (🟡), Expired (🔴) |
-| IP Address | Assigned VPN IP |
-| Last Handshake | Last successful connection time |
-| Transfer | Data sent/received (↑/↓) |
-| Expires | Access expiration date (if set) |
-| Actions | Edit, Config, Delete buttons |
-
-#### Adding a New Device (Peer)
-
-1. Click **+ Create Peer** button
-2. Fill in the form:
-   - **Peer Name:** Friendly name (e.g., "Ali's iPhone", "Office PC")
-   - **Expiration:** Choose access duration:
-     - **Forever:** No time limit
-     - **1 Hour:** Temporary access
-     - **1 Day:** Daily access
-     - **1 Week:** Weekly access
-     - **Custom:** Set specific date/time
-3. Click **Create & Download Config**
-4. A modal appears with connection options
-
-#### Connecting a Device
-
-After creating a peer, you'll see the **Server Config Modal** with multiple tabs:
-
-**Config & QR Tab:**
-- View the WireGuard configuration text
-- Copy config to clipboard
-- Download `.conf` file
-- Scan QR code with mobile app
-
-**Windows Tab:**
-1. Download WireGuard installer
-2. Install the application
-3. Click "Import tunnel(s) from file"
-4. Select the downloaded `.conf` file
-5. Click "Activate"
-
-**macOS Tab:**
-1. Download WireGuard from Mac App Store
-2. Open the application
-3. Import the configuration file
-4. Activate the tunnel
-
-**Linux Tab:**
-- **Easy Install:** Copy and run the one-line install script
-- **Manual Install:**
-  ```bash
-  sudo apt install wireguard
-  sudo nano /etc/wireguard/wg0.conf
-  # Paste config
-  sudo wg-quick up wg0
-  ```
-
-**Docker Tab:**
-```bash
-docker run -d \
-  --name=wireguard-client \
-  --cap-add=NET_ADMIN \
-  --cap-add=SYS_MODULE \
-  -v /path/to/wg0.conf:/config/wg0.conf \
-  linuxserver/wireguard
-```
-
-#### Editing a Device
-
-1. Click the **✏️ Edit** button on any node
-2. Modify settings:
-   - **Name:** Change device name
-   - **Status:** 
-     - **Active:** Device can connect
-     - **Disabled:** Immediately revoke access
-   - **Expiration:** Extend or modify time limit
-   - **Device Info:** Update OS, Architecture, Hostname
-3. Click **Save Changes**
-
-#### Deleting a Device
-
-1. Click the **🗑️ Delete** button
-2. Confirm the deletion
-3. Device is permanently removed and access revoked
-
-### 🌐 Networks
-
-Manage VPN network configurations:
-- View existing networks
-- Create new networks — the CIDR may stay empty, the server takes the next free /24 of the address pool
-- See "DNS through the hub" on the network page (whether the hub answers DNS, and why not)
-- Edit network settings
-- Delete unused networks
+### Opening the panel
 
-### 🔥 Firewall
-
-The Firewall page provides comprehensive control over both host-level and VPN inter-network traffic.
+The panel answers only inside the **Admin VPN**:
 
-#### Overview Tab
+1. Import `admin-vpn.conf` into the WireGuard app and connect. NovusGate Center gives you this file (**Credentials → Download admin-vpn.conf**).
+2. Open `https://10.99.0.1:3007` (your own gateway address if you changed it during the installation).
+3. Accept the warning about the self-signed certificate.
+4. Sign in with the admin username and the password from the installation.
 
-Shows summary statistics:
-- **Total Rules:** All firewall rules across chains
-- **Blocked IPs:** Number of blocked IP addresses
-- **Open Ports:** Ports accepting incoming traffic
-- **VPN Rules:** Inter-network traffic rules
+A login is valid for 24 hours. After 10 wrong passwords in 15 minutes the server refuses further attempts from your address for a while.
 
-#### Host Rules Tab
-
-Manage iptables rules for the server:
+### First steps
 
-| Feature | Description |
-|---------|-------------|
-| **Chain Selection** | Switch between INPUT, OUTPUT, FORWARD chains |
-| **View Rules** | See all rules with target, protocol, source, destination |
-| **Delete Rules** | Remove non-protected rules |
-| **Protected Rules** | SSH, WireGuard, API rules cannot be deleted |
+1. Change your password: **Settings → Change Password**.
+2. Choose the **VPN address pool** and the **server address** in **Settings** before you hand out device configs.
+3. Create a network, then the first device.
+4. Take a backup: **Settings → Backups → Backup now**.
 
-#### Open Ports Tab
-
-Manage ports accepting incoming connections:
+## The Menu
 
-| Column | Description |
-|--------|-------------|
-| Port | Port number |
-| Protocol | TCP, UDP, or Both |
-| Source | Allowed source IP (Any = all) |
-| Interface | Network interface |
-| Status | Open or Protected |
-| Actions | Close port (if not protected) |
+| Page | What it is for |
+|------|----------------|
+| **Overview** | server status (CPU, memory, disk, uptime), networks, expired devices |
+| **Networks** | VPN networks and a page for each |
+| **Devices** | the devices of the selected network |
+| **Groups** | devices grouped for rules and limits |
+| **Topology** | networks and devices as a picture |
+| **Firewall** | protection of the server, access between networks, limits |
+| **Fail2Ban** | banned addresses |
+| **Audit log** | who did what in the panel |
+| **Server** | services, kernel settings, updates, reboot (admins only) |
+| **Settings** | password, sessions, users, roles, backups, notifications, VPN settings |
 
-**Protected Ports:** SSH (22), WireGuard (51820+), and Admin API ports cannot be closed to prevent lockout.
+You see only the pages your role allows.
 
-#### VPN Rules Tab
+## Networks
 
-Control traffic flow between VPN networks:
+Networks are separate from each other: devices of one network cannot reach another until a rule allows it.
 
-Networks cannot see each other by default (like VLANs); only what a rule allows passes.
+**Creating one:** **Networks → Create Network**, enter a name. The address range may stay empty; the server then takes the next free `/24` of the address pool. A range you type must lie inside the pool.
 
-**Creating a VPN Rule** (Firewall → Between networks → **VPN rule**) — five questions:
-1. **Who?** — the side that starts the connection: a network, one device, a group, an IP address or anyone
-2. **To whom?** — what it wants to reach
-3. **What?** — everything, a common service (web, SSH, remote desktop, file sharing, ping) or protocol + port
-4. **Direction** — **one-way** (A → B; B only answers) or **both ways** (A ⇄ B)
-5. **Decision** — Allow, Block or Refuse
+The first network, **Admin VPN** (`wg0`), leads to the panel. Give its device configs only to administrators. It cannot be deleted.
 
-The result is written below in one plain sentence. Name, order (priority) and note are under **More**; an empty name becomes "A ⇄ B".
+**The network card** shows whether the network's interface runs:
 
-In **Who can reach whom?** pick two networks, devices or groups: the answer comes in one sentence, with the reason and the deciding rule for each direction, and "Write a rule for this pair" right there.
+| Status | Meaning |
+|--------|---------|
+| Running | devices can connect |
+| Down | devices cannot connect; the reason is shown and **Restart** tries again |
+| Unknown | the server gave no answer about it |
 
-**Example Use Cases:**
-- Allow office network to access admin panel
-- Block development network from production
-- Allow only HTTP/HTTPS between networks
-- Isolate guest network from internal resources
+**The network page** (click a network) has five tabs:
 
-**How VPN Rules Work:**
-```
-Source Node → VPN Server (FORWARD chain) → Destination Node
-```
-All VPN traffic flows through the server. VPN rules control which traffic can be forwarded.
+| Tab | Content |
+|-----|---------|
+| Overview | addresses, port, DNS, tunnel mode, devices with the most traffic |
+| Devices | status, last seen, traffic, groups and limits of each device |
+| Access and rules | which networks it reaches, and which reach it |
+| Groups and limits | groups and limit profiles that cover its devices |
+| Topology | a picture of this network |
 
-**Important:** rules do not change device configs — a rule takes effect on the server as soon as it is saved; nothing needs doing on the devices.
+"Needs attention" counts outdated configs, devices that expire within 7 days, and expired ones.
 
-#### Blocked IPs Tab
+### Tunnel mode
 
-View and manage blocked IP addresses:
-- See all blocked IPs with chain and rule number
-- One-click unblock functionality
-- View associated ports (if port-specific block)
+| Mode | What goes through the server |
+|------|------------------------------|
+| **VPN (split)** | only the VPN networks; the internet stays on the device's own connection |
+| **Full tunnel** | all IPv4 traffic; the server is the way out to the internet |
 
-#### Quick Actions
+An admin sets it per network with **Change**. One device can differ from its network. Devices switch only after they get their config again; the dialog says which ones.
 
-Available on all tabs (except Overview):
-- **Open Port:** Allow incoming traffic on a port
-- **Block IP:** Block traffic from an IP/CIDR
-- **Allow IP:** Whitelist an IP address
-- **Export Rules:** Download current firewall rules
-- **Refresh:** Reload firewall status
+### DNS
 
-### ⚙️ Settings
+**Client DNS servers** takes up to 3 addresses. Devices ask the server, and the server forwards to these addresses. Changing them later needs no new config.
 
-#### VPN address pool and server address (admin only)
-- **VPN address pool** (default `10.0.0.0/8`): the block every device config routes; networks are made inside it. Choose it once — changing it means every device downloads its config again.
-- **Server address (domain)**: configs reach the server by this name (e.g. `vpn.example.com`). When the server moves to a new IP, change only the DNS record.
+## Devices
 
-#### Renewing a device's key
-**New key** on the device page: when a config leaked, or the server does not hold the device's key. The old config stops working at once; download the new one. You cannot renew the key of the device you are connected through (it would cut you off) — do it from another device.
+### Adding a device
 
-#### Change Password
+1. Open **Devices**, choose the network in the sidebar and click **Create device**.
+2. Enter the **device name** and the **expiration**: forever, 1 hour, 1 day, 1 week or a date.
+3. Click **Create & Download Config**. The **Connect** window opens.
 
-1. Go to **Settings** page
-2. Enter **Current Password**
-3. Enter **New Password**
-4. Confirm new password
-5. Click **Update Password**
+### Connecting it
 
-#### User Management (Admin Only)
+| Tab | How |
+|-----|-----|
+| **Config & QR** | scan the QR code in the phone's WireGuard app, or download the `.conf` file |
+| **Windows**, **macOS** | install WireGuard, **Import tunnel(s) from file**, **Activate** |
+| **Linux** | **Generate install script** and run it on the device as root, or install by hand. The script works once, within 15 minutes |
+| **Docker** | a `docker run` command for a WireGuard client container |
 
-**Adding a User:**
-1. Click **+ Add User**
-2. Enter username and password
-3. Select role (Admin/User)
-4. Click **Create**
+A config contains the device's private key. Whoever has the file can connect as that device. Use one config per device.
 
-**Deleting a User:**
-1. Find the user in the list
-2. Click **🗑️ Delete**
-3. Confirm deletion
+### Status
 
-> **Note:** The main `admin` user cannot be deleted.
+| Status | Meaning |
+|--------|---------|
+| Online | connected |
+| Offline | not connected now |
+| Pending | created, never connected |
+| Expired | its access time is over; the server no longer accepts it |
 
-## Status Indicators
+### The device page
 
-| Status | Icon | Meaning |
-|--------|------|---------|
-| Online | 🟢 | Device is connected and active |
-| Offline | ⚫ | Device is not currently connected |
-| Pending | 🟡 | Device created but never connected |
-| Expired | 🔴 | Access time has expired |
+Click a device to see its traffic history (24 hours, 7 or 30 days), quota and limits, and these actions:
 
-## Dark Mode
+| Action | Purpose |
+|--------|---------|
+| Edit device | name, expiration, optional system information. An expired device works again after you extend it |
+| Download config, QR code, Linux script | connect it once more |
+| Restore connection | puts lost connections back on the server |
+| New key | after a leaked config. The old config stops at once; download the new one. It does not work for the device you are connected through |
 
-Toggle dark mode using the theme button in the top navigation bar. Your preference is saved automatically.
+### When a device needs its config again
 
-## Security Best Practices
+The badge **Config outdated** marks such devices. It appears when the address pool, the server address, the tunnel mode or the use of DNS changed. New networks and rules normally need no new config; the exception is a rule for an address range outside the pool.
 
-1. **Change Default Password:** Update the admin password immediately after first login
-2. **Use Strong Passwords:** Minimum 12 characters with mixed case, numbers, and symbols
-3. **Set Expiration Dates:** Use time-limited access for temporary users
-4. **Regular Audits:** Review and remove unused nodes periodically
-5. **Secure Config Files:** Keep downloaded `.conf` files secure - they grant VPN access
-6. **HTTPS Only:** Always access the dashboard via HTTPS
-7. **Logout:** Always log out when finished, especially on shared computers
+## Groups
+
+A group collects devices from any network. Use it in VPN rules and limit profiles, so that you change the members and not the rules. A group used by a rule cannot be deleted.
+
+## Firewall
+
+### Between networks
+
+**VPN Rule** asks five questions:
+
+1. **Who?** starts the connection: a network, one device, a group, an IP address or anyone.
+2. **To whom?**
+3. **What?** Everything, or only certain services (web, SSH, remote desktop, file sharing, ping, or your own port).
+4. **Direction:** one-way (the other side only answers) or both ways.
+5. **Decision:** Allow, Block (silent) or Refuse (the sender is told).
+
+The form repeats the rule in one plain sentence. Rules work at once; nothing has to be done on the devices. The order of rules matters, and you set it under **More**.
+
+**Who can reach whom?** answers for two networks, devices or groups, in both directions, and names the rule that decides. **Network policies** shows the same for all networks in a table.
+
+### Server protection
+
+Who may reach the server itself: host rules, open ports and blocked addresses, with **Open Port**, **Block IP** and **Allow IP**. Protected ports (SSH, WireGuard, the panel and the API) cannot be closed here, so that you do not lock yourself out. Changes are for admins.
+
+### Limits
+
+A limit profile can set download and upload speed, the number of open connections, allowed times, and a monthly traffic quota (then block or slow down). Bind it to devices or groups. Every device gets the limits for itself; they are not shared.
+
+### Advanced
+
+Services and port forwarding, **Live** (counters, refused addresses), **History** with restore, and **System Rules**.
+
+> **Limits and Advanced need the nftables engine.** After an installation the server uses iptables. There you can create limit profiles, but they are not enforced. The tab explains how an admin turns nftables on.
+
+With nftables a change must be confirmed: **Confirm change** within the countdown, otherwise the previous rules come back. This saves you if a rule cuts your own connection.
+
+## Fail2Ban
+
+Shows the addresses banned after failed logins to the server. You can ban and unban addresses, keep a whitelist, change the ban settings, and read the history and the log. Changes are for admins.
+
+## Audit Log
+
+Every change and every login attempt, with time, user and address. Entries are kept for 180 days.
+
+## Server (admins)
+
+| Tab | Content |
+|-----|---------|
+| Services | state and restart of Docker, Fail2Ban and the VPN interfaces |
+| Network | interfaces and routes, read-only |
+| Kernel | selected kernel settings; a change is undone unless you click **Keep the change** |
+| System | host name, time zone, clock, package updates, reboot |
+
+Every change asks for your password again; that lasts 5 minutes. A reboot disconnects all devices until the server is back.
+
+## Settings
+
+### Users and roles (admins)
+
+**Users → Add User**: username, password and role.
+
+| Role | May do |
+|------|--------|
+| **Admin** | everything |
+| **Operator** | networks, devices, groups, VPN rules and limits; no users, backups or host firewall changes |
+| **Viewer** | look only, and change the own password |
+
+The last admin cannot be deleted or given a lower role. The panel also does not delete the user named `admin`.
+
+**Roles → New role** makes your own role. For each section choose **Hidden**, **Can view** or **Can change**, then where it applies:
+
+- **Every network**
+- **Only chosen networks**
+- **Only networks the user creates**, with a maximum number. The user sees none of the others.
+
+Some things always stay with admins: the Server page, users and roles, backups, tunnel mode and host firewall changes.
+
+### VPN address pool and server address (admins)
+
+- **VPN address pool** (default `10.0.0.0/8`): the block that every device config routes. Networks are made inside it. Choose it once; after a change every device needs its config again.
+- **Server address (domain)**: configs reach the server by this name, e.g. `vpn.example.com`. When the server moves to a new IP address, change only the DNS record.
+
+### Backups (admins)
+
+**Backup now** saves the database and the WireGuard configs. Backups are made only when you ask for one. Download it and keep it somewhere else. The file `.env` on the server is not part of it: keep a copy of that too, because it holds the key for the stored device keys. A backup is restored by hand on the server, see the [server guide](../server/USER_GUIDE.md).
+
+### Telegram notifications (admins)
+
+Enter the bot token and chat ID and choose the events: a device goes offline or comes back, access expires, Fail2Ban bans an address, the firewall changes, a quota reaches 80% or is used up. **Send test message** checks the settings.
+
+### Active sessions
+
+Every login that is still valid. **End** signs that browser out.
+
+## Appearance and Phones
+
+The panel follows the light or dark setting of your system or browser. On a phone open the menu with **☰**. `Esc` closes a window.
 
 ## Troubleshooting
 
-### Cannot Access Dashboard
+| Problem | What to do |
+|---------|------------|
+| The panel does not open | connect the Admin VPN; open `https://10.99.0.1:3007`, not the public IP |
+| "Insecure Connection" in the sidebar | you opened the panel through a public address; use the Admin VPN |
+| Login refused although the password is right | too many attempts: wait 15 minutes |
+| No device of a network connects | check the network's status on its card, and allow its UDP port in your provider's firewall (51820 and up) |
+| One device does not connect | check that it has not expired and its config is not outdated; give it a fresh config |
+| Connected, but another network does not answer | check **Firewall → Between networks → Who can reach whom?** |
+| Connected, but no internet | the device is in full tunnel: check the DNS servers and the tunnel mode of the network |
+| "Needs the nftables engine" | the server runs iptables; see **Firewall → Limits** |
 
-| Issue | Solution |
-|-------|----------|
-| Connection refused | Check if server is running, verify port 3007 is open |
-| Certificate error | Accept self-signed certificate or install proper SSL |
-| Login failed | Verify credentials, check caps lock |
+## Security Checklist
 
-### Device Won't Connect
-
-| Issue | Solution |
-|-------|----------|
-| Handshake timeout | Check firewall allows UDP 51820 |
-| No internet after connecting | Verify AllowedIPs in config |
-| Config not working | Re-download config, check for typos |
-
-### Node Shows Offline
-
-| Issue | Solution |
-|-------|----------|
-| Just created | Wait for first connection |
-| Was online before | Check device's WireGuard app status |
-| Expired status | Edit node and extend expiration |
-
-## Keyboard Shortcuts
-
-| Shortcut | Action |
-|----------|--------|
-| `Ctrl + K` | Quick search |
-| `Esc` | Close modal |
-
-## Mobile Access
-
-The dashboard is fully responsive and works on mobile devices:
-- Use the hamburger menu (☰) to access navigation
-- QR codes are optimized for mobile scanning
-- Touch-friendly buttons and controls
+1. Change the first admin password.
+2. Give everyone their own user, with the smallest role that is enough.
+3. Keep Admin VPN configs for administrators.
+4. Set an expiration for guests and temporary devices.
+5. After a lost phone or a leaked file use **New key**, or delete the device.
+6. Look at the audit log and the active sessions from time to time.
 
 ## Support
 
 - **Developer:** [Ali Zeynalli](https://github.com/Ali7Zeynalli)
-- **Documentation:** See DEVELOPER_GUIDE.md for technical details
-- **Issues:** Report bugs on GitHub repository
+- **Installing and updating:** [NovusGate Center guide](../NovusGate%20Center/USER_GUIDE.md)
+- **Technical details:** [DEVELOPER_GUIDE.md](DEVELOPER_GUIDE.md)
