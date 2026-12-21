@@ -30,7 +30,7 @@ It is a **private network infrastructure tool** for:
 
 **Traffic routing:**
 - **Default — split tunnel:** only traffic for your VPN networks (e.g. `10.x.x.x`) goes through the tunnel; your normal internet traffic goes straight through your ISP.
-- **Optional — full tunnel:** turn on full tunnel for a node in the panel and all its internet traffic leaves through your server (DNS goes through the tunnel too).
+- **Optional — full tunnel:** choose full tunnel for a network in the panel (a single device can have its own setting) and all internet traffic of its devices leaves through your server (DNS goes through the tunnel too).
 
 ---
 
@@ -91,26 +91,27 @@ You run it. You control it. Your network — your rules.
 ## 🚀 Key Features
 
 **Networks and devices**
-- **Multiple networks** — each with its own WireGuard interface (wg0, wg1…), subnet and UDP port.
+- **Multiple networks** — each with its own WireGuard interface (wg0, wg1…), subnet and UDP port; the panel shows whether the interface runs and can restart it.
 - **Device (node) management** — QR code for mobile, `.conf` for desktop, a one-line install script for Linux (one-time, 15-minute token). Access can expire on a date.
-- **Full tunnel** — all internet traffic of a chosen node goes through the hub.
-- **Per-network client DNS** — the DNS servers written into device configs.
-- **Topology map**, network details and **traffic history** per node.
+- **Tunnel mode** — split or full, chosen per network; a device follows its network or has its own setting.
+- **Per-network client DNS** — devices ask the hub, and the hub forwards to the DNS servers you set.
+- **Network page** — key numbers, devices, access and rules, groups and limits, topology of one network.
+- **Topology map** of all networks and **traffic history** per device.
 
 **Firewall and control**
 - **VPN rules** — allow/block between networks, nodes, groups and IPs, by protocol and port, in priority order; a **network policy matrix** shows who can reach whom and why.
 - **Node groups** — apply rules and limits to several nodes at once.
-- **Host firewall** — open ports, block/allow IPs; the management ports (3007, 5432, 8080, 8443) stay reachable over the VPN only.
-- **nftables engine** (optional, see below) — Advanced tab (services, IP rules, port forwarding), changes rolled back unless confirmed within 60 seconds, **Live** (counters, conntrack) and **History** (change history, restore).
+- **Host firewall** — open ports, block/allow IPs; the management ports are never open to the internet: the panel (3007) answers only on the Admin VPN, the API ports (8080, 8443) only on the VPN networks, PostgreSQL (5432) only on the server itself.
+- **nftables engine** (optional, see below) — unlocks the **Advanced** tab: services, IP rules, port forwarding, **Live** (counters, conntrack) and **History** (change history, restore). Changes are rolled back unless confirmed within 60 seconds.
 - **Limit profiles** (with the nftables engine) — speed limits, concurrent connection limits, schedules and a **monthly traffic quota** (block or slow down, 80%/100% notices).
 - **Fail2Ban** — SSH protection, jail settings, whitelist, manual and permanent bans, ban history, logs.
 
 **Administration and security**
-- **Roles** — Admin, Operator, Viewer; each sees and does only what it may.
+- **Roles** — Admin, Operator, Viewer, plus **custom roles**: hidden / view / change per section, on every network, on chosen networks, or only on the networks the user creates (with a limit).
 - **Sessions** — a sign-in lasts 24 hours; view and end active sessions; failed sign-ins are rate-limited.
 - **Audit log** — changes made through the API and sign-in attempts.
 - **Server page** (admin only, asks for the password again) — services (docker, fail2ban, WireGuard), host network, kernel settings (undone after 90 seconds unless kept), host name, time zone/NTP, package upgrades and reboot.
-- **Backups** and **Telegram notifications**.
+- **Backups** (made by hand with one button) and **Telegram notifications**.
 - **Panel in two languages** (English / Azerbaijani) and **a "?" beside every field** explaining what it is, who needs it and what changing it does.
 
 **NovusGate Center**
@@ -181,7 +182,7 @@ You run it. You control it. Your network — your rules.
 | Part | Folder | Guides |
 |------|--------|--------|
 | **Server (backend)** — Go; WireGuard, firewall, PostgreSQL, REST API | `./server` | [Developer](./server/DEVELOPER_GUIDE.md) · [User](./server/USER_GUIDE.md) |
-| **Web panel (frontend)** — React, TypeScript, Tailwind | `./web` | [Developer](./web/DEVELOPER_GUIDE.md) |
+| **Web panel (frontend)** — React, TypeScript, Tailwind | `./web` | [Developer](./web/DEVELOPER_GUIDE.md) · [User](./web/USER_GUIDE.md) |
 | **NovusGate Center** — install and manage over SSH, Node.js | `./NovusGate Center` | [Developer](./NovusGate%20Center/DEVELOPER_GUIDE.md) · [User](./NovusGate%20Center/USER_GUIDE.md) |
 
 Technical documentation: [`docs/`](./docs) (API, data model, security, deployment, runbooks; mostly in Azerbaijani).
@@ -199,8 +200,8 @@ Technical documentation: [`docs/`](./docs) (API, data model, security, deploymen
 - **Ubuntu 22.04 or newer** (24.04 and 26.04 checked) or **Debian 12 or newer** (13 checked)
 - x86_64 or aarch64; at least 1 GB RAM (2 GB recommended), 3 GB free disk
 - SSH access as root or as a user with passwordless `sudo`
-- Ports open from the internet: **22/tcp** (SSH) and **51820/udp** (each new network takes the next port: 51821, 51822…)
-- Do **not** open 3007 (panel), 5432 (DB), 8080 (API) or 8443 to the internet — NovusGate opens them to the VPN only.
+- Ports open from the internet: **22/tcp** (SSH) and **51820/udp** (each new network takes the next port: 51821, 51822…). If your provider has its own firewall, open the UDP ports there too
+- Do **not** open 3007 (panel), 5432 (DB), 8080 (API) or 8443 to the internet — the panel is for the Admin VPN, the API for the VPN networks, and the database stays on the server itself.
 
 The Center checks the server first (OS version, CPU, RAM, disk, ports) and stops if it does not fit.
 
@@ -270,7 +271,7 @@ https://10.99.0.1:3007
 | Symptom | What to do |
 |---------|-----------|
 | The page does not load | Check "Latest handshake" in WireGuard; `ping 10.99.0.1` |
-| You use the server's public IP | It will not work: the panel is reachable over the VPN only |
+| You use the server's public IP, or you are connected to another VPN network | It will not work: the panel answers on the Admin VPN (`wg0`) only |
 | The password is refused | After 10 failed sign-ins in 15 minutes sign-in is blocked for a while; wait, and take the password from Center → Server Credentials |
 
 On the server:
@@ -284,12 +285,23 @@ curl -sk -o /dev/null -w '%{http_code}\n' https://10.99.0.1:3007
 
 ### After installation
 - Create more VPN networks and add devices (QR, `.conf`, Linux script).
-- **Settings → Users**: give everyone the role they need (Admin / Operator / Viewer).
-- Set up Telegram notifications and backups.
-- To join another Linux server as a node: panel → Nodes → Connect → Linux → install script; then Center → **Join VPN** (it refuses to run on the hub itself, where it would replace the hub's `wg0`).
+- **Settings → Users**: give everyone the role they need (Admin / Operator / Viewer, or your own from **Settings → Roles**).
+- Everyone who opens the panel needs a device on the **Admin VPN**: the panel does not answer on the other networks.
+- Set up Telegram notifications. Take backups with **Settings → Backups → Backup now** (there is no schedule) and keep a copy of the server's `.env`: the backup does not contain it, and restoring needs its master key.
+- To join another Linux server as a node: panel → Devices → Connect → Linux → Generate install script; then Center → **Join VPN** (it refuses to run on the hub itself, where it would replace the hub's `wg0`).
 
 ### nftables firewall engine (for limits, quota, Advanced tab)
-An installation runs in **iptables** mode by default. **Limit profiles, the traffic quota, the Advanced tab (port forwarding etc.), Live and History** need the nftables engine. Steps, checks and the way back: [`docs/runbooks/p3b2-firewall-cutover.md`](./docs/runbooks/p3b2-firewall-cutover.md). In short: Center → Update → add `FIREWALL_ENGINE=nft` to `server/deployments/docker/.env` → `docker compose up -d control-plane` → Center → Update once more.
+An installation runs in **iptables** mode by default. **Limit profiles, the traffic quota and the Advanced tab (port forwarding, Live, History etc.)** need the nftables engine. Steps, checks and the way back: [`docs/runbooks/p3b2-firewall-cutover.md`](./docs/runbooks/p3b2-firewall-cutover.md). In short:
+1. Center → **Update**.
+2. On the server:
+   ```bash
+   cd /opt/NovusGate/server/deployments/docker
+   # set FIREWALL_ENGINE=nft in .env, then:
+   docker compose up -d control-plane
+   docker logs novusgate-control-plane 2>&1 | grep 'handed over to nftables'   # wait for this line
+   sudo bash setup-firewall.sh   # makes Fail2Ban ban through nftables
+   ```
+   The last command is needed: Center → Update skips this script when only `.env` changed.
 
 ### Updating
 The right order:
@@ -307,7 +319,7 @@ Center → **Update**: updates the code and keeps `.env`, the database and the V
 1. **Preflight:** OS, CPU, RAM, disk, ports.
 2. **Packages:** `apt-get update`, Docker (get.docker.com), WireGuard, Fail2Ban.
 3. **Files:** `/opt/NovusGate`; the admin VPN config at `/opt/NovusGate/admin-vpn.conf`.
-4. **Security:** generates the DB password, API key and master key (which encrypts node keys) and keeps them root-only in `server/deployments/docker/.env`; a Fail2Ban jail for SSH (3 failures = 1 hour ban); the `wg0` admin VPN.
+4. **Security:** generates the DB password, API key and master key (which encrypts node keys) and keeps them root-only in `server/deployments/docker/.env`; a Fail2Ban jail for SSH (3 failures = 1 hour ban; an already installed Fail2Ban keeps its own limits); the `wg0` admin VPN.
 5. **Services:** `docker compose up -d` — PostgreSQL, control plane, panel.
 
 ---
@@ -340,30 +352,51 @@ Manual production setup: 👉 **[Server User Guide](./server/USER_GUIDE.md)**
 ### A config is handed out once — the server manages the rest
 A device downloads its config once. None of these needs a new config on any device:
 - a new network (configs route the whole address pool);
-- VPN rules, groups, limits, quota, expiry (only the hub firewall decides);
-- a network's DNS servers (devices use the hub as DNS, the hub forwards);
+- VPN rules between your networks, groups, limits, quota, expiry (only the hub decides);
+- other DNS servers for a network (devices use the hub as DNS, the hub forwards);
 - a new server IP — when **Settings → Server address (domain)** is set, only the DNS record changes.
 
-A new config is needed only when the tunnel mode (split ↔ full), the address pool or the server domain changes, or the key is renewed ("New key"). The device list then shows **"Config outdated"**.
+A new config is needed only when:
+- the tunnel mode (split ↔ full), the address pool or the server domain changes;
+- the key is renewed ("New key");
+- a split-tunnel network gets DNS servers for the first time, or loses them;
+- an allow rule names an address range outside the pool (e.g. an office LAN `192.168.1.0/24`): the devices on the rule's other end need the new route.
+
+The device list then shows **"Config outdated"**.
 
 ---
 
 ## 🛡️ Security
 
-* The panel, API and database are reachable **over the VPN only** (3007, 5432, 8080, 8443 are closed to the internet).
+* By default only SSH and WireGuard are open to the internet: the panel (3007) answers on the **Admin VPN only**, the API (8080, 8443) on the VPN networks, and PostgreSQL (5432) on the server itself only (from outside: `ssh -L 5432:127.0.0.1:5432 <server>`).
 * The API key never reaches the browser: the panel's nginx adds it to each request itself.
 * A sign-in lasts 24 hours; failed sign-ins are rate-limited; roles are checked on every request.
 * Changes on the Server page ask for the password **again** (valid for 5 minutes).
 * Node private keys are stored encrypted with the master key.
 * Every API change is written to the audit log.
-* **Fail2Ban** protects SSH (3 failures = 1 hour ban).
+* **Fail2Ban** protects SSH (3 failures = 1 hour ban when the Center installed it).
 * Keep the credentials shown at the end of the installation somewhere safe.
+
+### Roles
+| Role | What it may do |
+|------|----------------|
+| **Admin** | Everything |
+| **Operator** | Networks, devices, groups and VPN rules; no users or host firewall |
+| **Viewer** | Read only |
+| **Custom** (Settings → Roles) | Hidden / Can view / Can change for each section |
+
+A custom role also says **which networks** it covers:
+- **every network**;
+- **only chosen networks** — the user sees and changes only these, and cannot create or delete networks;
+- **only networks the user creates** — the user sees none of the existing networks, creates their own up to the limit you set, and may delete only those. An admin can hand a network to another owner on the network page.
+
+Server administration, users and roles, backups, tunnel changes and host firewall changes always stay with admins.
 
 ---
 
 ## 📊 Server Monitoring
 
-The main dashboard shows live **CPU**, **RAM**, **disk** usage and **uptime**, network and node statistics, and which nodes are online.
+The main dashboard shows **CPU** cores and load, **RAM** and **disk** usage and **uptime**, network and device statistics, and which devices are online.
 
 ---
 
@@ -383,16 +416,16 @@ The **Fail2Ban** page in the panel.
 
 ## 🔥 Firewall
 
-### Host firewall
+### Host firewall (tab "Server protection")
 | Feature | Description |
 |---------|-------------|
 | **Open ports** | Open and close the server's ports |
 | **Block / allow IPs** | IPs or CIDRs; the management ports are never opened to the internet |
 | **Protected ports** | SSH, WireGuard and management ports are protected from accidental closing |
 | **Export / Reset** | Download the rules, go back to the defaults |
-| **Advanced, Live, History** | With the nftables engine (see above): services, IP rules, port forwarding, 60-second confirm, live counters, change history and restore |
+| **Advanced tab** | With the nftables engine (see above): services, IP rules, port forwarding, 60-second confirm, Live (counters), History (changes and restore) |
 
-### VPN firewall (rules between networks)
+### VPN firewall (tab "Between networks")
 | Feature | Description |
 |---------|-------------|
 | **Isolation by default** | Networks cannot see each other (like VLANs), in both firewall modes; only what a rule allows passes |
