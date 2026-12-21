@@ -120,7 +120,7 @@ export const CreateNodeModal = ({ isOpen, onClose, onSubmit, isLoading }: Create
         )}
 
         {expiryType !== 'forever' && expiryType !== 'custom' && (
-          <div className="flex items-center gap-2 text-xs text-blue-600 bg-blue-50 dark:bg-blue-900/20 p-2 rounded-lg">
+          <div className="flex items-center gap-2 text-xs text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 p-2 rounded-lg">
             <Clock className="w-4 h-4" />
             <span>{t('create.autoDisableHint')}</span>
           </div>

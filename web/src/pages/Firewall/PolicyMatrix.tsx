@@ -38,7 +38,9 @@ export const PolicyMatrix = ({ onCreateRule }: PolicyMatrixProps) => {
   }
   if (isLoading) return <Card className="mb-4 text-sm text-gray-500">{t('matrix.loading')}</Card>
   if (isError || !m)
-    return <Card className="mb-4 text-sm text-red-600">{t('matrix.loadError')}</Card>
+    return (
+      <Card className="mb-4 text-sm text-red-600 dark:text-red-400">{t('matrix.loadError')}</Card>
+    )
   // Shown names: wg0 is "Admin VPN" (lib/networkDisplay).
   const networks = present(m.networks).map((n) => ({
     ...n,

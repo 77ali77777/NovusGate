@@ -50,8 +50,8 @@ export const PendingBanner = ({ pending }: { pending: FirewallV2Pending }) => {
       <div className="flex items-start gap-3">
         <Clock className="mt-0.5 h-5 w-5 text-amber-600" />
         <div>
-          <p className="font-semibold text-amber-800">{t('pending.title')}</p>
-          <p className="text-sm text-amber-700">
+          <p className="font-semibold text-amber-800 dark:text-amber-300">{t('pending.title')}</p>
+          <p className="text-sm text-amber-700 dark:text-amber-300">
             <Trans
               t={t}
               i18nKey="pending.body"
@@ -566,7 +566,10 @@ const PreviewSection = () => {
         </Button>
       </div>
       {data?.warnings?.map((w) => (
-        <p key={w} className="mb-2 flex items-center gap-2 text-sm text-amber-700">
+        <p
+          key={w}
+          className="mb-2 flex items-center gap-2 text-sm text-amber-700 dark:text-amber-300"
+        >
           <AlertTriangle className="h-4 w-4" />
           {w}
         </p>
@@ -609,7 +612,7 @@ export const AdvancedTab = () => {
           )}
         </div>
         {!enforcing && (
-          <p className="mt-3 rounded-lg bg-blue-50 p-3 text-sm text-blue-700 dark:bg-blue-900/20">
+          <p className="mt-3 rounded-lg bg-blue-50 p-3 text-sm text-blue-700 dark:text-blue-300 dark:bg-blue-900/20">
             <Trans
               t={t}
               i18nKey="notEnforcing"
@@ -619,7 +622,7 @@ export const AdvancedTab = () => {
           </p>
         )}
         {state.host_error && (
-          <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-900/20">
+          <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:text-red-300 dark:bg-red-900/20">
             {state.host_error}
           </p>
         )}

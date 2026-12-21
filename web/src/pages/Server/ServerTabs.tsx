@@ -41,7 +41,7 @@ const Loading = ({
   if (isError) {
     const reason = apiErrorMessage(error, '')
     return (
-      <div className="p-6 text-sm text-red-600">
+      <div className="p-6 text-sm text-red-600 dark:text-red-400">
         <p>{t('loadError')}</p>
         {reason && <p className="mt-1 text-xs break-words">{t('loadErrorReason', { reason })}</p>}
       </div>

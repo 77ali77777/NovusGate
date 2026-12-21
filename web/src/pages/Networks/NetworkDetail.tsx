@@ -218,7 +218,7 @@ export const NetworkDetailPage = () => {
     <div className="space-y-6">
       <Link
         to="/networks"
-        className="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline"
+        className="inline-flex items-center gap-1 text-sm text-blue-600 dark:text-blue-400 hover:underline"
       >
         <ArrowLeft className="h-4 w-4" /> {t('title')}
       </Link>
@@ -329,7 +329,7 @@ export const NetworkDetailPage = () => {
                     <div className="flex justify-between text-sm">
                       <Link
                         to={`/nodes/${d.id}`}
-                        className="font-medium text-blue-600 hover:underline"
+                        className="font-medium text-blue-600 dark:text-blue-400 hover:underline"
                       >
                         {d.name}
                       </Link>
@@ -376,7 +376,7 @@ export const NetworkDetailPage = () => {
                         <td className="px-4 py-3">
                           <Link
                             to={`/nodes/${n.id}`}
-                            className="font-medium text-blue-600 hover:underline"
+                            className="font-medium text-blue-600 dark:text-blue-400 hover:underline"
                           >
                             {n.name}
                           </Link>
@@ -439,7 +439,7 @@ export const NetworkDetailPage = () => {
                     >
                       <Link
                         to={`/networks/${o.id}`}
-                        className="font-medium text-blue-600 hover:underline"
+                        className="font-medium text-blue-600 dark:text-blue-400 hover:underline"
                       >
                         {otherName}
                       </Link>
@@ -473,7 +473,10 @@ export const NetworkDetailPage = () => {
                 <h3 className="text-lg font-semibold">{t('detail.rules')}</h3>
                 <p className="text-sm text-gray-500">{t('page.rulesHint')}</p>
               </div>
-              <Link to="/firewall" className="text-sm text-blue-600 hover:underline">
+              <Link
+                to="/firewall"
+                className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+              >
                 {t('page.manageRules')}
               </Link>
             </div>
@@ -533,7 +536,10 @@ export const NetworkDetailPage = () => {
               <ul className="divide-y divide-gray-100 text-sm dark:divide-gray-700">
                 {myGroups.map((g) => (
                   <li key={g.id} className="flex justify-between py-2">
-                    <Link to="/groups" className="font-medium text-blue-600 hover:underline">
+                    <Link
+                      to="/groups"
+                      className="font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                    >
                       {g.name}
                     </Link>
                     <span className="text-gray-500">
@@ -553,7 +559,10 @@ export const NetworkDetailPage = () => {
                 {myLimits.map((p) => (
                   <li key={p.id} className="py-2">
                     <div className="flex justify-between">
-                      <Link to="/firewall" className="font-medium text-blue-600 hover:underline">
+                      <Link
+                        to="/firewall"
+                        className="font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                      >
                         {p.name}
                       </Link>
                       <span className="text-gray-500">

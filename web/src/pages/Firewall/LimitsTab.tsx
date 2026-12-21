@@ -43,7 +43,7 @@ export const LimitsTab = () => {
   const names = dayNames(t)
 
   if (isLoading) return <p className="text-sm text-gray-500">{t('common:state.loading')}</p>
-  if (isError) return <p className="text-sm text-red-600">{t('loadError')}</p>
+  if (isError) return <p className="text-sm text-red-600 dark:text-red-400">{t('loadError')}</p>
 
   return (
     <div className="space-y-4">
@@ -258,7 +258,7 @@ const ProfileModal = ({
   return (
     <Modal isOpen onClose={onClose} title={profile ? t('editTitle') : t('addTitle')} size="lg">
       <form onSubmit={submit} className="space-y-4">
-        {error && <p className="text-sm text-red-600">{error}</p>}
+        {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
         <Input
           label={t('name')}
           help="helpLimits:profile.name"

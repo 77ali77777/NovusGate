@@ -125,7 +125,7 @@ export const NotificationsCard = () => {
               </div>
             ))}
           </fieldset>
-          {error && <p className="text-sm text-red-600">{t(error)}</p>}
+          {error && <p className="text-sm text-red-600 dark:text-red-400">{t(error)}</p>}
           <div className="flex flex-wrap gap-2">
             <Button type="submit" loading={save.isPending}>
               {t('common:actions.save')}

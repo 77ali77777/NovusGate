@@ -153,7 +153,7 @@ export const AuditPage = () => {
         {isLoading ? (
           <p className="p-6 text-sm text-gray-500">{t('common:state.loading')}</p>
         ) : isError ? (
-          <p className="p-6 text-sm text-red-600">{t('loadError')}</p>
+          <p className="p-6 text-sm text-red-600 dark:text-red-400">{t('loadError')}</p>
         ) : rows.length === 0 ? (
           <p className="p-6 text-sm text-gray-500">{t('empty')}</p>
         ) : shown.length === 0 ? (

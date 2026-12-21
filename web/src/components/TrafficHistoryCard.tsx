@@ -63,7 +63,8 @@ export const TrafficHistoryCard = ({ nodeId }: { nodeId: string }) => {
       </div>
       <div className="mb-3 flex gap-6 text-sm text-gray-600 dark:text-gray-400">
         <span>
-          {t('fields.downloadRx')}: <strong className="text-blue-600">{formatBytes(sum.rx)}</strong>
+          {t('fields.downloadRx')}:{' '}
+          <strong className="text-blue-600 dark:text-blue-400">{formatBytes(sum.rx)}</strong>
         </span>
         <span>
           {t('fields.uploadTx')}: <strong className="text-green-600">{formatBytes(sum.tx)}</strong>
@@ -72,7 +73,9 @@ export const TrafficHistoryCard = ({ nodeId }: { nodeId: string }) => {
       {isLoading ? (
         <p className="py-16 text-center text-sm text-gray-500">{t('common:state.loading')}</p>
       ) : isError ? (
-        <p className="py-16 text-center text-sm text-red-600">{t('traffic.loadError')}</p>
+        <p className="py-16 text-center text-sm text-red-600 dark:text-red-400">
+          {t('traffic.loadError')}
+        </p>
       ) : sum.rx + sum.tx === 0 ? (
         <p className="py-16 text-center text-sm text-gray-500">{t('traffic.empty')}</p>
       ) : (

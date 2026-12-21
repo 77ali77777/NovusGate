@@ -229,7 +229,7 @@ export const Input: React.FC<InputProps> = ({
         )}
         {...props}
       />
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
       {helperText && !error && <p className="text-sm text-gray-500">{helperText}</p>}
     </div>
   )
@@ -286,7 +286,7 @@ export const Select: React.FC<SelectProps> = ({
           </option>
         ))}
       </select>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
     </div>
   )
 }
@@ -500,7 +500,7 @@ export const StatCard: React.FC<StatCardProps> = ({ title, value, icon, change, 
             <p
               className={clsx(
                 'text-sm mt-1',
-                change.type === 'increase' ? 'text-green-600' : 'text-red-600'
+                change.type === 'increase' ? 'text-green-600' : 'text-red-600 dark:text-red-400'
               )}
             >
               {change.type === 'increase' ? '↑' : '↓'} {Math.abs(change.value)}%

@@ -79,7 +79,7 @@ const QuotaBar = ({ usage, enforcing }: { usage: QuotaUsage; enforcing: boolean 
           quota: formatQuotaBytes(usage.quotaBytes),
         })}
         {usage.exceeded && (
-          <span className="ml-1 text-red-600">
+          <span className="ml-1 text-red-600 dark:text-red-400">
             {t(usage.action === 'throttle' ? 'quota.throttled' : 'quota.blocked')}
             {!enforcing && ` ${t('quota.notEnforced')}`}
           </span>
@@ -226,7 +226,7 @@ export const NodesPage: React.FC = () => {
       render: (node: Node) => (
         <div className="whitespace-nowrap text-xs space-y-0.5">
           <p className="text-green-600">↓ {formatBytes(node.transfer_rx)}</p>
-          <p className="text-blue-600">↑ {formatBytes(node.transfer_tx)}</p>
+          <p className="text-blue-600 dark:text-blue-400">↑ {formatBytes(node.transfer_tx)}</p>
         </div>
       ),
     },
@@ -300,7 +300,7 @@ export const NodesPage: React.FC = () => {
                   setSelectedNode(node)
                   setShowConfigModal(true)
                 }}
-                className="p-1 text-primary-600 hover:text-primary-700"
+                className="p-1 text-primary-600 dark:text-primary-400 hover:text-primary-700"
                 title={t('list.downloadConfig')}
                 aria-label={t('list.downloadConfig')}
               >

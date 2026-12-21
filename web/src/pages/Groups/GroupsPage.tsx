@@ -48,7 +48,7 @@ export const GroupsPage = () => {
         {isLoading ? (
           <p className="p-6 text-sm text-gray-500">{t('common:state.loading')}</p>
         ) : isError ? (
-          <p className="p-6 text-sm text-red-600">{t('loadError')}</p>
+          <p className="p-6 text-sm text-red-600 dark:text-red-400">{t('loadError')}</p>
         ) : groups.length === 0 ? (
           <EmptyState
             icon={<Users className="w-10 h-10" />}

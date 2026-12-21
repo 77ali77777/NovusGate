@@ -213,7 +213,7 @@ export const AccessChecker = ({ onCreateRule }: AccessCheckerProps) => {
         {!a || !b ? (
           <p className="text-gray-500">{t('accessCheck.choose')}</p>
         ) : isError ? (
-          <p className="text-red-600">{t('accessCheck.error')}</p>
+          <p className="text-red-600 dark:text-red-400">{t('accessCheck.error')}</p>
         ) : !res || isFetching ? (
           <p className="text-gray-500">{t('accessCheck.loading')}</p>
         ) : (

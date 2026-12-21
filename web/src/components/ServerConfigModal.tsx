@@ -176,7 +176,7 @@ export const ServerConfigModal: React.FC<ServerConfigModalProps> = ({
                 <button
                   type="button"
                   onClick={() => copyToClipboard(config)}
-                  className="text-xs flex items-center gap-1 text-primary-600 hover:text-primary-700"
+                  className="text-xs flex items-center gap-1 text-primary-600 dark:text-primary-400 hover:text-primary-700"
                 >
                   {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                   {copied ? t('common:actions.copied') : t('common:actions.copy')}

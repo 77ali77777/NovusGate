@@ -30,12 +30,12 @@ export const LiveTab = () => {
           <span className="text-sm text-gray-500">{t('live.refreshInterval')}</span>
         </div>
         {!live.table_loaded && (
-          <p className="mt-3 rounded-lg bg-blue-50 p-3 text-sm text-blue-700 dark:bg-blue-900/20">
+          <p className="mt-3 rounded-lg bg-blue-50 p-3 text-sm text-blue-700 dark:text-blue-300 dark:bg-blue-900/20">
             {t('live.tableNotLoaded', { mode: live.mode })}
           </p>
         )}
         {live.error && (
-          <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:bg-red-900/20">
+          <p className="mt-3 rounded-lg bg-red-50 p-3 text-sm text-red-700 dark:text-red-300 dark:bg-red-900/20">
             {live.error}
           </p>
         )}
@@ -55,7 +55,11 @@ export const LiveTab = () => {
                     max: ct.max.toLocaleString(locale()),
                   })}
                 </span>
-                <span className={pct >= 80 ? 'font-semibold text-red-600' : 'text-gray-500'}>
+                <span
+                  className={
+                    pct >= 80 ? 'font-semibold text-red-600 dark:text-red-400' : 'text-gray-500'
+                  }
+                >
                   {pct}%
                 </span>
               </div>

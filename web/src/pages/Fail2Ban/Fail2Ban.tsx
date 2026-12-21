@@ -340,7 +340,9 @@ export const Fail2BanPage = () => {
               </div>
               <div>
                 <p className="text-sm text-gray-500">{t('stats.currentlyBanned')}</p>
-                <p className="text-2xl font-bold text-red-600">{currentJail?.banned_count || 0}</p>
+                <p className="text-2xl font-bold text-red-600 dark:text-red-400">
+                  {currentJail?.banned_count || 0}
+                </p>
               </div>
             </div>
           </Card>
@@ -364,7 +366,9 @@ export const Fail2BanPage = () => {
               </div>
               <div>
                 <p className="text-sm text-gray-500">{t('stats.totalBanned')}</p>
-                <p className="text-2xl font-bold text-blue-600">{currentJail?.total_banned || 0}</p>
+                <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
+                  {currentJail?.total_banned || 0}
+                </p>
               </div>
             </div>
           </Card>
@@ -375,7 +379,9 @@ export const Fail2BanPage = () => {
               </div>
               <div>
                 <p className="text-sm text-gray-500">{t('stats.permanentBans')}</p>
-                <p className="text-2xl font-bold text-purple-600">{permanentBans?.count || 0}</p>
+                <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">
+                  {permanentBans?.count || 0}
+                </p>
               </div>
             </div>
           </Card>

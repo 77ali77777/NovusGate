@@ -46,7 +46,7 @@ export const VPNRulesTab = ({
   const { data: allNets } = useNetworks()
   // Markup for the <accept> and <drop> tags of the step 4 translation.
   const acceptTag = <strong className="text-green-600" />
-  const dropTag = <strong className="text-red-600" />
+  const dropTag = <strong className="text-red-600 dark:text-red-400" />
   const getEndpointDisplay = (rule: VPNFirewallRule, type: 'source' | 'dest') => {
     const endpointType = type === 'source' ? rule.source_type : rule.dest_type
     const networkId = type === 'source' ? rule.source_network_id : rule.dest_network_id
@@ -169,7 +169,10 @@ export const VPNRulesTab = ({
                       {/* The arrow says the direction: one-way or both ways */}
                       <span className="flex items-center gap-2">
                         {rule.bidirectional ? (
-                          <span title={t('vpnRules.mutual')} className="text-blue-600">
+                          <span
+                            title={t('vpnRules.mutual')}
+                            className="text-blue-600 dark:text-blue-400"
+                          >
                             <ArrowLeftRight className="w-4 h-4" aria-label={t('vpnRules.mutual')} />
                           </span>
                         ) : (

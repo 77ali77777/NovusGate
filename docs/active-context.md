@@ -6,10 +6,15 @@
 - **2026-10-14 sessiyaları (P2b–P4c)** `docs/archive/active-context-2026-10-14.md` faylına köçürülüb.
 - **2026-10-14 sessiyalarının qalanı** (minor-lar, hand-off, P5, P3c, P7) `docs/archive/active-context-2026-10-14.md` faylına köçürülüb (2026-10-17).
 
+### 2026-12-21: qaranlıq rejimdə oxunmayan mətnlər
+- **Kök səbəb:** `body`-nin qaranlıq rejim mətn rəngi yox idi, öz rəngi olmayan mətn qara qalırdı; 41 yerdə tünd ton (`text-red-600`, `text-amber-800` və s.) `dark:` qarşılığı olmadan yazılmışdı.
+- **Nəticə:** `web/index.html` `dark:text-gray-100`; tonlar koddakı qayda ilə (`-600` → `dark:-400`, `-700/-800` → `dark:-300`). `tests/darkText.test.mjs` yeni belə hallarda uğursuz olur. İşıqlı rejim dəyişməyib.
+- **Yoxlanılıb:** izolə demo panelində bütün səhifələr, tab-lar və əsas dialoqlarda kontrast ölçüldü. **Qalır:** ikinci dərəcəli boz mətn (`text-gray-500`) rəngli sətirlərdə və sətrin üstünə gələndə 2.1–3.0:1-dir (dizayn seçimi, ~250 yer).
+
 ### 2026-12-21: README ekran görüntüləri yeniləndi
 - **Nəticə:** 16 panel və 6 Center şəkli (`web/public/photo/`), hər birində mənalı alt mətn; "köhnə versiya" qeydi silindi. Yanvar şəkillərində real server IP-ləri vardı (git tarixçəsində qalır).
 - **Necə çəkilib:** panel — izolə konteynerlərdə real panel, control plane, PostgreSQL, WireGuard və nftables, demo məlumatla; host alətləri (`systemctl`, `fail2ban-client`, `apt`) və cihaz trafiki demo skriptlə. Center — real `index.html`, serverin bütün cavabları brauzerdə demo. IP-lər sənədləşmə aralıqlarındandır.
-- **Tapılıb, düzəldilməyib:** qaranlıq rejimdə bəzi mətnlər qara üzərində qaradır (`web/index.html`-də `body`-nin `dark:text-*` rəngi yoxdur): Cihazlar sayı, Audit hadisələri, "Quick Actions". 7 cihazlı şəbəkədə topologiya qutuları üst-üstə düşür.
+- **Tapılıb, düzəldilməyib:** 7 cihazlı şəbəkədə topologiya qutuları üst-üstə düşür.
 
 ### 2026-12-21: panel — rol adı və WebSocket qalığı
 - **Nəticə:** az mətnlərində Viewer hər yerdə "İzləyici"-dir (`settings.json`; test `roles.test.mjs`). `useWebSocket.ts`, store-dakı `recentEvents`/`addEvent`/`clearEvents`, WebSocket tipləri və `VITE_WS_URL` silindi: heç yerdə işlənmirdi, serverdə WebSocket marşrutu yoxdur.
@@ -253,6 +258,7 @@
 ## Son Dəyişikliklər
 | Tarix | Dəyişiklik | Fayllar | Səbəb |
 |---|---|---|---|
+| 2026-12-21 | Qaranlıq rejimdə oxunmayan mətnlər | web/index.html, web/src (19 fayl), web/tests/darkText.test.mjs | `body`-nin dark mətn rəngi yox idi |
 | 2026-12-21 | README ekran görüntüləri hazırkı panel və Center-dən | web/public/photo/, README.md, README_AZ.md | Yanvar şəkilləri köhnə idi, real IP-lər görünürdü |
 | 2026-12-21 | Panel: Viewer = "İzləyici"; istifadəsiz WebSocket kodu silindi | web/src/{i18n/locales/az/settings.json,store,types,hooks}, web/tests/roles.test.mjs | İki fərqli ad; ölü kod |
 | 2026-12-21 | Center: ad yoxlaması, Prune mətni, konteyner düymələri | NovusGate Center/{server.js,lib/validate.js,modules/fail2ban.js,public/index.html,test/} | Ad yoxlanmadan shell-ə gedirdi; import yox idi |

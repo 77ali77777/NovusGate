@@ -30,6 +30,7 @@ Changes since 0.7.0, made in October 2026.
 - NovusGate Center uses the colours of the web panel.
 
 ### Fixed
+- Dark mode: text that stayed black or too dark on dark surfaces is readable (device count, audit events, headings, input fields, warnings and links).
 - Networks created in the panel stayed down on hosts with AppArmor profiles for `wg` and `wg-quick`.
 - In iptables mode every network's WireGuard port is opened. Before, the 82nd network and later ones were unreachable.
 - Routing errors are shown in the panel's language.
