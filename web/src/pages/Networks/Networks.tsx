@@ -253,7 +253,7 @@ export const Networks = () => {
               <Plus className="w-6 h-6 text-blue-600 dark:text-blue-400" />
             </div>
             <span className="font-medium text-gray-900 dark:text-white">{t('newCard.title')}</span>
-            <p className="text-sm text-gray-500 text-center mt-2 max-w-[200px]">
+            <p className="text-sm text-gray-500 dark:text-gray-400 text-center mt-2 max-w-[200px]">
               {t('newCard.description')}
             </p>
           </button>
@@ -309,7 +309,7 @@ export const Networks = () => {
                         : t('form.cidrPlaceholder')
                     }
                   />
-                  <p className="mt-1 text-xs text-gray-500">
+                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
                     {t('form.cidrHint', { pool: vpn?.pool ?? '10.0.0.0/8' })}
                   </p>
                 </div>
@@ -321,7 +321,9 @@ export const Networks = () => {
                     onChange={(mode) => setFormData({ ...formData, tunnel_mode: mode })}
                     fullBlocked={isAdmin ? null : t('tunnel.blockRole')}
                   />
-                  <p className="mt-1 text-xs text-gray-500">{t('tunnel.formHint')}</p>
+                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    {t('tunnel.formHint')}
+                  </p>
                 </div>
 
                 <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg flex gap-3 text-sm text-blue-800 dark:text-blue-200">

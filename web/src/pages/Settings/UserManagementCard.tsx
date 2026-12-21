@@ -144,7 +144,9 @@ export const UserManagementCard: React.FC = () => {
         )}
 
         {isLoading ? (
-          <div className="text-center py-4 text-gray-500">{t('users.loading')}</div>
+          <div className="text-center py-4 text-gray-500 dark:text-gray-400">
+            {t('users.loading')}
+          </div>
         ) : (
           <div className="space-y-2">
             {users?.map((user) => (
@@ -212,7 +214,9 @@ export const UserManagementCard: React.FC = () => {
               </div>
             ))}
             {users?.length === 0 && (
-              <p className="text-center text-gray-500 py-4">{t('users.empty')}</p>
+              <p className="text-center text-gray-500 dark:text-gray-400 py-4">
+                {t('users.empty')}
+              </p>
             )}
           </div>
         )}

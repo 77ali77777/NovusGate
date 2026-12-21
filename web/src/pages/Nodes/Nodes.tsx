@@ -73,7 +73,7 @@ const QuotaBar = ({ usage, enforcing }: { usage: QuotaUsage; enforcing: boolean 
       <div className="h-2 w-full rounded bg-gray-200 dark:bg-gray-700">
         <div className={`h-2 rounded ${color}`} style={{ width: `${usage.percent}%` }} />
       </div>
-      <p className="mt-1 text-xs text-gray-500">
+      <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
         {t('quota.used', {
           used: formatQuotaBytes(usage.usedBytes),
           quota: formatQuotaBytes(usage.quotaBytes),
@@ -173,7 +173,7 @@ export const NodesPage: React.FC = () => {
       render: (node: Node) => (
         <div className="min-w-[8rem] max-w-[14rem] break-normal">
           <p className="font-medium text-gray-900 dark:text-white">{node.name}</p>
-          <p className="text-xs text-gray-500">{node.id.slice(0, 8)}...</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">{node.id.slice(0, 8)}...</p>
           {node.config_outdated && (
             <div className="mt-1">
               <Badge variant="warning" size="sm">
@@ -189,7 +189,7 @@ export const NodesPage: React.FC = () => {
           )}
           {/* Public IP and labels stay scannable here; the detail page has them in full. */}
           {node.public_ip && (
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-gray-500 dark:text-gray-400">
               <span className="sr-only">{t('detail.publicEndpoint')}: </span>
               <code className="font-mono">{node.public_ip}</code>
             </p>
@@ -235,7 +235,7 @@ export const NodesPage: React.FC = () => {
       header: t('list.columns.expires'),
       render: (node: Node) => (
         <span
-          className={`text-sm ${node.status === 'expired' ? 'text-red-500 font-bold' : 'text-gray-500'}`}
+          className={`text-sm ${node.status === 'expired' ? 'text-red-500 font-bold' : 'text-gray-500 dark:text-gray-400'}`}
         >
           {node.expires_at && node.expires_at !== '0001-01-01T00:00:00Z'
             ? formatDateTime(node.expires_at)
@@ -247,7 +247,7 @@ export const NodesPage: React.FC = () => {
       key: 'last_seen',
       header: t('fields.lastSeen'),
       render: (node: Node) => (
-        <span className="text-gray-500">
+        <span className="text-gray-500 dark:text-gray-400">
           {node.last_seen && node.last_seen !== '0001-01-01T00:00:00Z'
             ? formatDistanceToNow(new Date(node.last_seen), {
                 addSuffix: true,
@@ -402,7 +402,7 @@ export const NodesPage: React.FC = () => {
         <Card>
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500">{t('list.summary.total')}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{t('list.summary.total')}</p>
               <p className="text-2xl font-semibold">{allNodes?.length || 0}</p>
             </div>
             <Server className="w-8 h-8 text-gray-400" />
@@ -411,7 +411,9 @@ export const NodesPage: React.FC = () => {
         <Card>
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500">{t('common:status.online')}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                {t('common:status.online')}
+              </p>
               <p className="text-2xl font-semibold text-green-600">{onlineCount}</p>
             </div>
             <div className="w-3 h-3 bg-green-500 rounded-full" />
@@ -420,7 +422,9 @@ export const NodesPage: React.FC = () => {
         <Card>
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500">{t('common:status.pending')}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                {t('common:status.pending')}
+              </p>
               <p className="text-2xl font-semibold text-orange-500">{pendingCount}</p>
             </div>
             <div className="w-3 h-3 bg-orange-500 rounded-full animate-pulse" />
@@ -429,7 +433,9 @@ export const NodesPage: React.FC = () => {
         <Card>
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-500">{t('common:status.offline')}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">
+                {t('common:status.offline')}
+              </p>
               <p className="text-2xl font-semibold text-gray-400">{offlineCount}</p>
             </div>
             <div className="w-3 h-3 bg-gray-400 rounded-full" />
@@ -642,7 +648,7 @@ export const NodeDetailPage: React.FC = () => {
         <h3 className="text-lg font-medium text-gray-900 dark:text-white">
           {t('detail.notFound.title')}
         </h3>
-        <p className="text-gray-500 mb-4">{t('detail.notFound.body')}</p>
+        <p className="text-gray-500 dark:text-gray-400 mb-4">{t('detail.notFound.body')}</p>
         <Button variant="secondary" onClick={() => navigate('/nodes')}>
           {t('detail.notFound.back')}
         </Button>
@@ -690,7 +696,7 @@ export const NodeDetailPage: React.FC = () => {
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{node.name}</h1>
             <StatusIndicator status={node.status} />
           </div>
-          <p className="mt-1 text-sm text-gray-500 font-mono">ID: {node.id}</p>
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400 font-mono">ID: {node.id}</p>
         </div>
         <div className="flex flex-wrap gap-3">
           <Button variant="secondary" onClick={() => navigate('/nodes')}>
@@ -841,7 +847,7 @@ export const NodeDetailPage: React.FC = () => {
                 {node.expires_at &&
                   node.expires_at !== '0001-01-01T00:00:00Z' &&
                   node.status !== 'expired' && (
-                    <span className="text-xs text-gray-500">
+                    <span className="text-xs text-gray-500 dark:text-gray-400">
                       {t('detail.expiresIn', {
                         time: formatDistanceToNow(new Date(node.expires_at), {
                           addSuffix: true,
@@ -895,16 +901,16 @@ export const NodeDetailPage: React.FC = () => {
 
           <div className="mt-4 space-y-2">
             <div className="flex justify-between text-sm py-2 border-b dark:border-gray-700">
-              <span className="text-gray-500">{t('fields.virtualIp')}</span>
+              <span className="text-gray-500 dark:text-gray-400">{t('fields.virtualIp')}</span>
               <code className="font-mono">{node.virtual_ip}</code>
             </div>
             <div className="flex justify-between text-sm py-2 border-b dark:border-gray-700">
-              <span className="text-gray-500">{t('detail.publicEndpoint')}</span>
+              <span className="text-gray-500 dark:text-gray-400">{t('detail.publicEndpoint')}</span>
               <code className="font-mono">{node.public_ip || t('common:status.unknown')}</code>
             </div>
             <NodeTunnel node={node} />
             <div className="flex justify-between gap-3 text-sm py-2 border-b dark:border-gray-700">
-              <span className="text-gray-500">{t('list.columns.labels')}</span>
+              <span className="text-gray-500 dark:text-gray-400">{t('list.columns.labels')}</span>
               <span className="flex flex-wrap justify-end gap-1">
                 {Object.keys(node.labels ?? {}).length === 0
                   ? '—'
@@ -916,7 +922,7 @@ export const NodeDetailPage: React.FC = () => {
               </span>
             </div>
             <div className="flex justify-between text-sm py-2 border-b dark:border-gray-700">
-              <span className="text-gray-500">{t('detail.limitProfile')}</span>
+              <span className="text-gray-500 dark:text-gray-400">{t('detail.limitProfile')}</span>
               <span>
                 {limitProfile
                   ? limitGroup
@@ -933,7 +939,7 @@ export const NodeDetailPage: React.FC = () => {
             </div>
             {quotaUsage && (
               <div className="flex items-center justify-between gap-3 py-2 text-sm">
-                <span className="text-gray-500">{t('quota.title')}</span>
+                <span className="text-gray-500 dark:text-gray-400">{t('quota.title')}</span>
                 <div className="flex items-center gap-2">
                   <QuotaBar usage={quotaUsage} enforcing={limits?.enforcing ?? true} />
                   {canEdit && (
@@ -968,25 +974,29 @@ export const NodeDetailPage: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
-              <dt className="text-sm text-gray-500">{t('fields.operatingSystem')}</dt>
+              <dt className="text-sm text-gray-500 dark:text-gray-400">
+                {t('fields.operatingSystem')}
+              </dt>
               <dd className="mt-1 font-medium">
                 {node.node_info?.os || t('common:status.unknown')}
               </dd>
             </div>
             <div>
-              <dt className="text-sm text-gray-500">{t('fields.hostname')}</dt>
+              <dt className="text-sm text-gray-500 dark:text-gray-400">{t('fields.hostname')}</dt>
               <dd className="mt-1 font-medium">
                 {node.node_info?.hostname || t('common:status.unknown')}
               </dd>
             </div>
             <div>
-              <dt className="text-sm text-gray-500">{t('fields.architecture')}</dt>
+              <dt className="text-sm text-gray-500 dark:text-gray-400">
+                {t('fields.architecture')}
+              </dt>
               <dd className="mt-1 font-medium">
                 {node.node_info?.arch || t('common:status.unknown')}
               </dd>
             </div>
             <div className="col-span-full">
-              <dt className="text-sm text-gray-500">{t('fields.publicKey')}</dt>
+              <dt className="text-sm text-gray-500 dark:text-gray-400">{t('fields.publicKey')}</dt>
               <dd className="mt-1 flex items-center gap-2">
                 <code className="bg-gray-100 dark:bg-gray-700 px-3 py-2 rounded-lg text-sm flex-1 font-mono break-all">
                   {node.public_key}
@@ -1000,7 +1010,7 @@ export const NodeDetailPage: React.FC = () => {
                   {copied ? (
                     <CheckCircle className="w-5 h-5 text-green-500" />
                   ) : (
-                    <Copy className="w-5 h-5 text-gray-500" />
+                    <Copy className="w-5 h-5 text-gray-500 dark:text-gray-400" />
                   )}
                 </button>
               </dd>

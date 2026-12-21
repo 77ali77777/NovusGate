@@ -46,7 +46,9 @@ export const GroupsPage = () => {
       />
       <Card padding="none">
         {isLoading ? (
-          <p className="p-6 text-sm text-gray-500">{t('common:state.loading')}</p>
+          <p className="p-6 text-sm text-gray-500 dark:text-gray-400">
+            {t('common:state.loading')}
+          </p>
         ) : isError ? (
           <p className="p-6 text-sm text-red-600 dark:text-red-400">{t('loadError')}</p>
         ) : groups.length === 0 ? (
@@ -61,7 +63,9 @@ export const GroupsPage = () => {
               <li key={g.id} className="flex items-start justify-between gap-4 p-4">
                 <div className="min-w-0">
                   <p className="font-medium text-gray-900 dark:text-white">{g.name}</p>
-                  {g.description && <p className="text-sm text-gray-500">{g.description}</p>}
+                  {g.description && (
+                    <p className="text-sm text-gray-500 dark:text-gray-400">{g.description}</p>
+                  )}
                   <div className="mt-2 flex flex-wrap gap-1">
                     {(g.members ?? []).length === 0 ? (
                       <span className="text-xs text-gray-400">{t('noMembers')}</span>
@@ -201,9 +205,11 @@ const MembersModal = ({ group, onClose }: { group: NodeGroup; onClose: () => voi
         {networkId && (
           <div className="max-h-64 overflow-y-auto rounded-lg border dark:border-gray-600">
             {isLoading ? (
-              <p className="p-3 text-sm text-gray-500">{t('common:state.loading')}</p>
+              <p className="p-3 text-sm text-gray-500 dark:text-gray-400">
+                {t('common:state.loading')}
+              </p>
             ) : nodes.length === 0 ? (
-              <p className="p-3 text-sm text-gray-500">{t('noNodes')}</p>
+              <p className="p-3 text-sm text-gray-500 dark:text-gray-400">{t('noNodes')}</p>
             ) : (
               nodes.map((n) => {
                 const label = `${n.name} (${n.virtual_ip})`
@@ -233,7 +239,7 @@ const MembersModal = ({ group, onClose }: { group: NodeGroup; onClose: () => voi
             ))}
           </div>
         </div>
-        <p className="text-xs text-gray-500">{t('membersHint')}</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400">{t('membersHint')}</p>
         <div className="flex justify-end gap-2">
           <Button type="button" variant="secondary" onClick={onClose}>
             {t('common:actions.cancel')}

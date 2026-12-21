@@ -109,7 +109,7 @@ const ServicesSection = ({
   return (
     <Card>
       <h3 className="mb-1 font-semibold">{t('services.title')}</h3>
-      <p className="mb-4 text-sm text-gray-500">{t('services.intro')}</p>
+      <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">{t('services.intro')}</p>
       <form onSubmit={submit} className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-6">
         <Select
           help="helpFirewall:services.protocol"
@@ -253,7 +253,7 @@ const IPRulesSection = ({ rules, disabled }: { rules: FirewallV2IPRule[]; disabl
   return (
     <Card>
       <h3 className="mb-1 font-semibold">{t('ipRules.title')}</h3>
-      <p className="mb-4 text-sm text-gray-500">{t('ipRules.intro')}</p>
+      <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">{t('ipRules.intro')}</p>
       <form onSubmit={submit} className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-6">
         <Select
           help="helpFirewall:ipRules.action"
@@ -406,7 +406,7 @@ const ForwardsSection = ({
   return (
     <Card>
       <h3 className="mb-1 font-semibold">{t('forwards.title')}</h3>
-      <p className="mb-4 text-sm text-gray-500">{t('forwards.intro')}</p>
+      <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">{t('forwards.intro')}</p>
       <form onSubmit={submit} className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-5">
         <Select
           help="helpFirewall:forwards.protocol"
@@ -513,9 +513,9 @@ const EgressSection = ({ egressIds, disabled }: { egressIds: string[]; disabled:
   return (
     <Card>
       <h3 className="mb-1 font-semibold">{t('egress.title')}</h3>
-      <p className="mb-4 text-sm text-gray-500">{t('egress.intro')}</p>
+      <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">{t('egress.intro')}</p>
       {nodes.length === 0 ? (
-        <p className="text-sm text-gray-500">{t('egress.noNodes')}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">{t('egress.noNodes')}</p>
       ) : (
         <div className="divide-y divide-gray-100 dark:divide-gray-700">
           {nodes.map((n) => {
@@ -524,7 +524,9 @@ const EgressSection = ({ egressIds, disabled }: { egressIds: string[]; disabled:
               <div key={n.id} className="flex items-center justify-between py-2">
                 <div>
                   <span className="font-medium">{n.name}</span>
-                  <span className="ml-2 font-mono text-xs text-gray-500">{n.virtual_ip}</span>
+                  <span className="ml-2 font-mono text-xs text-gray-500 dark:text-gray-400">
+                    {n.virtual_ip}
+                  </span>
                 </div>
                 <Button
                   size="sm"
@@ -553,7 +555,7 @@ const PreviewSection = () => {
       <div className="mb-3 flex items-center justify-between">
         <div>
           <h3 className="font-semibold">{t('preview.title')}</h3>
-          <p className="text-sm text-gray-500">{t('preview.intro')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('preview.intro')}</p>
         </div>
         <Button
           variant="secondary"
@@ -588,7 +590,8 @@ export const AdvancedTab = () => {
   const { data: state, isLoading, error } = useFirewallV2State()
   // Host firewall changes are admin-only (P9a).
   const isAdmin = useCan('admin')
-  if (isLoading) return <p className="text-sm text-gray-500">{t('common:state.loading')}</p>
+  if (isLoading)
+    return <p className="text-sm text-gray-500 dark:text-gray-400">{t('common:state.loading')}</p>
   if (!state) return <EngineOff error={error} fallback={t('engineUnavailable')} />
   const enforcing = state.mode === 'nft'
   const locked = !enforcing || !!state.pending || !isAdmin
@@ -596,17 +599,17 @@ export const AdvancedTab = () => {
     <div className="space-y-4">
       <Card>
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-sm text-gray-500">{t('engine')}</span>
+          <span className="text-sm text-gray-500 dark:text-gray-400">{t('engine')}</span>
           <Badge variant={enforcing ? 'success' : 'warning'} size="md">
             {state.mode}
           </Badge>
           {state.ssh_ports && (
-            <span className="text-sm text-gray-500">
+            <span className="text-sm text-gray-500 dark:text-gray-400">
               {t('sshProtected')} <span className="font-mono">{state.ssh_ports.join(', ')}</span>
             </span>
           )}
           {state.egress_interface && (
-            <span className="text-sm text-gray-500">
+            <span className="text-sm text-gray-500 dark:text-gray-400">
               {t('internetInterface')} <span className="font-mono">{state.egress_interface}</span>
             </span>
           )}

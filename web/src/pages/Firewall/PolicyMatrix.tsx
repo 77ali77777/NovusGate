@@ -36,7 +36,10 @@ export const PolicyMatrix = ({ onCreateRule }: PolicyMatrixProps) => {
     deny: t('matrix.deny'),
     partial: t('matrix.partial'),
   }
-  if (isLoading) return <Card className="mb-4 text-sm text-gray-500">{t('matrix.loading')}</Card>
+  if (isLoading)
+    return (
+      <Card className="mb-4 text-sm text-gray-500 dark:text-gray-400">{t('matrix.loading')}</Card>
+    )
   if (isError || !m)
     return (
       <Card className="mb-4 text-sm text-red-600 dark:text-red-400">{t('matrix.loadError')}</Card>
@@ -56,7 +59,7 @@ export const PolicyMatrix = ({ onCreateRule }: PolicyMatrixProps) => {
         <Grid3x3 className="mt-0.5 h-5 w-5 shrink-0 text-blue-500" />
         <div className="min-w-0">
           <h3 className="text-lg font-semibold">{t('matrix.title')}</h3>
-          <p className="text-sm text-gray-500">{t('matrix.help')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('matrix.help')}</p>
         </div>
       </div>
       <p className="mb-3 flex items-start gap-2 rounded-lg bg-blue-50 px-3 py-2 text-sm text-blue-800 dark:bg-blue-900/20 dark:text-blue-200">
@@ -67,7 +70,10 @@ export const PolicyMatrix = ({ onCreateRule }: PolicyMatrixProps) => {
         <table className="w-full table-fixed text-sm" style={{ minWidth }}>
           <thead>
             <tr>
-              <th scope="col" className="p-2 text-left text-xs font-medium text-gray-500">
+              <th
+                scope="col"
+                className="p-2 text-left text-xs font-medium text-gray-500 dark:text-gray-400"
+              >
                 {t('matrix.fromTo')}
               </th>
               {networks.map((to) => (
@@ -130,7 +136,7 @@ export const PolicyMatrix = ({ onCreateRule }: PolicyMatrixProps) => {
           <Gauge className="h-3 w-3" aria-hidden="true" /> {t('matrix.cellLimited')}
         </li>
       </ul>
-      <p className="mt-2 text-xs text-gray-500">{t('matrix.legend.click')}</p>
+      <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{t('matrix.legend.click')}</p>
     </Card>
   )
 }

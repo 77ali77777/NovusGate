@@ -71,9 +71,9 @@ export const OverviewTab = ({
                 <s.icon className="h-5 w-5" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-sm text-gray-500">{s.title}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{s.title}</p>
                 <p className="font-semibold text-gray-900 dark:text-white">{s.line}</p>
-                <p className="mt-1 text-sm text-gray-500">{s.hint}</p>
+                <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{s.hint}</p>
                 <button
                   type="button"
                   onClick={() => onGo(s.tab)}
@@ -92,7 +92,9 @@ export const OverviewTab = ({
         <Card padding="none">
           <div className="p-4 border-b border-gray-200 dark:border-gray-700">
             <h3 className="font-semibold">{t('overview.quickActions')}</h3>
-            <p className="text-sm text-gray-500">{t('overview.quickActionsHint')}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              {t('overview.quickActionsHint')}
+            </p>
           </div>
           <div className="p-4">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

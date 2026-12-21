@@ -189,7 +189,7 @@ export const AccessChecker = ({ onCreateRule }: AccessCheckerProps) => {
         <Search className="mt-0.5 h-5 w-5 shrink-0 text-blue-500" />
         <div className="min-w-0">
           <h3 className="text-lg font-semibold">{t('accessCheck.title')}</h3>
-          <p className="text-sm text-gray-500">{t('accessCheck.help')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('accessCheck.help')}</p>
         </div>
       </div>
       <div className="grid gap-4 md:grid-cols-[1fr_auto_1fr] md:items-start">
@@ -211,11 +211,11 @@ export const AccessChecker = ({ onCreateRule }: AccessCheckerProps) => {
         aria-live="polite"
       >
         {!a || !b ? (
-          <p className="text-gray-500">{t('accessCheck.choose')}</p>
+          <p className="text-gray-500 dark:text-gray-400">{t('accessCheck.choose')}</p>
         ) : isError ? (
           <p className="text-red-600 dark:text-red-400">{t('accessCheck.error')}</p>
         ) : !res || isFetching ? (
-          <p className="text-gray-500">{t('accessCheck.loading')}</p>
+          <p className="text-gray-500 dark:text-gray-400">{t('accessCheck.loading')}</p>
         ) : (
           <div className="space-y-3">
             <p className="flex items-start gap-2 font-medium">
@@ -250,7 +250,7 @@ export const AccessChecker = ({ onCreateRule }: AccessCheckerProps) => {
               ))}
             </ul>
             {(res.forward.rules ?? []).length + (res.reverse.rules ?? []).length > 0 && (
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-gray-500 dark:text-gray-400">
                 {t('accessCheck.rules', {
                   rules: [
                     ...new Set([...(res.forward.rules ?? []), ...(res.reverse.rules ?? [])]),

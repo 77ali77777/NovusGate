@@ -23,7 +23,7 @@ export const ServerPage = () => {
     return (
       <div className="space-y-6">
         <PageHeader title={t('title')} />
-        <p className="text-sm text-gray-500">{t('adminOnly')}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">{t('adminOnly')}</p>
       </div>
     )
   }

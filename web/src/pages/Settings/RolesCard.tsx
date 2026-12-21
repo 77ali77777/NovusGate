@@ -127,7 +127,7 @@ const RoleEditor = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <span className="text-gray-500">{t('roles.startFrom')}</span>
+          <span className="text-gray-500 dark:text-gray-400">{t('roles.startFrom')}</span>
           <Button
             type="button"
             size="sm"
@@ -148,7 +148,7 @@ const RoleEditor = ({
 
         <div className="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-700">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500 dark:bg-gray-800">
+            <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500 dark:text-gray-400 dark:bg-gray-800">
               <tr>
                 <th className="px-3 py-2">
                   {t('roles.section')}
@@ -168,7 +168,9 @@ const RoleEditor = ({
                   <tr key={s.key} className={off ? 'opacity-50' : ''}>
                     <td className="px-3 py-2">
                       <p className="font-medium">{t(`roles.sections.${s.key}`)}</p>
-                      <p className="text-xs text-gray-500">{t(`roles.sectionHints.${s.key}`)}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                        {t(`roles.sectionHints.${s.key}`)}
+                      </p>
                     </td>
                     {LEVELS.map((l) => (
                       <td key={l} className="px-3 py-2 text-center">
@@ -193,7 +195,7 @@ const RoleEditor = ({
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-gray-500">{t('roles.adminOnlyNote')}</p>
+        <p className="text-xs text-gray-500 dark:text-gray-400">{t('roles.adminOnlyNote')}</p>
 
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">
@@ -213,7 +215,9 @@ const RoleEditor = ({
                 />
                 <span>
                   <span className="font-medium">{t(`roles.scope.${m}`)}</span>
-                  <span className="block text-xs text-gray-500">{t(`roles.scope.${m}Hint`)}</span>
+                  <span className="block text-xs text-gray-500 dark:text-gray-400">
+                    {t(`roles.scope.${m}Hint`)}
+                  </span>
                 </span>
               </label>
             ))}
@@ -245,7 +249,7 @@ const RoleEditor = ({
             {t('roles.networks')}
             <HelpTip k="helpSettings:roles.networks" />
           </legend>
-          <p className="text-xs text-gray-500">{t('roles.scopedNote')}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">{t('roles.scopedNote')}</p>
           <div className="flex flex-wrap gap-3">
             {networks.map((n) => (
               <label key={n.id} className="flex items-center gap-2 text-sm">
@@ -267,7 +271,10 @@ const RoleEditor = ({
             {nets
               .filter((id) => !networks.some((n) => n.id === id))
               .map((id) => (
-                <label key={id} className="flex items-center gap-2 text-sm text-gray-500">
+                <label
+                  key={id}
+                  className="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400"
+                >
                   <input
                     data-help="helpSettings:roles.networks"
                     type="checkbox"
@@ -316,7 +323,9 @@ export const RolesCard = () => {
           <KeyRound className="mt-0.5 h-5 w-5 text-blue-500" />
           <div>
             <h3 className="text-lg font-semibold">{t('roles.title')}</h3>
-            <p className="text-sm text-gray-500">{t('roles.description_text')}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">
+              {t('roles.description_text')}
+            </p>
           </div>
         </div>
         <Button onClick={() => setEditing('new')}>
@@ -324,15 +333,17 @@ export const RolesCard = () => {
         </Button>
       </div>
       {roles.length === 0 ? (
-        <p className="text-sm text-gray-500">{t('roles.empty')}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">{t('roles.empty')}</p>
       ) : (
         <ul className="divide-y divide-gray-100 dark:divide-gray-700">
           {roles.map((r) => (
             <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
               <div>
                 <p className="font-medium">{r.name}</p>
-                {r.description && <p className="text-xs text-gray-500">{r.description}</p>}
-                <p className="text-xs text-gray-500">
+                {r.description && (
+                  <p className="text-xs text-gray-500 dark:text-gray-400">{r.description}</p>
+                )}
+                <p className="text-xs text-gray-500 dark:text-gray-400">
                   {t('roles.summary', { count: r.users })} ·{' '}
                   {roleScope(r) === 'own'
                     ? t('roles.ownNetworks', { max: r.max_networks })

@@ -22,7 +22,8 @@ export const HistoryTab = () => {
   const enforcing = state?.mode === 'nft'
   const entries = data?.entries ?? []
 
-  if (isLoading) return <p className="text-sm text-gray-500">{t('common:state.loading')}</p>
+  if (isLoading)
+    return <p className="text-sm text-gray-500 dark:text-gray-400">{t('common:state.loading')}</p>
   if (!data) return <EngineOff error={error} fallback={t('history.unavailable')} />
 
   return (
@@ -33,18 +34,20 @@ export const HistoryTab = () => {
           <History className="h-5 w-5 text-blue-500" />
           <div>
             <h3 className="text-lg font-semibold">{t('history.title')}</h3>
-            <p className="text-sm text-gray-500">{t('history.intro')}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('history.intro')}</p>
           </div>
         </div>
         {entries.length === 0 ? (
-          <p className="text-sm text-gray-500">{t('history.empty')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('history.empty')}</p>
         ) : (
           <div className="divide-y divide-gray-100 dark:divide-gray-700">
             {entries.map((e, i) => (
               <div key={e.id} className="py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm text-gray-500">{formatDateTime(e.created_at)}</span>
+                    <span className="text-sm text-gray-500 dark:text-gray-400">
+                      {formatDateTime(e.created_at)}
+                    </span>
                     <span className="font-mono text-xs">{e.action}</span>
                     {e.username && <Badge>{e.username}</Badge>}
                     {i === 0 && <Badge variant="success">{t('history.current')}</Badge>}
@@ -65,7 +68,9 @@ export const HistoryTab = () => {
                   )}
                 </div>
                 {(e.added ?? []).length === 0 && (e.removed ?? []).length === 0 ? (
-                  <p className="mt-1 text-xs text-gray-500">{t('history.noRuleChanges')}</p>
+                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    {t('history.noRuleChanges')}
+                  </p>
                 ) : (
                   <ul className="mt-1 space-y-0.5 font-mono text-xs">
                     {(e.added ?? []).map((l) => (

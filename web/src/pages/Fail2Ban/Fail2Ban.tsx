@@ -224,7 +224,7 @@ export const Fail2BanPage = () => {
         <Card className="text-center py-12">
           <ShieldOff className="w-16 h-16 mx-auto text-gray-400 mb-4" />
           <h2 className="text-xl font-semibold mb-2">{t('notInstalled.title')}</h2>
-          <p className="text-gray-500">{t('notInstalled.hint')}</p>
+          <p className="text-gray-500 dark:text-gray-400">{t('notInstalled.hint')}</p>
         </Card>
       </div>
     )
@@ -266,7 +266,7 @@ export const Fail2BanPage = () => {
 
             {/* Jail Selector */}
             <div className="flex items-center gap-2">
-              <span className="text-sm text-gray-500">{t('jailLabel')}</span>
+              <span className="text-sm text-gray-500 dark:text-gray-400">{t('jailLabel')}</span>
               <HelpTip k="helpFail2ban:jail.select" />
               <select
                 data-help="helpFail2ban:jail.select"
@@ -339,7 +339,9 @@ export const Fail2BanPage = () => {
                 <Ban className="w-6 h-6 text-red-600 dark:text-red-400" />
               </div>
               <div>
-                <p className="text-sm text-gray-500">{t('stats.currentlyBanned')}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  {t('stats.currentlyBanned')}
+                </p>
                 <p className="text-2xl font-bold text-red-600 dark:text-red-400">
                   {currentJail?.banned_count || 0}
                 </p>
@@ -352,7 +354,9 @@ export const Fail2BanPage = () => {
                 <AlertTriangle className="w-6 h-6 text-orange-600 dark:text-orange-400" />
               </div>
               <div>
-                <p className="text-sm text-gray-500">{t('stats.failedAttempts')}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  {t('stats.failedAttempts')}
+                </p>
                 <p className="text-2xl font-bold text-orange-600">
                   {currentJail?.failed_count || 0}
                 </p>
@@ -365,7 +369,7 @@ export const Fail2BanPage = () => {
                 <Shield className="w-6 h-6 text-blue-600 dark:text-blue-400" />
               </div>
               <div>
-                <p className="text-sm text-gray-500">{t('stats.totalBanned')}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">{t('stats.totalBanned')}</p>
                 <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">
                   {currentJail?.total_banned || 0}
                 </p>
@@ -378,7 +382,9 @@ export const Fail2BanPage = () => {
                 <Ban className="w-6 h-6 text-purple-600 dark:text-purple-400" />
               </div>
               <div>
-                <p className="text-sm text-gray-500">{t('stats.permanentBans')}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  {t('stats.permanentBans')}
+                </p>
                 <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">
                   {permanentBans?.count || 0}
                 </p>
@@ -393,15 +399,21 @@ export const Fail2BanPage = () => {
             </h3>
             <div className="grid grid-cols-3 gap-4">
               <div className="text-center p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
-                <p className="text-xs text-gray-500 mb-1">{t('settings.bantime')}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                  {t('settings.bantime')}
+                </p>
                 <p className="font-bold">{duration(jailSettings?.bantime || '0')}</p>
               </div>
               <div className="text-center p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
-                <p className="text-xs text-gray-500 mb-1">{t('settings.maxretry')}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                  {t('settings.maxretry')}
+                </p>
                 <p className="font-bold">{jailSettings?.maxretry || '0'}</p>
               </div>
               <div className="text-center p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
-                <p className="text-xs text-gray-500 mb-1">{t('settings.findtime')}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+                  {t('settings.findtime')}
+                </p>
                 <p className="font-bold">{duration(jailSettings?.findtime || '0')}</p>
               </div>
             </div>
@@ -441,7 +453,7 @@ export const Fail2BanPage = () => {
         <Card>
           <div className="p-4 border-b border-gray-200 dark:border-gray-700">
             <h3 className="font-semibold">{t('banned.title', { jail: selectedJail })}</h3>
-            <p className="text-sm text-gray-500">{t('banned.subtitle')}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('banned.subtitle')}</p>
           </div>
           <div className="p-4">
             {currentJail?.banned_ips && currentJail.banned_ips.length > 0 ? (
@@ -472,7 +484,7 @@ export const Fail2BanPage = () => {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12 text-gray-500">
+              <div className="text-center py-12 text-gray-500 dark:text-gray-400">
                 <CheckCircle className="w-12 h-12 mx-auto mb-3 text-green-500" />
                 <p className="font-medium">{t('banned.emptyTitle')}</p>
                 <p className="text-sm">{t('banned.emptyHint', { jail: selectedJail })}</p>
@@ -487,7 +499,7 @@ export const Fail2BanPage = () => {
         <Card>
           <div className="p-4 border-b border-gray-200 dark:border-gray-700">
             <h3 className="font-semibold">{t('whitelist.title', { jail: selectedJail })}</h3>
-            <p className="text-sm text-gray-500">{t('whitelist.subtitle')}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('whitelist.subtitle')}</p>
           </div>
           <div className="p-4 space-y-4">
             <div className="flex gap-2">
@@ -551,7 +563,7 @@ export const Fail2BanPage = () => {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-8 text-gray-500">
+              <div className="text-center py-8 text-gray-500 dark:text-gray-400">
                 <p>{t('whitelist.empty')}</p>
               </div>
             )}
@@ -564,7 +576,7 @@ export const Fail2BanPage = () => {
         <Card>
           <div className="p-4 border-b border-gray-200 dark:border-gray-700">
             <h3 className="font-semibold">{t('settings.title', { jail: selectedJail })}</h3>
-            <p className="text-sm text-gray-500">{t('settings.subtitle')}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('settings.subtitle')}</p>
           </div>
           <div className="p-4 space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -582,7 +594,9 @@ export const Fail2BanPage = () => {
                   onChange={(e) => setSettingsForm({ ...settingsForm, bantime: e.target.value })}
                   className="w-full px-4 py-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600"
                 />
-                <p className="text-xs text-gray-500 mt-1">{t('settings.bantimeHint')}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  {t('settings.bantimeHint')}
+                </p>
               </div>
               <div>
                 <label htmlFor="f2b-maxretry" className="block text-sm font-medium mb-2">
@@ -598,7 +612,9 @@ export const Fail2BanPage = () => {
                   onChange={(e) => setSettingsForm({ ...settingsForm, maxretry: e.target.value })}
                   className="w-full px-4 py-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600"
                 />
-                <p className="text-xs text-gray-500 mt-1">{t('settings.maxretryHint')}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  {t('settings.maxretryHint')}
+                </p>
               </div>
               <div>
                 <label htmlFor="f2b-findtime" className="block text-sm font-medium mb-2">
@@ -614,7 +630,9 @@ export const Fail2BanPage = () => {
                   onChange={(e) => setSettingsForm({ ...settingsForm, findtime: e.target.value })}
                   className="w-full px-4 py-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600"
                 />
-                <p className="text-xs text-gray-500 mt-1">{t('settings.findtimeHint')}</p>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                  {t('settings.findtimeHint')}
+                </p>
               </div>
             </div>
             <div className="flex justify-end">
@@ -639,7 +657,7 @@ export const Fail2BanPage = () => {
         <Card>
           <div className="p-4 border-b border-gray-200 dark:border-gray-700">
             <h3 className="font-semibold">{t('permanent.title')}</h3>
-            <p className="text-sm text-gray-500">{t('permanent.subtitle')}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('permanent.subtitle')}</p>
           </div>
           <div className="p-4">
             {permanentBans?.permanent_bans && permanentBans.permanent_bans.length > 0 ? (
@@ -655,7 +673,7 @@ export const Fail2BanPage = () => {
                       </div>
                       <div>
                         <span className="font-mono font-medium">{ban.ip}</span>
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-gray-500 dark:text-gray-400">
                           {t('permanent.ruleInfo', {
                             line: ban.line_number,
                             protocol: ban.protocol,
@@ -680,7 +698,7 @@ export const Fail2BanPage = () => {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12 text-gray-500">
+              <div className="text-center py-12 text-gray-500 dark:text-gray-400">
                 <CheckCircle className="w-12 h-12 mx-auto mb-3 text-green-500" />
                 <p className="font-medium">{t('permanent.emptyTitle')}</p>
                 <p className="text-sm">{t('permanent.emptyHint')}</p>
@@ -696,7 +714,7 @@ export const Fail2BanPage = () => {
           <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
             <div>
               <h3 className="font-semibold">{t('history.title')}</h3>
-              <p className="text-sm text-gray-500">{t('history.subtitle')}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{t('history.subtitle')}</p>
             </div>
             <Button variant="ghost" size="sm" onClick={() => refetchHistory()}>
               <RefreshCw className="w-4 h-4" />
@@ -721,7 +739,7 @@ export const Fail2BanPage = () => {
                       {entry.jail && <Badge variant="default">{entry.jail}</Badge>}
                     </div>
                     {entry.timestamp && (
-                      <span className="text-xs text-gray-500">
+                      <span className="text-xs text-gray-500 dark:text-gray-400">
                         <Clock className="w-3 h-3 inline mr-1" />
                         {entry.timestamp}
                       </span>
@@ -730,7 +748,7 @@ export const Fail2BanPage = () => {
                 ))}
               </div>
             ) : (
-              <div className="text-center py-12 text-gray-500">
+              <div className="text-center py-12 text-gray-500 dark:text-gray-400">
                 <History className="w-12 h-12 mx-auto mb-3" />
                 <p>{t('history.empty')}</p>
               </div>
@@ -745,7 +763,7 @@ export const Fail2BanPage = () => {
           <div className="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
             <div>
               <h3 className="font-semibold">{t('logs.title')}</h3>
-              <p className="text-sm text-gray-500">{t('logs.subtitle')}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{t('logs.subtitle')}</p>
             </div>
             <Button variant="ghost" size="sm" onClick={() => refetchLogs()}>
               <RefreshCw className="w-4 h-4" />
@@ -760,7 +778,11 @@ export const Fail2BanPage = () => {
                       key={key}
                       className={`p-2 rounded ${log.action === 'ban' ? 'bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300' : log.action === 'unban' ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-300' : 'bg-gray-50 dark:bg-gray-700/50 text-gray-600 dark:text-gray-400'}`}
                     >
-                      {log.timestamp && <span className="text-gray-500 mr-2">{log.timestamp}</span>}
+                      {log.timestamp && (
+                        <span className="text-gray-500 dark:text-gray-400 mr-2">
+                          {log.timestamp}
+                        </span>
+                      )}
                       {log.action && (
                         <Badge variant={log.action === 'ban' ? 'danger' : 'success'} size="sm">
                           {log.action.toUpperCase()}
@@ -772,7 +794,7 @@ export const Fail2BanPage = () => {
                 )}
               </div>
             ) : (
-              <div className="text-center py-12 text-gray-500">
+              <div className="text-center py-12 text-gray-500 dark:text-gray-400">
                 <List className="w-12 h-12 mx-auto mb-3" />
                 <p>{t('logs.empty')}</p>
               </div>

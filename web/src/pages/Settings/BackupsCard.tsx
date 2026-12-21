@@ -48,7 +48,7 @@ export const BackupsCard = () => {
           <Archive className="h-5 w-5 text-blue-500" />
           <div>
             <h3 className="text-lg font-semibold">{t('backups.title')}</h3>
-            <p className="text-sm text-gray-500">{t('backups.description')}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400">{t('backups.description')}</p>
           </div>
         </div>
         <Button onClick={() => create.mutate()} loading={create.isPending}>
@@ -56,16 +56,16 @@ export const BackupsCard = () => {
         </Button>
       </div>
       {isLoading ? (
-        <p className="text-sm text-gray-500">{t('common:state.loading')}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">{t('common:state.loading')}</p>
       ) : backups.length === 0 ? (
-        <p className="text-sm text-gray-500">{t('backups.empty')}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">{t('backups.empty')}</p>
       ) : (
         <div className="divide-y divide-gray-100 dark:divide-gray-700">
           {backups.map((b) => (
             <div key={b.name} className="flex flex-wrap items-center justify-between gap-2 py-2">
               <div>
                 <p className="font-mono text-sm">{b.name}</p>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-gray-500 dark:text-gray-400">
                   {formatDateTime(b.created_at)} · {formatSize(b.size)}
                 </p>
               </div>

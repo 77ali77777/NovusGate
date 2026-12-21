@@ -144,24 +144,26 @@ export const AuditPage = () => {
           />
         </div>
         {rows.length > 0 && (
-          <p className="mt-3 text-xs text-gray-500">
+          <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
             {t('filters.shown', { shown: shown.length, total: rows.length })}
           </p>
         )}
       </Card>
       <Card padding="none">
         {isLoading ? (
-          <p className="p-6 text-sm text-gray-500">{t('common:state.loading')}</p>
+          <p className="p-6 text-sm text-gray-500 dark:text-gray-400">
+            {t('common:state.loading')}
+          </p>
         ) : isError ? (
           <p className="p-6 text-sm text-red-600 dark:text-red-400">{t('loadError')}</p>
         ) : rows.length === 0 ? (
-          <p className="p-6 text-sm text-gray-500">{t('empty')}</p>
+          <p className="p-6 text-sm text-gray-500 dark:text-gray-400">{t('empty')}</p>
         ) : shown.length === 0 ? (
-          <p className="p-6 text-sm text-gray-500">{t('filters.noMatch')}</p>
+          <p className="p-6 text-sm text-gray-500 dark:text-gray-400">{t('filters.noMatch')}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500 dark:bg-gray-800">
+              <thead className="bg-gray-50 text-left text-xs uppercase text-gray-500 dark:text-gray-400 dark:bg-gray-800">
                 <tr>
                   <th className="w-8 px-2 py-3" />
                   <th className="px-4 py-3">{t('common:fields.time')}</th>
@@ -200,7 +202,7 @@ export const AuditPage = () => {
                             )}
                           </button>
                         </td>
-                        <td className="whitespace-nowrap px-4 py-2 text-gray-500">
+                        <td className="whitespace-nowrap px-4 py-2 text-gray-500 dark:text-gray-400">
                           {formatDateTime(e.created_at)}
                         </td>
                         <td className="px-4 py-2">
@@ -228,17 +230,25 @@ export const AuditPage = () => {
                           <td />
                           <td colSpan={4} className="px-4 py-3">
                             <dl className="grid gap-x-6 gap-y-1 text-xs sm:grid-cols-[max-content_1fr]">
-                              <dt className="text-gray-500">{t('raw.action')}</dt>
+                              <dt className="text-gray-500 dark:text-gray-400">
+                                {t('raw.action')}
+                              </dt>
                               <dd className="font-mono">{e.action}</dd>
-                              <dt className="text-gray-500">{t('raw.method')}</dt>
+                              <dt className="text-gray-500 dark:text-gray-400">
+                                {t('raw.method')}
+                              </dt>
                               <dd className="font-mono">{desc.method || '—'}</dd>
-                              <dt className="text-gray-500">{t('raw.path')}</dt>
+                              <dt className="text-gray-500 dark:text-gray-400">{t('raw.path')}</dt>
                               <dd className="break-all font-mono">{desc.path || '—'}</dd>
-                              <dt className="text-gray-500">{t('raw.status')}</dt>
+                              <dt className="text-gray-500 dark:text-gray-400">
+                                {t('raw.status')}
+                              </dt>
                               <dd className="font-mono">{desc.status ?? '—'}</dd>
-                              <dt className="text-gray-500">{t('raw.ip')}</dt>
+                              <dt className="text-gray-500 dark:text-gray-400">{t('raw.ip')}</dt>
                               <dd className="font-mono">{e.user_ip || '—'}</dd>
-                              <dt className="text-gray-500">{t('raw.details')}</dt>
+                              <dt className="text-gray-500 dark:text-gray-400">
+                                {t('raw.details')}
+                              </dt>
                               <dd>
                                 <pre className="overflow-x-auto whitespace-pre-wrap break-all font-mono">
                                   {JSON.stringify(e.details, null, 2)}

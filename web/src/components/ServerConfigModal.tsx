@@ -357,16 +357,24 @@ export const ServerConfigModal: React.FC<ServerConfigModalProps> = ({
 
             <div className="space-y-4">
               <div className="p-4 bg-gray-900 text-gray-300 rounded-lg font-mono text-sm overflow-x-auto">
-                <p className="text-gray-500 mb-2"># {t('connect.linux.manualInstall')}</p>
+                <p className="text-gray-500 dark:text-gray-400 mb-2">
+                  # {t('connect.linux.manualInstall')}
+                </p>
                 <p className="mb-4 text-green-400">
                   sudo apt update && sudo apt install -y wireguard
                 </p>
 
-                <p className="text-gray-500 mb-2"># {t('connect.linux.saveConfig')}</p>
+                <p className="text-gray-500 dark:text-gray-400 mb-2">
+                  # {t('connect.linux.saveConfig')}
+                </p>
                 <p className="mb-4 text-green-400">sudo nano /etc/wireguard/wg0.conf</p>
-                <p className="text-gray-500 italic mb-4 text-xs">{t('connect.linux.pasteHint')}</p>
+                <p className="text-gray-500 dark:text-gray-400 italic mb-4 text-xs">
+                  {t('connect.linux.pasteHint')}
+                </p>
 
-                <p className="text-gray-500 mb-2"># {t('connect.linux.startVpn')}</p>
+                <p className="text-gray-500 dark:text-gray-400 mb-2">
+                  # {t('connect.linux.startVpn')}
+                </p>
                 <p className="text-green-400">sudo wg-quick up wg0</p>
               </div>
             </div>
@@ -391,7 +399,7 @@ export const ServerConfigModal: React.FC<ServerConfigModalProps> = ({
   -v /path/to/wg0.conf:/config/wg0.conf \\
   linuxserver/wireguard`)
                 }
-                className="absolute top-2 right-2 p-1 text-gray-500 hover:text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                className="absolute top-2 right-2 p-1 text-gray-500 dark:text-gray-400 hover:text-white dark:hover:text-white opacity-0 group-hover:opacity-100 transition-opacity"
               >
                 <Copy className="w-4 h-4" />
               </button>

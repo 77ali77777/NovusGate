@@ -134,7 +134,9 @@ export const TopologyPage = () => {
       <PageHeader title={t('title')} description={t('description')} />
       <Card padding="none">
         {isLoading ? (
-          <p className="p-6 text-sm text-gray-500">{t('common:state.loading')}</p>
+          <p className="p-6 text-sm text-gray-500 dark:text-gray-400">
+            {t('common:state.loading')}
+          </p>
         ) : (
           <div style={{ height: '70vh' }}>
             <ReactFlow

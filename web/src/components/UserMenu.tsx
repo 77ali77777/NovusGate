@@ -92,7 +92,7 @@ export const UserMenu = () => {
           </span>
           <span className="block text-xs text-gray-500 dark:text-gray-400">{role}</span>
         </span>
-        <ChevronDown className="h-4 w-4 text-gray-500" aria-hidden="true" />
+        <ChevronDown className="h-4 w-4 text-gray-500 dark:text-gray-400" aria-hidden="true" />
       </button>
 
       {open && (

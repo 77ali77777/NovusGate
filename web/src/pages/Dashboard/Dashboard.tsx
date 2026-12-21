@@ -235,7 +235,7 @@ export const DashboardPage: React.FC = () => {
               </p>
             </div>
           </div>
-          <p className="text-xs text-gray-500">{t('stats.acrossNetworks')}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">{t('stats.acrossNetworks')}</p>
         </Card>
 
         <Card>
@@ -250,7 +250,7 @@ export const DashboardPage: React.FC = () => {
               </p>
             </div>
           </div>
-          <p className="text-xs text-gray-500">{t('stats.acrossNetworks')}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">{t('stats.acrossNetworks')}</p>
         </Card>
       </div>
 

@@ -65,11 +65,13 @@ export const NotificationsCard = () => {
         <Bell className="h-5 w-5 text-blue-500" />
         <div>
           <h3 className="text-lg font-semibold">{t('notifications.title')}</h3>
-          <p className="text-sm text-gray-500">{t('notifications.description')}</p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            {t('notifications.description')}
+          </p>
         </div>
       </div>
       {isLoading ? (
-        <p className="text-sm text-gray-500">{t('common:state.loading')}</p>
+        <p className="text-sm text-gray-500 dark:text-gray-400">{t('common:state.loading')}</p>
       ) : (
         <form onSubmit={submit} className="space-y-4">
           <div className="flex items-center gap-2">

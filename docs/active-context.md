@@ -6,10 +6,15 @@
 - **2026-10-14 sessiyaları (P2b–P4c)** `docs/archive/active-context-2026-10-14.md` faylına köçürülüb.
 - **2026-10-14 sessiyalarının qalanı** (minor-lar, hand-off, P5, P3c, P7) `docs/archive/active-context-2026-10-14.md` faylına köçürülüb (2026-10-17).
 
+### 2026-12-21: qaranlıq rejimdə solğun boz mətn
+- **Kök səbəb:** ikinci dərəcəli mətn 244 yerdə `text-gray-500` idi, `dark:text-gray-400` qarşılığı olmadan (koddakı qayda 37 yerdə artıq var idi). `ui.tsx`-də `secondary` düymənin qaranlıq `hover` fonu yox idi, üstünə gələndə mətn oxunmurdu (1.34:1).
+- **Nəticə:** 244 yerə `dark:text-gray-400`; "?" düyməsi də bu tondadır; `secondary` düyməyə `dark:hover:bg-gray-600`. `hover:text-*` olan boz düymələrə `dark:hover:text-*` da lazımdır, çünki `dark:text-*` adi `hover:text-*`-ı örtür. `tests/darkText.test.mjs` üç qaydanı da yoxlayır.
+- **Yoxlanılıb:** izolə demo panelində səhifələr, tab-lar və əsas dialoqlar: boz mətn adi halda ≥ 4.5:1, `hover` halında ≥ 4.06:1. İşıqlı rejim dəyişməyib. Qalan yeganə yazı "React Flow" linkidir (kənar kitabxana).
+
 ### 2026-12-21: qaranlıq rejimdə oxunmayan mətnlər
 - **Kök səbəb:** `body`-nin qaranlıq rejim mətn rəngi yox idi, öz rəngi olmayan mətn qara qalırdı; 41 yerdə tünd ton (`text-red-600`, `text-amber-800` və s.) `dark:` qarşılığı olmadan yazılmışdı.
 - **Nəticə:** `web/index.html` `dark:text-gray-100`; tonlar koddakı qayda ilə (`-600` → `dark:-400`, `-700/-800` → `dark:-300`). `tests/darkText.test.mjs` yeni belə hallarda uğursuz olur. İşıqlı rejim dəyişməyib.
-- **Yoxlanılıb:** izolə demo panelində bütün səhifələr, tab-lar və əsas dialoqlarda kontrast ölçüldü. **Qalır:** ikinci dərəcəli boz mətn (`text-gray-500`) rəngli sətirlərdə və sətrin üstünə gələndə 2.1–3.0:1-dir (dizayn seçimi, ~250 yer).
+- **Yoxlanılıb:** izolə demo panelində bütün səhifələr, tab-lar və əsas dialoqlarda kontrast ölçüldü.
 
 ### 2026-12-21: README ekran görüntüləri yeniləndi
 - **Nəticə:** 16 panel və 6 Center şəkli (`web/public/photo/`), hər birində mənalı alt mətn; "köhnə versiya" qeydi silindi. Yanvar şəkillərində real server IP-ləri vardı (git tarixçəsində qalır).
@@ -258,6 +263,7 @@
 ## Son Dəyişikliklər
 | Tarix | Dəyişiklik | Fayllar | Səbəb |
 |---|---|---|---|
+| 2026-12-21 | Qaranlıq rejimdə boz mətn bir ton açıldı; `secondary` düymənin hover fonu | web/src (41 fayl), web/tests/darkText.test.mjs | `text-gray-500`-ün dark qarşılığı yox idi |
 | 2026-12-21 | Qaranlıq rejimdə oxunmayan mətnlər | web/index.html, web/src (19 fayl), web/tests/darkText.test.mjs | `body`-nin dark mətn rəngi yox idi |
 | 2026-12-21 | README ekran görüntüləri hazırkı panel və Center-dən | web/public/photo/, README.md, README_AZ.md | Yanvar şəkilləri köhnə idi, real IP-lər görünürdü |
 | 2026-12-21 | Panel: Viewer = "İzləyici"; istifadəsiz WebSocket kodu silindi | web/src/{i18n/locales/az/settings.json,store,types,hooks}, web/tests/roles.test.mjs | İki fərqli ad; ölü kod |
