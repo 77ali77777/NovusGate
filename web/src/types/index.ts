@@ -56,22 +56,6 @@ export interface TopologyEdge {
   }
 }
 
-// WebSocket event types
-export type EventType = 'node_status' | 'peer_added' | 'peer_removed'
-
-export interface WebSocketEvent {
-  type: EventType
-  payload: Record<string, unknown>
-  timestamp: string
-}
-
-export interface NodeStatusEvent {
-  type: 'node_status'
-  node_id: string
-  status: NodeStatus
-  timestamp: string
-}
-
 // Form types
 export interface CreateNetworkForm {
   name: string

@@ -111,7 +111,7 @@ Set `meta.inlineError: true` when the form shows the error itself. Use `apiError
 
 ## State
 
-The Zustand store keeps the selected network, the mobile menu and the toasts. Only the selected network and the theme field are saved in `localStorage` (`novusgate-storage`). Server data belongs in React Query, not in the store.
+The Zustand store keeps the selected network, the mobile menu and the toasts. Only the selected network and the theme field are saved in `localStorage` (`novusgate-storage`). Server data belongs in React Query, not in the store. The server has no WebSocket route; React Query refreshes the lists.
 
 ## Roles
 
@@ -177,10 +177,6 @@ To check single files: `node tests/i18nScan.mjs <files>` and `node tests/helpSca
 - every other path falls back to `index.html`.
 
 The container uses the host network. Port 3007 is reachable only through the Admin VPN, because the server's firewall closes it elsewhere.
-
-## Not in Use
-
-`src/hooks/useWebSocket.ts` and `VITE_WS_URL` are left over: the server has no WebSocket route. Lists are refreshed by React Query.
 
 ## Support
 

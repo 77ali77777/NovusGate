@@ -111,7 +111,7 @@ Xətanı forma özü göstərirsə, `meta.inlineError: true` verin. Mətn üçü
 
 ## Vəziyyət
 
-Zustand store seçilmiş şəbəkəni, mobil menyunu və toast-ları saxlayır. `localStorage`-də (`novusgate-storage`) yalnız seçilmiş şəbəkə və theme sahəsi qalır. Server məlumatlarının yeri store yox, React Query-dir.
+Zustand store seçilmiş şəbəkəni, mobil menyunu və toast-ları saxlayır. `localStorage`-də (`novusgate-storage`) yalnız seçilmiş şəbəkə və theme sahəsi qalır. Server məlumatlarının yeri store yox, React Query-dir. Serverdə WebSocket marşrutu yoxdur; siyahıları React Query yeniləyir.
 
 ## Rollar
 
@@ -177,10 +177,6 @@ Ayrı-ayrı faylları yoxlamaq üçün: `node tests/i18nScan.mjs <fayllar>` və 
 - qalan bütün yollar `index.html`-ə düşür.
 
 Konteyner host şəbəkəsini işlədir. 3007 portu yalnız Admin VPN ilə əlçatandır, çünki serverin firewall-u onu başqa yerdən bağlayır.
-
-## İstifadə Olunmayanlar
-
-`src/hooks/useWebSocket.ts` və `VITE_WS_URL` köhnədən qalıb: serverdə WebSocket marşrutu yoxdur. Siyahıları React Query yeniləyir.
 
 ## Dəstək
 

@@ -32,6 +32,7 @@ Changes since 0.7.0, made in October 2026.
 - Networks created in the panel stayed down on hosts with AppArmor profiles for `wg` and `wg-quick`.
 - In iptables mode every network's WireGuard port is opened. Before, the 82nd network and later ones were unreachable.
 - Routing errors are shown in the panel's language.
+- The Azerbaijani panel uses one name for the Viewer role.
 - NovusGate Center: the container buttons (start, stop, restart, delete, live log) work again.
 - NovusGate Center: the question before **Prune** says that every unused image on the whole server is deleted. A failed image or volume deletion is now reported.
 
