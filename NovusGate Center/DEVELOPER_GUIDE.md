@@ -59,7 +59,7 @@ npm start
 npm test
 ```
 
-`npm start` alone cannot install, update or reinstall: `PROJECT_ROOT` in `server.js` is fixed to `/project_root`, the folder that compose mounts.
+With `npm start` the Center packs `server/` and `web/` from the folder above it, the project checkout; in the container it uses `/project_root`, the folder that compose mounts (`lib/projectRoot.js`: the first of the two that holds both `server/` and `web/`). The machine needs `tar`; under Git Bash on Windows its GNU tar works too.
 
 The image contains a copy of the Center's own files, while `server/` and `web/` are read live from the mounted project folder. **After changing the Center itself, rebuild it.** `lib/selfcheck.js` compares the two copies, and the page warns when they differ.
 
@@ -161,7 +161,7 @@ The bash lives in `scripts/*.sh` and is rendered by `lib/scripts.js`:
 | Problem | Cause |
 |---------|-------|
 | Center does not start, message `no value for @@X@@` | placeholder without a value in `lib/scripts.js` |
-| "Failed to create archive" | the project folder is not mounted at `/project_root`, for example with `npm start` |
+| "Failed to create archive" | neither `/project_root` nor the folder above the Center holds `server/` and `web/`, or `tar` is missing |
 | Changes in `scripts/` have no effect | the Docker image is older than the folder: rebuild |
 | 403 from the API | the request comes from another origin |
 

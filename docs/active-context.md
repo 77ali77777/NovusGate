@@ -7,6 +7,11 @@
 - **2026-10-14 sessiyalarının qalanı** (minor-lar, hand-off, P5, P3c, P7) `docs/archive/active-context-2026-10-14.md` faylına köçürülüb (2026-10-17).
 - **2026-10-15…2026-10-20 sessiyaları** (P8, P9a–c, P10a, Center, VLAN, marşrut, öz şəbəkələri olan rol) və həmin dövrün "Son Dəyişikliklər" sətirləri `docs/archive/active-context-2026-10-15.md` faylına köçürülüb (2026-12-22). Oradakı açıq işlər: P4 (NETMAP) dizayn seçimi istifadəçidə; real serverdə yoxlama.
 
+### 2026-12-22: Center `npm start` ilə Install/Update
+- **Kök səbəb (təkrarlandı):** `server.js`-də `PROJECT_ROOT = '/project_root'` sabit idi — o qovluq yalnız compose konteynerində var; Windows-da Git Bash-in GNU tar-ı isə `C:\...` arxiv yolunu `host:path` kimi oxuyurdu ("Cannot connect to C:").
+- **Nəticə:** yeni `lib/projectRoot.js` — `/project_root`, yoxsa Center-in üst qovluğu (hansında `server/` + `web/` varsa); `lib/archive.js` `tar`-ı müvəqqəti qovluqda işlədir və arxivi adla verir. Yeni `test/project-root.test.js` (5 test, real arxivin tərkibi və istisnalar daxil).
+- **Yoxlanılıb:** layihənin skretç nüsxəsində `npm start` + əlçatmaz serverə Install: əvvəl "Failed to create archive", sonra "Archive created successfully" → SSH xətası (GNU tar və Windows tar ilə); Center testləri Linux-da (node:20) 134/134; Windows-da 12 shell testi əvvəl də, sonra da düşür (eyni siyahı).
+
 ### 2026-12-22: işıqlı rejimdə sətrin hover rəngi seçilir
 - **Kök səbəb:** ortaq `Table` sətrinin işıqlı hover rəngi `gray-50` idi, ağ fonda demək olar görünmürdü (yalnız cihaz siyahısı `onRowClick` işlədir).
 - **Nəticə:** `ui.tsx` sətir `hover:bg-gray-100`; yapışıq sütun `gray-100`; Virtual IP və label nişanları hover sətirdə `gray-200`, kvota zolağı `gray-300`; Transfer `↓` `text-green-700 dark:text-green-400` (hover sətirdə 2.99:1-ə düşürdü, qaranlıq qarşılığı yox idi). `tests/stickyColumn.test.mjs` hər iki rejimi yoxlayır.
@@ -64,11 +69,12 @@
 - **İcra olunmayıb:** manual quraşdırma və nftables addımları real serverdə.
 - **Qalan bələdçilər (ikinci commit):** server, Center və web DEVELOPER_GUIDE(_AZ), Center və web USER_GUIDE(_AZ) koda görə yenidən yazıldı; təfərrüat üçün `docs/`-a link verilir. CHANGELOG-a `[0.7.0]` və `[Unreleased]` əlavə olundu; 1.0.0/1.1.0 yalnız Center-in köhnə nömrələridir.
 - **Yoxlanılıb (skript):** API yolları OpenAPI ilə, Center marşrutları `server.js` ilə, ağaclardakı yollar, linklər, panel düymə adları locale faylları ilə, EN/AZ quruluşu.
-- **Tapılan kod məsələləri (düzəldilməyib):** Center `node server.js` ilə Install/Update edə bilmir (`PROJECT_ROOT` sabit `/project_root`).
+- **Tapılan kod məsələləri:** Center `node server.js` ilə Install/Update edə bilmirdi (`PROJECT_ROOT` sabit `/project_root`) — 2026-12-22 düzəldildi.
 
 ## Son Dəyişikliklər
 | Tarix | Dəyişiklik | Fayllar | Səbəb |
 |---|---|---|---|
+| 2026-12-22 | Center `npm start` ilə Install/Update işləyir | NovusGate Center/{server.js,lib/projectRoot.js,lib/archive.js,test/project-root.test.js,DEVELOPER_GUIDE(_AZ).md} | Sabit `/project_root`; GNU tar `C:` yolu |
 | 2026-12-22 | İşıqlı rejimdə sətrin hover rəngi gray-100; yaşıl Transfer rəqəmi oxunaqlı | web/src/components/ui.tsx, web/src/pages/Nodes/Nodes.tsx, web/tests/stickyColumn.test.mjs | gray-50 ağ fonda görünmürdü |
 | 2026-12-22 | Hover sətirdə Virtual IP, label və kvota zolağı seçilir | web/src/components/ui.tsx, web/src/pages/Nodes/Nodes.tsx, web/tests/stickyColumn.test.mjs | Fonları hover sətri ilə eyni idi |
 | 2026-12-22 | Yapışıq hərəkət sütunu sətrin hover rəngini alır | web/src/pages/Nodes/Nodes.tsx, web/tests/stickyColumn.test.mjs | Sütunun öz fonu hover-i örtürdü |

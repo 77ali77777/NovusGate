@@ -21,6 +21,7 @@ const { validateInstallConfig, validContainerName, validImageRef, validVolumeNam
 const { createStore } = require('./lib/store');
 const { createJobLock } = require('./lib/jobs');
 const { createProjectArchive } = require('./lib/archive');
+const { resolveProjectRoot } = require('./lib/projectRoot');
 const { connect: connectSSH, sshConfig, ptyWindow, uploadText } = require('./lib/ssh');
 const { validateJoinScript, normalizeScript, joinCommand } = require('./lib/join');
 const { centerStale } = require('./lib/selfcheck');
@@ -35,8 +36,9 @@ app.use('/api', (req, res, next) => {
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Project paths
-const PROJECT_ROOT = '/project_root';
+// Project paths: the mounted /project_root in the container, the folder
+// above the Center with `npm start` (lib/projectRoot.js).
+const PROJECT_ROOT = resolveProjectRoot(__dirname);
 // The Center's own folder inside the mounted project: newer files there mean
 // this running Center is out of date (see lib/selfcheck.js).
 const CENTER_LIVE_DIR = path.join(PROJECT_ROOT, 'NovusGate Center');

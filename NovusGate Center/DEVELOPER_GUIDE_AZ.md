@@ -59,7 +59,7 @@ npm start
 npm test
 ```
 
-Təkcə `npm start` ilə quraşdırma, yeniləmə və yenidən quraşdırma işləmir: `server.js`-də `PROJECT_ROOT` sabit olaraq compose-un mount etdiyi `/project_root` qovluğudur.
+`npm start` ilə Center `server/` və `web/` qovluqlarını özündən bir üst qovluqdan, yəni layihənin checkout-undan götürür; konteynerdə isə compose-un mount etdiyi `/project_root`-dan (`lib/projectRoot.js`: ikisindən hansında həm `server/`, həm `web/` varsa, birincisi). Kompüterdə `tar` olmalıdır; Windows-da Git Bash-in GNU tar-ı da işləyir.
 
 Image-də Center-in öz fayllarının nüsxəsi var, `server/` və `web/` isə mount olunmuş layihə qovluğundan canlı oxunur. **Center-in özünü dəyişəndən sonra onu yenidən yığın.** `lib/selfcheck.js` iki nüsxəni müqayisə edir, fərq olanda səhifə xəbərdarlıq göstərir.
 
@@ -161,7 +161,7 @@ Bash `scripts/*.sh` fayllarındadır və `lib/scripts.js` tərəfindən doldurul
 | Problem | Səbəb |
 |---------|-------|
 | Center başlamır, mesaj `no value for @@X@@` | `lib/scripts.js`-də dəyəri olmayan yer |
-| "Failed to create archive" | layihə qovluğu `/project_root`-a mount olunmayıb, məsələn, `npm start` ilə |
+| "Failed to create archive" | nə `/project_root`-da, nə Center-dən bir üst qovluqda `server/` və `web/` yoxdur, ya da `tar` yoxdur |
 | `scripts/`-dəki dəyişiklik təsir etmir | Docker image-i qovluqdan köhnədir: yenidən yığın |
 | API-dən 403 | sorğu başqa origin-dən gəlir |
 
