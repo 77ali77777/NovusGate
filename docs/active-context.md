@@ -6,6 +6,11 @@
 - **2026-10-14 sessiyaları (P2b–P4c)** `docs/archive/active-context-2026-10-14.md` faylına köçürülüb.
 - **2026-10-14 sessiyalarının qalanı** (minor-lar, hand-off, P5, P3c, P7) `docs/archive/active-context-2026-10-14.md` faylına köçürülüb (2026-10-17).
 
+### 2026-12-22: işıqlı rejimdə sətrin hover rəngi seçilir
+- **Kök səbəb:** ortaq `Table` sətrinin işıqlı hover rəngi `gray-50` idi, ağ fonda demək olar görünmürdü (yalnız cihaz siyahısı `onRowClick` işlədir).
+- **Nəticə:** `ui.tsx` sətir `hover:bg-gray-100`; yapışıq sütun `gray-100`; Virtual IP və label nişanları hover sətirdə `gray-200`, kvota zolağı `gray-300`; Transfer `↓` `text-green-700 dark:text-green-400` (hover sətirdə 2.99:1-ə düşürdü, qaranlıq qarşılığı yox idi). `tests/stickyColumn.test.mjs` hər iki rejimi yoxlayır.
+- **Yoxlanılıb:** demo paneldə real kursorla 8 sətir: işıqlı hover sətirdə boz mətn 4.39:1 (əvvəl `gray-50`-də ~4.6), "—" işarəsi 2.31:1; qaranlıq rejim dəyişməyib (4.05:1).
+
 ### 2026-12-22: hover sətirdə Virtual IP, label və kvota zolağı görünür
 - **Kök səbəb:** qaranlıq rejimdə hover sətri `gray-700`-dir; Virtual IP nişanı, default `Badge` (label `key=value`) və kvota zolağının fonu da `gray-700` idi, sətirdə itirdilər.
 - **Nəticə:** cihaz cədvəlində bu üçünə `dark:[tbody_tr:hover_&]:bg-gray-600`; `Badge`-ə könüllü `className` (mövcud çağıranlar dəyişmədi). `tests/stickyColumn.test.mjs` cədvəl sütunlarında və `QuotaBar`-da `dark:bg-gray-700` və variant-sız `Badge` axtarır.
@@ -284,6 +289,7 @@
 ## Son Dəyişikliklər
 | Tarix | Dəyişiklik | Fayllar | Səbəb |
 |---|---|---|---|
+| 2026-12-22 | İşıqlı rejimdə sətrin hover rəngi gray-100; yaşıl Transfer rəqəmi oxunaqlı | web/src/components/ui.tsx, web/src/pages/Nodes/Nodes.tsx, web/tests/stickyColumn.test.mjs | gray-50 ağ fonda görünmürdü |
 | 2026-12-22 | Hover sətirdə Virtual IP, label və kvota zolağı seçilir | web/src/components/ui.tsx, web/src/pages/Nodes/Nodes.tsx, web/tests/stickyColumn.test.mjs | Fonları hover sətri ilə eyni idi |
 | 2026-12-22 | Yapışıq hərəkət sütunu sətrin hover rəngini alır | web/src/pages/Nodes/Nodes.tsx, web/tests/stickyColumn.test.mjs | Sütunun öz fonu hover-i örtürdü |
 | 2026-12-22 | Cihaz cədvəlində "Last seen" tək sətirdə | web/src/pages/Nodes/Nodes.tsx | Dar cədvəldə hər sözdə bükülürdü |

@@ -61,8 +61,8 @@ const formatBytes = (bytes: number = 0) => {
 }
 
 // QuotaBar: a node's use of its monthly traffic quota (P9c). In the device
-// table a hovered row is gray-700 in dark mode, so the track and the other
-// gray-700 chips in a row lift to gray-600 there (tests/stickyColumn.test.mjs).
+// table a hovered row is gray-100 (dark: gray-700), so the track and the
+// grey chips in that row lift a tone there (tests/stickyColumn.test.mjs).
 const QuotaBar = ({ usage, enforcing }: { usage: QuotaUsage; enforcing: boolean }) => {
   const { t } = useTranslation('nodes')
   const color = usage.exceeded
@@ -72,7 +72,7 @@ const QuotaBar = ({ usage, enforcing }: { usage: QuotaUsage; enforcing: boolean 
       : 'bg-green-500'
   return (
     <div className="min-w-[8rem]">
-      <div className="h-2 w-full rounded bg-gray-200 dark:bg-gray-700 dark:[tbody_tr:hover_&]:bg-gray-600">
+      <div className="h-2 w-full rounded bg-gray-200 [tbody_tr:hover_&]:bg-gray-300 dark:bg-gray-700 dark:[tbody_tr:hover_&]:bg-gray-600">
         <div className={`h-2 rounded ${color}`} style={{ width: `${usage.percent}%` }} />
       </div>
       <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
@@ -203,7 +203,11 @@ export const NodesPage: React.FC = () => {
           {Object.keys(node.labels ?? {}).length > 0 && (
             <div className="mt-1 flex flex-wrap gap-1">
               {Object.entries(node.labels ?? {}).map(([key, value]) => (
-                <Badge key={key} size="sm" className="dark:[tbody_tr:hover_&]:bg-gray-600">
+                <Badge
+                  key={key}
+                  size="sm"
+                  className="[tbody_tr:hover_&]:bg-gray-200 dark:[tbody_tr:hover_&]:bg-gray-600"
+                >
                   {key}={value}
                 </Badge>
               ))}
@@ -222,7 +226,7 @@ export const NodesPage: React.FC = () => {
       key: 'virtual_ip',
       header: t('fields.virtualIp'),
       render: (node: Node) => (
-        <code className="whitespace-nowrap text-sm bg-gray-100 dark:bg-gray-700 dark:[tbody_tr:hover_&]:bg-gray-600 px-2 py-1 rounded">
+        <code className="whitespace-nowrap text-sm bg-gray-100 [tbody_tr:hover_&]:bg-gray-200 dark:bg-gray-700 dark:[tbody_tr:hover_&]:bg-gray-600 px-2 py-1 rounded">
           {node.virtual_ip}
         </code>
       ),
@@ -232,7 +236,7 @@ export const NodesPage: React.FC = () => {
       header: t('list.columns.transfer'),
       render: (node: Node) => (
         <div className="whitespace-nowrap text-xs space-y-0.5">
-          <p className="text-green-600">↓ {formatBytes(node.transfer_rx)}</p>
+          <p className="text-green-700 dark:text-green-400">↓ {formatBytes(node.transfer_rx)}</p>
           <p className="text-blue-600 dark:text-blue-400">↑ {formatBytes(node.transfer_tx)}</p>
         </div>
       ),
@@ -300,7 +304,7 @@ export const NodesPage: React.FC = () => {
       key: 'actions',
       header: '',
       className:
-        'sticky right-0 w-px whitespace-nowrap bg-white before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-gray-200 dark:bg-gray-800 dark:before:bg-gray-600 [thead_&]:bg-gray-50 dark:[thead_&]:bg-gray-800 [tbody_tr:hover>&]:bg-gray-50 dark:[tbody_tr:hover>&]:bg-gray-700',
+        'sticky right-0 w-px whitespace-nowrap bg-white before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-gray-200 dark:bg-gray-800 dark:before:bg-gray-600 [thead_&]:bg-gray-50 dark:[thead_&]:bg-gray-800 [tbody_tr:hover>&]:bg-gray-100 dark:[tbody_tr:hover>&]:bg-gray-700',
       render: (node: Node) => {
         const actions = rowActions(node, canEdit, canConfig)
         return (

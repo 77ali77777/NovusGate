@@ -26,7 +26,8 @@ function stickyWithoutHover(source) {
 }
 
 test('the table rows have a hover background', () => {
-  assert.deepEqual(rowHover, ['hover:bg-gray-50', 'dark:hover:bg-gray-700'])
+  // gray-50 was hard to tell from white; gray-100 shows which row is under the pointer.
+  assert.deepEqual(rowHover, ['hover:bg-gray-100', 'dark:hover:bg-gray-700'])
 })
 
 test('the scan finds a sticky cell that ignores the row hover', () => {
@@ -45,9 +46,9 @@ test('sticky cells take the row hover colour', () => {
   assert.deepEqual(bad, [])
 })
 
-// In the device table a hovered row is gray-700 in dark mode, the same grey
-// as the IP chip, the label badges and the quota track: they vanished into
-// the row. Inside a hovered row they take gray-600.
+// In the device table the IP chip, the label badges and the quota track have
+// the hovered row's grey (gray-100 light, gray-700 dark) or close to it: they
+// vanished into the row. Inside a hovered row they take a tone further.
 const nodes = readFileSync(new URL('../src/pages/Nodes/Nodes.tsx', import.meta.url), 'utf8')
 const tableCode = () => {
   const columns = nodes.slice(nodes.indexOf('const columns'), nodes.indexOf('const visibleColumns'))
@@ -55,16 +56,21 @@ const tableCode = () => {
   return columns + quotaBar
 }
 
+const variantless = (tag) => !/variant=/.test(tag)
+
 function lostInHover(source) {
   const found = []
-  const lifted = (classes) => classes.some((c) => c.startsWith('dark:[tbody_tr:hover_&]:bg-'))
+  const has = (classes, prefix) => classes.some((c) => c.startsWith(prefix))
   for (const [, , text] of source.matchAll(/(["'`])((?:(?!\1)[^\n])*)\1/g)) {
     const classes = text.split(/\s+/)
-    if (classes.includes('dark:bg-gray-700') && !lifted(classes)) found.push(text)
+    const light = classes.includes('bg-gray-100') && !has(classes, '[tbody_tr:hover_&]:bg-')
+    const dark = classes.includes('dark:bg-gray-700') && !has(classes, 'dark:[tbody_tr:hover_&]:bg-')
+    if (light || dark) found.push(text)
   }
-  // A Badge without a variant is gray-700 in dark mode.
+  // A Badge without a variant is gray-100 / gray-700.
   for (const [tag] of source.matchAll(/<Badge\b[^>]*>/g)) {
-    if (!/variant=/.test(tag) && !/\[tbody_tr:hover_&\]/.test(tag)) found.push(tag)
+    const light = /(?<![\w:])\[tbody_tr:hover_&\]:bg-/.test(tag)
+    if (variantless(tag) && !(light && tag.includes('dark:[tbody_tr:hover_&]:bg-'))) found.push(tag)
   }
   return found
 }
@@ -72,7 +78,12 @@ function lostInHover(source) {
 test('the scan finds an element that has the row hover grey', () => {
   assert.equal(lostInHover(`"text-sm bg-gray-100 dark:bg-gray-700"`).length, 1)
   assert.equal(lostInHover(`<Badge key={key} size="sm">`).length, 1)
-  assert.equal(lostInHover(`"bg-gray-100 dark:bg-gray-700 dark:[tbody_tr:hover_&]:bg-gray-600"`).length, 0)
+  assert.equal(lostInHover(`"bg-gray-100 dark:bg-gray-700 dark:[tbody_tr:hover_&]:bg-gray-600"`).length, 1)
+  assert.equal(
+    lostInHover(`"bg-gray-100 [tbody_tr:hover_&]:bg-gray-200 dark:bg-gray-700 dark:[tbody_tr:hover_&]:bg-gray-600"`).length,
+    0
+  )
+  assert.equal(lostInHover(`<Badge size="sm" className="dark:[tbody_tr:hover_&]:bg-gray-600">`).length, 1)
   assert.equal(lostInHover(`<Badge variant="info">`).length, 0)
 })
 

@@ -465,7 +465,7 @@ export function Table<T extends { id: string }>({
               key={item.id}
               onClick={() => onRowClick?.(item)}
               className={clsx(
-                onRowClick && 'cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700'
+                onRowClick && 'cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700'
               )}
             >
               {columns.map((column) => (
