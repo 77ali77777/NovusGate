@@ -79,6 +79,7 @@
 ## Son Dəyişikliklər
 | Tarix | Dəyişiklik | Fayllar | Səbəb |
 |---|---|---|---|
+| 2026-12-22 | security.md: Center-in "açıq CORS" qeydi düzəldildi (origin yoxlaması, bütün interfeyslərdə dinləmə) | docs/security.md | 2026-10-15-dən CORS bağlıdır, sənəd köhnə qalmışdı |
 | 2026-12-22 | README-dəki Center Join VPN şəkli yeni mətnlə (Devices →) yenidən çəkildi | web/public/photo/installer/5.png | Şəkildə köhnə "Nodes →" görünürdü |
 | 2026-12-22 | Center Join VPN mətni panelin menyu adını işlədir: Devices → Connect → Linux | NovusGate Center/{public/index.html,lib/join.js,server.js,test/join.test.js}, docs/deployment.md | Paneldə menyu "Devices"-dir, Center "Nodes" yazırdı |
 | 2026-12-22 | Topologiyada qutular üst-üstə düşmür; xəritə 0.2-yə qədər kiçilir | web/src/lib/topology.ts, web/src/pages/Topology/TopologyPage.tsx, web/src/pages/Networks/NetworkTopology.tsx, web/tests/topologyOverlap.test.mjs | Sabit 150px cihaz qövsü, sabit 280px şəbəkə məsafəsi |

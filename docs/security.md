@@ -119,7 +119,8 @@
 ## Audit jurnalı və Center log-ları (2026-10-15, review düzəlişləri)
 - Rate limit-ə düşən login (429) audit-ə yazılmır: parol yoxlanmadan cavab verilir, yazılsaydı hər kəs cədvəli pulsuz böyüdə bilərdi. Audit yazıları 180 gün saxlanılır (6 saatdan bir təmizlənir).
 - Center iş log-ları server silinəndə silinir (parolları ola bilər); silinmiş serverin log-u 404 verir. Log yazılmasa (disk dolu) iş davam edir.
-- Məlum, dəyişməyən: Center auth-suz lokal alətdir (açıq CORS); log-larda parollar maskalanmır (istifadəçi qərarı).
+- Center-in öz girişi yoxdur. CORS açıq deyil (2026-10-15-dən, `lib/origin.js`): `/api` və SSH terminalının (Socket.IO) handshake-i yalnız Center-in öz səhifəsindən gələn `Origin`-i qəbul edir, başqa sayt 403 alır, `Access-Control-*` başlığı göndərilmir. `Origin` göndərməyən klient (curl, lokal proqram) keçir.
+- Məlum, dəyişməyən: Center bütün interfeyslərdə dinləyir (`server.listen(PORT)`, compose `3017:3017`) — port-a çata bilən hər kəs onu brauzersiz istifadə edə bilər, ona görə port şəbəkəyə açılmamalıdır; log-larda parollar maskalanmır (istifadəçi qərarı).
 
 ## Server idarəsi (P10a, 2026-10-15)
 - Yalnız admin; hər dəyişiklik step-up istəyir (parol yenidən, 5 dəqiqə). Oğurlanmış sessiya tokeni parolu bilmədən hosta toxuna bilmir; parol təxmini istifadəçi başına 15 dəqiqədə 5 cəhdlə məhduddur (429).
