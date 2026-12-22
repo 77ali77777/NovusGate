@@ -44,3 +44,38 @@ test('sticky cells take the row hover colour', () => {
     )
   assert.deepEqual(bad, [])
 })
+
+// In the device table a hovered row is gray-700 in dark mode, the same grey
+// as the IP chip, the label badges and the quota track: they vanished into
+// the row. Inside a hovered row they take gray-600.
+const nodes = readFileSync(new URL('../src/pages/Nodes/Nodes.tsx', import.meta.url), 'utf8')
+const tableCode = () => {
+  const columns = nodes.slice(nodes.indexOf('const columns'), nodes.indexOf('const visibleColumns'))
+  const quotaBar = nodes.slice(nodes.indexOf('const QuotaBar'), nodes.indexOf('const QuotaBar') + 1200)
+  return columns + quotaBar
+}
+
+function lostInHover(source) {
+  const found = []
+  const lifted = (classes) => classes.some((c) => c.startsWith('dark:[tbody_tr:hover_&]:bg-'))
+  for (const [, , text] of source.matchAll(/(["'`])((?:(?!\1)[^\n])*)\1/g)) {
+    const classes = text.split(/\s+/)
+    if (classes.includes('dark:bg-gray-700') && !lifted(classes)) found.push(text)
+  }
+  // A Badge without a variant is gray-700 in dark mode.
+  for (const [tag] of source.matchAll(/<Badge\b[^>]*>/g)) {
+    if (!/variant=/.test(tag) && !/\[tbody_tr:hover_&\]/.test(tag)) found.push(tag)
+  }
+  return found
+}
+
+test('the scan finds an element that has the row hover grey', () => {
+  assert.equal(lostInHover(`"text-sm bg-gray-100 dark:bg-gray-700"`).length, 1)
+  assert.equal(lostInHover(`<Badge key={key} size="sm">`).length, 1)
+  assert.equal(lostInHover(`"bg-gray-100 dark:bg-gray-700 dark:[tbody_tr:hover_&]:bg-gray-600"`).length, 0)
+  assert.equal(lostInHover(`<Badge variant="info">`).length, 0)
+})
+
+test('device table elements stay visible in a hovered row', () => {
+  assert.deepEqual(lostInHover(tableCode()), [])
+})

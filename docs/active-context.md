@@ -6,6 +6,11 @@
 - **2026-10-14 sessiyaları (P2b–P4c)** `docs/archive/active-context-2026-10-14.md` faylına köçürülüb.
 - **2026-10-14 sessiyalarının qalanı** (minor-lar, hand-off, P5, P3c, P7) `docs/archive/active-context-2026-10-14.md` faylına köçürülüb (2026-10-17).
 
+### 2026-12-22: hover sətirdə Virtual IP, label və kvota zolağı görünür
+- **Kök səbəb:** qaranlıq rejimdə hover sətri `gray-700`-dir; Virtual IP nişanı, default `Badge` (label `key=value`) və kvota zolağının fonu da `gray-700` idi, sətirdə itirdilər.
+- **Nəticə:** cihaz cədvəlində bu üçünə `dark:[tbody_tr:hover_&]:bg-gray-600`; `Badge`-ə könüllü `className` (mövcud çağıranlar dəyişmədi). `tests/stickyColumn.test.mjs` cədvəl sütunlarında və `QuotaBar`-da `dark:bg-gray-700` və variant-sız `Badge` axtarır.
+- **Yoxlanılıb:** demo paneldə real kursorla, label-li cihaz və kvotalı cihaz: qaranlıqda hover sətirdə üçü `gray-600`, qalan sətirlərdə `gray-700`; işıqlı rejim dəyişməyib.
+
 ### 2026-12-22: yapışıq sütun sətrin hover rəngini alır
 - **Kök səbəb:** cihaz cədvəlində hərəkət sütununun öz fonu var (altına sürüşən sütunları gizlətmək üçün), ona görə sətrin `hover` fonu (`gray-50` / `dark:gray-700`) onun altında qalırdı.
 - **Nəticə:** `Nodes.tsx` sinfinə `[tbody_tr:hover>&]:bg-gray-50 dark:[tbody_tr:hover>&]:bg-gray-700`. Yeni `tests/stickyColumn.test.mjs` rəngləri `ui.tsx`-in sətir sinfindən oxuyur və sağa/sola yapışan hər fonlu xananı yoxlayır.
@@ -279,6 +284,7 @@
 ## Son Dəyişikliklər
 | Tarix | Dəyişiklik | Fayllar | Səbəb |
 |---|---|---|---|
+| 2026-12-22 | Hover sətirdə Virtual IP, label və kvota zolağı seçilir | web/src/components/ui.tsx, web/src/pages/Nodes/Nodes.tsx, web/tests/stickyColumn.test.mjs | Fonları hover sətri ilə eyni idi |
 | 2026-12-22 | Yapışıq hərəkət sütunu sətrin hover rəngini alır | web/src/pages/Nodes/Nodes.tsx, web/tests/stickyColumn.test.mjs | Sütunun öz fonu hover-i örtürdü |
 | 2026-12-22 | Cihaz cədvəlində "Last seen" tək sətirdə | web/src/pages/Nodes/Nodes.tsx | Dar cədvəldə hər sözdə bükülürdü |
 | 2026-12-22 | Telefon: Fail2Ban ekrana sığır, cihaz statusu adın altında, marşrut cədvəli sürüşür | web/src/pages/{Fail2Ban/Fail2Ban.tsx,Nodes/Nodes.tsx,Server/ServerTabs.tsx} | Sətirlər bükülmürdü; yapışıq sütunun sərhədi yox idi |

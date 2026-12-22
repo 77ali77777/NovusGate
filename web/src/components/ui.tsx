@@ -117,9 +117,15 @@ interface BadgeProps {
   children: React.ReactNode
   variant?: 'default' | 'success' | 'warning' | 'danger' | 'info'
   size?: 'sm' | 'md'
+  className?: string // extra classes, e.g. a colour inside a hovered table row
 }
 
-export const Badge: React.FC<BadgeProps> = ({ children, variant = 'default', size = 'sm' }) => {
+export const Badge: React.FC<BadgeProps> = ({
+  children,
+  variant = 'default',
+  size = 'sm',
+  className,
+}) => {
   const variants = {
     default: 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300',
     success: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300',
@@ -138,7 +144,8 @@ export const Badge: React.FC<BadgeProps> = ({ children, variant = 'default', siz
       className={clsx(
         'inline-flex items-center font-medium rounded-full',
         variants[variant],
-        sizes[size]
+        sizes[size],
+        className
       )}
     >
       {children}

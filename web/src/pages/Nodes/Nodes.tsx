@@ -60,7 +60,9 @@ const formatBytes = (bytes: number = 0) => {
   return `${parseFloat((bytes / k ** i).toFixed(2))} ${sizes[i]}`
 }
 
-// QuotaBar: a node's use of its monthly traffic quota (P9c).
+// QuotaBar: a node's use of its monthly traffic quota (P9c). In the device
+// table a hovered row is gray-700 in dark mode, so the track and the other
+// gray-700 chips in a row lift to gray-600 there (tests/stickyColumn.test.mjs).
 const QuotaBar = ({ usage, enforcing }: { usage: QuotaUsage; enforcing: boolean }) => {
   const { t } = useTranslation('nodes')
   const color = usage.exceeded
@@ -70,7 +72,7 @@ const QuotaBar = ({ usage, enforcing }: { usage: QuotaUsage; enforcing: boolean 
       : 'bg-green-500'
   return (
     <div className="min-w-[8rem]">
-      <div className="h-2 w-full rounded bg-gray-200 dark:bg-gray-700">
+      <div className="h-2 w-full rounded bg-gray-200 dark:bg-gray-700 dark:[tbody_tr:hover_&]:bg-gray-600">
         <div className={`h-2 rounded ${color}`} style={{ width: `${usage.percent}%` }} />
       </div>
       <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
@@ -201,7 +203,7 @@ export const NodesPage: React.FC = () => {
           {Object.keys(node.labels ?? {}).length > 0 && (
             <div className="mt-1 flex flex-wrap gap-1">
               {Object.entries(node.labels ?? {}).map(([key, value]) => (
-                <Badge key={key} size="sm">
+                <Badge key={key} size="sm" className="dark:[tbody_tr:hover_&]:bg-gray-600">
                   {key}={value}
                 </Badge>
               ))}
@@ -220,7 +222,7 @@ export const NodesPage: React.FC = () => {
       key: 'virtual_ip',
       header: t('fields.virtualIp'),
       render: (node: Node) => (
-        <code className="whitespace-nowrap text-sm bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
+        <code className="whitespace-nowrap text-sm bg-gray-100 dark:bg-gray-700 dark:[tbody_tr:hover_&]:bg-gray-600 px-2 py-1 rounded">
           {node.virtual_ip}
         </code>
       ),
