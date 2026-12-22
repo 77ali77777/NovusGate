@@ -21,6 +21,10 @@ import { networkLabel } from '@/lib/networkDisplay'
 import { buildTopology, type TopoPeer } from '@/lib/topology'
 import { nodeSetKey, shouldFitView } from '@/lib/topologyFit'
 
+// A map with many devices is larger than the screen at React Flow's default
+// minimum zoom (0.5); a lower one lets the fit show the whole map.
+const MIN_ZOOM = 0.2
+
 const nodeStyle = (kind: string, status?: string): React.CSSProperties => {
   if (kind === 'hub')
     return { background: '#2563eb', color: '#fff', fontWeight: 600, border: 'none' }
@@ -141,6 +145,7 @@ export const TopologyPage = () => {
           <div style={{ height: '70vh' }}>
             <ReactFlow
               nodes={shownNodes}
+              minZoom={MIN_ZOOM}
               onNodesChange={handleNodesChange}
               edges={edges}
               onNodeClick={(_, n) => {

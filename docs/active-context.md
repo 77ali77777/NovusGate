@@ -7,6 +7,11 @@
 - **2026-10-14 sessiyalarının qalanı** (minor-lar, hand-off, P5, P3c, P7) `docs/archive/active-context-2026-10-14.md` faylına köçürülüb (2026-10-17).
 - **2026-10-15…2026-10-20 sessiyaları** (P8, P9a–c, P10a, Center, VLAN, marşrut, öz şəbəkələri olan rol) və həmin dövrün "Son Dəyişikliklər" sətirləri `docs/archive/active-context-2026-10-15.md` faylına köçürülüb (2026-12-22). Oradakı açıq işlər: P4 (NETMAP) dizayn seçimi istifadəçidə; real serverdə yoxlama.
 
+### 2026-12-22: topologiyada qutular üst-üstə düşmür
+- **Kök səbəb (testlə təkrarlandı):** `lib/topology.ts` cihazları cihaz sayından asılı olmayaraq 150px radiuslu bir qövsə, şəbəkələri hub-dan sabit 280px-ə düzürdü; React Flow qutusu 150px enindədir — 7 cihazda 7 cüt qutu, 10+ şəbəkədə şəbəkələrin özü üst-üstə düşürdü.
+- **Nəticə:** cihazlar şəbəkənin ətrafında halqalara bölünür (halqalar arası və qonşu cihazlar arası ən azı `MIN_DIST` ≈ 190px, 150×52 qutu + 24px boşluq); şəbəkələrin hub-dan məsafəsi hər cüt şəbəkənin cihaz dairələri toqquşmayacaq qədər seçilir. Xəritə böyüdüyü üçün hər iki xəritədə `minZoom` 0.5 → 0.2 (əks halda sığışdırma 0.5-də dayanıb kənar qutuları kəsirdi). Yeni `web/tests/topologyOverlap.test.mjs` (1–12 şəbəkə × 0–40 cihaz).
+- **Yoxlanılıb:** yeni test köhnə kodda düşdü (7 kəsişmə), yenisində keçir; web tsc/biome/vite + 147 test (146 keçdi, 1 köhnə skip); demo paneldə (4 şəbəkə, Office-də 8 cihaz) real DOM ölçüsü: qutular 150×38–40px, `/topology`-də 21 və Office Topology tabında 13 qutudan heç biri kəsişmir və hamısı xəritə sahəsinin içindədir (zoom 0.40/0.43).
+
 ### 2026-12-22: Center `npm start` ilə Install/Update
 - **Kök səbəb (təkrarlandı):** `server.js`-də `PROJECT_ROOT = '/project_root'` sabit idi — o qovluq yalnız compose konteynerində var; Windows-da Git Bash-in GNU tar-ı isə `C:\...` arxiv yolunu `host:path` kimi oxuyurdu ("Cannot connect to C:").
 - **Nəticə:** yeni `lib/projectRoot.js` — `/project_root`, yoxsa Center-in üst qovluğu (hansında `server/` + `web/` varsa); `lib/archive.js` `tar`-ı müvəqqəti qovluqda işlədir və arxivi adla verir. Yeni `test/project-root.test.js` (5 test, real arxivin tərkibi və istisnalar daxil).
@@ -51,7 +56,7 @@
 ### 2026-12-21: README ekran görüntüləri yeniləndi
 - **Nəticə:** 16 panel və 6 Center şəkli (`web/public/photo/`), hər birində mənalı alt mətn; "köhnə versiya" qeydi silindi. Yanvar şəkillərində real server IP-ləri vardı (git tarixçəsində qalır).
 - **Necə çəkilib:** panel — izolə konteynerlərdə real panel, control plane, PostgreSQL, WireGuard və nftables, demo məlumatla; host alətləri (`systemctl`, `fail2ban-client`, `apt`) və cihaz trafiki demo skriptlə. Center — real `index.html`, serverin bütün cavabları brauzerdə demo. IP-lər sənədləşmə aralıqlarındandır.
-- **Tapılıb, düzəldilməyib:** 7 cihazlı şəbəkədə topologiya qutuları üst-üstə düşür.
+- **Tapılıb:** 7 cihazlı şəbəkədə topologiya qutuları üst-üstə düşür — 2026-12-22 düzəldildi.
 
 ### 2026-12-21: panel — rol adı və WebSocket qalığı
 - **Nəticə:** az mətnlərində Viewer hər yerdə "İzləyici"-dir (`settings.json`; test `roles.test.mjs`). `useWebSocket.ts`, store-dakı `recentEvents`/`addEvent`/`clearEvents`, WebSocket tipləri və `VITE_WS_URL` silindi: heç yerdə işlənmirdi, serverdə WebSocket marşrutu yoxdur.
@@ -74,6 +79,7 @@
 ## Son Dəyişikliklər
 | Tarix | Dəyişiklik | Fayllar | Səbəb |
 |---|---|---|---|
+| 2026-12-22 | Topologiyada qutular üst-üstə düşmür; xəritə 0.2-yə qədər kiçilir | web/src/lib/topology.ts, web/src/pages/Topology/TopologyPage.tsx, web/src/pages/Networks/NetworkTopology.tsx, web/tests/topologyOverlap.test.mjs | Sabit 150px cihaz qövsü, sabit 280px şəbəkə məsafəsi |
 | 2026-12-22 | Center `npm start` ilə Install/Update işləyir | NovusGate Center/{server.js,lib/projectRoot.js,lib/archive.js,test/project-root.test.js,DEVELOPER_GUIDE(_AZ).md} | Sabit `/project_root`; GNU tar `C:` yolu |
 | 2026-12-22 | İşıqlı rejimdə sətrin hover rəngi gray-100; yaşıl Transfer rəqəmi oxunaqlı | web/src/components/ui.tsx, web/src/pages/Nodes/Nodes.tsx, web/tests/stickyColumn.test.mjs | gray-50 ağ fonda görünmürdü |
 | 2026-12-22 | Hover sətirdə Virtual IP, label və kvota zolağı seçilir | web/src/components/ui.tsx, web/src/pages/Nodes/Nodes.tsx, web/tests/stickyColumn.test.mjs | Fonları hover sətri ilə eyni idi |

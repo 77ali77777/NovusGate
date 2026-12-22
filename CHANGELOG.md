@@ -30,6 +30,7 @@ Changes since 0.7.0, made in October 2026.
 - NovusGate Center uses the colours of the web panel.
 
 ### Fixed
+- Topology: device and network boxes no longer overlap, also in a network with many devices; the map zooms out far enough to show all of it.
 - NovusGate Center started with `npm start` can install and update again: it packs the project from the folder above it, and the archive also works with GNU tar on Windows.
 - Dark mode: text that stayed black or too dark on dark surfaces is readable (device count, audit events, headings, input fields, warnings and links).
 - Dark mode: secondary grey text is lighter across the panel, and grey buttons stay readable while the pointer is on them.
