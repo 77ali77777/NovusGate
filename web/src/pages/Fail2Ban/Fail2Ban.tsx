@@ -246,7 +246,8 @@ export const Fail2BanPage = () => {
       {/* Status Bar */}
       <Card className="p-4">
         <div className="flex items-center justify-between flex-wrap gap-4">
-          <div className="flex items-center gap-4">
+          {/* Wraps on a phone: the jail names make this row wider than the screen. */}
+          <div className="flex flex-wrap items-center gap-4">
             <Badge variant={status.running ? 'success' : 'danger'} size="md">
               {status.running ? (
                 <>
@@ -265,14 +266,14 @@ export const Fail2BanPage = () => {
             )}
 
             {/* Jail Selector */}
-            <div className="flex items-center gap-2">
+            <div className="flex min-w-0 items-center gap-2">
               <span className="text-sm text-gray-500 dark:text-gray-400">{t('jailLabel')}</span>
               <HelpTip k="helpFail2ban:jail.select" />
               <select
                 data-help="helpFail2ban:jail.select"
                 value={selectedJail}
                 onChange={(e) => setSelectedJail(e.target.value)}
-                className="px-3 py-1.5 text-sm border rounded-lg dark:bg-gray-700 dark:border-gray-600 font-medium"
+                className="min-w-0 max-w-full px-3 py-1.5 text-sm border rounded-lg dark:bg-gray-700 dark:border-gray-600 font-medium"
               >
                 {status.jails?.map((jail) => (
                   <option key={jail.name} value={jail.name}>
@@ -283,7 +284,7 @@ export const Fail2BanPage = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {isAdmin && (
               <Button variant="danger" size="sm" onClick={() => setShowBanModal(true)}>
                 <Ban className="w-4 h-4 mr-1" /> {t('actions.banIp')}
@@ -509,7 +510,7 @@ export const Fail2BanPage = () => {
                 placeholder={t('whitelist.placeholder')}
                 value={newWhitelistIP}
                 onChange={(e) => setNewWhitelistIP(e.target.value)}
-                className="flex-1 px-4 py-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600"
+                className="min-w-0 flex-1 px-4 py-2 border rounded-lg dark:bg-gray-700 dark:border-gray-600"
               />
               <HelpTip k="helpFail2ban:whitelist.ip" />
               {isAdmin && (
@@ -665,7 +666,7 @@ export const Fail2BanPage = () => {
                 {permanentBans.permanent_bans.map((ban) => (
                   <div
                     key={ban.ip}
-                    className="flex items-center justify-between p-3 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800"
+                    className="flex flex-wrap items-center justify-between gap-2 p-3 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800"
                   >
                     <div className="flex items-center gap-3">
                       <div className="w-10 h-10 rounded-full bg-red-100 dark:bg-red-900/50 flex items-center justify-center">
@@ -729,9 +730,9 @@ export const Fail2BanPage = () => {
                 ).map(({ key, item: entry }) => (
                   <div
                     key={key}
-                    className={`flex items-center justify-between p-3 rounded-lg ${entry.action === 'ban' ? 'bg-red-50 dark:bg-red-900/20' : 'bg-green-50 dark:bg-green-900/20'}`}
+                    className={`flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg ${entry.action === 'ban' ? 'bg-red-50 dark:bg-red-900/20' : 'bg-green-50 dark:bg-green-900/20'}`}
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-3">
                       <Badge variant={entry.action === 'ban' ? 'danger' : 'success'}>
                         {entry.action?.toUpperCase()}
                       </Badge>

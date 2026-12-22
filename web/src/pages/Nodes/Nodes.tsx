@@ -174,6 +174,10 @@ export const NodesPage: React.FC = () => {
         <div className="min-w-[8rem] max-w-[14rem] break-normal">
           <p className="font-medium text-gray-900 dark:text-white">{node.name}</p>
           <p className="text-xs text-gray-500 dark:text-gray-400">{node.id.slice(0, 8)}...</p>
+          {/* On a phone the status column is hidden, so the status sits under the name. */}
+          <div className="mt-1 sm:hidden">
+            <StatusIndicator status={node.status} />
+          </div>
           {node.config_outdated && (
             <div className="mt-1">
               <Badge variant="warning" size="sm">
@@ -209,6 +213,7 @@ export const NodesPage: React.FC = () => {
     {
       key: 'status',
       header: t('common:fields.status'),
+      className: 'hidden sm:table-cell',
       render: (node: Node) => <StatusIndicator status={node.status} />,
     },
     {
@@ -284,10 +289,14 @@ export const NodesPage: React.FC = () => {
     },
     {
       // Row actions in one compact column that stays visible at the right
-      // edge, even when the table scrolls sideways (B6).
+      // edge, even when the table scrolls sideways (B6). The line on its left
+      // marks the edge (a box-shadow is not drawn on a sticky cell here): the
+      // columns that scroll under it would look cut off. The header cell takes
+      // the header row's colour.
       key: 'actions',
       header: '',
-      className: 'sticky right-0 w-px whitespace-nowrap bg-white dark:bg-gray-800',
+      className:
+        'sticky right-0 w-px whitespace-nowrap bg-white before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-gray-200 dark:bg-gray-800 dark:before:bg-gray-600 [thead_&]:bg-gray-50 dark:[thead_&]:bg-gray-800',
       render: (node: Node) => {
         const actions = rowActions(node, canEdit, canConfig)
         return (

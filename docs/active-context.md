@@ -6,6 +6,12 @@
 - **2026-10-14 sessiyaları (P2b–P4c)** `docs/archive/active-context-2026-10-14.md` faylına köçürülüb.
 - **2026-10-14 sessiyalarının qalanı** (minor-lar, hand-off, P5, P3c, P7) `docs/archive/active-context-2026-10-14.md` faylına köçürülüb (2026-10-17).
 
+### 2026-12-22: telefonda Fail2Ban, cihaz statusu, marşrut cədvəli
+- **Yoxlanılıb əvvəl:** silmə dialoqları (cihaz silmə, reboot, paket yeniləmə) və telefon (390 px) qaranlıq rejimdə kontrast baxımından təmiz idi. Qalan silmə halları brauzerin `confirm()` pəncərəsidir.
+- **Kök səbəblər:** Fail2Ban başlığı, whitelist, tarixçə və daimi ban sətirləri bükülmürdü (390 px-də səhifə 508 px idi); cihaz cədvəlində sağa yapışıq hərəkət sütununun sərhədi yox idi, altına sürüşən sütun ("Online") kəsik görünürdü; Server → Network cədvəlləri sürüşdürmə qabında deyildi.
+- **Nəticə:** Fail2Ban sətirlərinə `flex-wrap`/`min-w-0`; telefonda status adın altında, status sütunu `sm`-dən başlayaraq; yapışıq sütunun solunda `before:` xətt (sticky xanada `box-shadow` çəkilmir) və başlıq xanası başlıq sətrinin rəngində; marşrut və interfeys cədvəlləri `overflow-x-auto` içində.
+- **Yoxlanılıb:** demo paneldə 320/360/390/768/1024 px, qaranlıq və işıqlı rejim: Fail2Ban-ın 7 tab-ı və Server → Network ekrandan enli deyil; status adın altında tam görünür.
+
 ### 2026-12-21: qaranlıq rejimdə solğun boz mətn
 - **Kök səbəb:** ikinci dərəcəli mətn 244 yerdə `text-gray-500` idi, `dark:text-gray-400` qarşılığı olmadan (koddakı qayda 37 yerdə artıq var idi). `ui.tsx`-də `secondary` düymənin qaranlıq `hover` fonu yox idi, üstünə gələndə mətn oxunmurdu (1.34:1).
 - **Nəticə:** 244 yerə `dark:text-gray-400`; "?" düyməsi də bu tondadır; `secondary` düyməyə `dark:hover:bg-gray-600`. `hover:text-*` olan boz düymələrə `dark:hover:text-*` da lazımdır, çünki `dark:text-*` adi `hover:text-*`-ı örtür. `tests/darkText.test.mjs` üç qaydanı da yoxlayır.
@@ -263,6 +269,7 @@
 ## Son Dəyişikliklər
 | Tarix | Dəyişiklik | Fayllar | Səbəb |
 |---|---|---|---|
+| 2026-12-22 | Telefon: Fail2Ban ekrana sığır, cihaz statusu adın altında, marşrut cədvəli sürüşür | web/src/pages/{Fail2Ban/Fail2Ban.tsx,Nodes/Nodes.tsx,Server/ServerTabs.tsx} | Sətirlər bükülmürdü; yapışıq sütunun sərhədi yox idi |
 | 2026-12-21 | Qaranlıq rejimdə boz mətn bir ton açıldı; `secondary` düymənin hover fonu | web/src (41 fayl), web/tests/darkText.test.mjs | `text-gray-500`-ün dark qarşılığı yox idi |
 | 2026-12-21 | Qaranlıq rejimdə oxunmayan mətnlər | web/index.html, web/src (19 fayl), web/tests/darkText.test.mjs | `body`-nin dark mətn rəngi yox idi |
 | 2026-12-21 | README ekran görüntüləri hazırkı panel və Center-dən | web/public/photo/, README.md, README_AZ.md | Yanvar şəkilləri köhnə idi, real IP-lər görünürdü |

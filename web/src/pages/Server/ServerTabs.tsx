@@ -112,45 +112,49 @@ export const NetworkTab = () => {
             <h2 className="p-4 font-medium text-gray-900 dark:text-white">
               {t('network.interfaces')}
             </h2>
-            <table className="w-full">
-              <thead>
-                <tr>
-                  <th className={th}>{t('network.name')}</th>
-                  <th className={th}>{t('network.state')}</th>
-                  <th className={th}>{t('network.addresses')}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
-                {links.map((l) => (
-                  <tr key={l.name}>
-                    <td className={td}>{l.name}</td>
-                    <td className={td}>{l.state}</td>
-                    <td className={td}>{l.addresses.join(', ') || '—'}</td>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr>
+                    <th className={th}>{t('network.name')}</th>
+                    <th className={th}>{t('network.state')}</th>
+                    <th className={th}>{t('network.addresses')}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+                  {links.map((l) => (
+                    <tr key={l.name}>
+                      <td className={td}>{l.name}</td>
+                      <td className={td}>{l.state}</td>
+                      <td className={td}>{l.addresses.join(', ') || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </Card>
           <Card padding="none">
             <h2 className="p-4 font-medium text-gray-900 dark:text-white">{t('network.routes')}</h2>
-            <table className="w-full">
-              <thead>
-                <tr>
-                  <th className={th}>{t('network.destination')}</th>
-                  <th className={th}>{t('network.gateway')}</th>
-                  <th className={th}>{t('network.device')}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
-                {routes.map((r) => (
-                  <tr key={`${r.dst}-${r.dev}-${r.gateway}`}>
-                    <td className={td}>{r.dst}</td>
-                    <td className={td}>{r.gateway || '—'}</td>
-                    <td className={td}>{r.dev}</td>
+            <div className="overflow-x-auto">
+              <table className="w-full">
+                <thead>
+                  <tr>
+                    <th className={th}>{t('network.destination')}</th>
+                    <th className={th}>{t('network.gateway')}</th>
+                    <th className={th}>{t('network.device')}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+                  {routes.map((r) => (
+                    <tr key={`${r.dst}-${r.dev}-${r.gateway}`}>
+                      <td className={td}>{r.dst}</td>
+                      <td className={td}>{r.gateway || '—'}</td>
+                      <td className={td}>{r.dev}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </Card>
           <p className="text-xs text-gray-500 dark:text-gray-400">{t('network.readOnly')}</p>
         </>
