@@ -52,6 +52,12 @@ import { effectiveTunnel } from '@/lib/tunnelMode'
 import { useCurrentNetworkId } from '@/store'
 import type { Node } from '@/types'
 
+// Muted grey text in a device row. A hovered row is gray-100 in light mode,
+// where gray-500 drops to 4.39:1, so it darkens to gray-600; dark mode
+// keeps gray-400 (a plain hover variant would otherwise win over dark:).
+const ROW_MUTED =
+  'text-gray-500 dark:text-gray-400 [tbody_tr:hover_&]:text-gray-600 dark:[tbody_tr:hover_&]:text-gray-400'
+
 const formatBytes = (bytes: number = 0) => {
   if (bytes === 0) return '0 B'
   const k = 1024
@@ -75,7 +81,7 @@ const QuotaBar = ({ usage, enforcing }: { usage: QuotaUsage; enforcing: boolean 
       <div className="h-2 w-full rounded bg-gray-200 [tbody_tr:hover_&]:bg-gray-300 dark:bg-gray-700 dark:[tbody_tr:hover_&]:bg-gray-600">
         <div className={`h-2 rounded ${color}`} style={{ width: `${usage.percent}%` }} />
       </div>
-      <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+      <p className={`mt-1 text-xs ${ROW_MUTED}`}>
         {t('quota.used', {
           used: formatQuotaBytes(usage.usedBytes),
           quota: formatQuotaBytes(usage.quotaBytes),
@@ -175,7 +181,7 @@ export const NodesPage: React.FC = () => {
       render: (node: Node) => (
         <div className="min-w-[8rem] max-w-[14rem] break-normal">
           <p className="font-medium text-gray-900 dark:text-white">{node.name}</p>
-          <p className="text-xs text-gray-500 dark:text-gray-400">{node.id.slice(0, 8)}...</p>
+          <p className={`text-xs ${ROW_MUTED}`}>{node.id.slice(0, 8)}...</p>
           {/* On a phone the status column is hidden, so the status sits under the name. */}
           <div className="mt-1 sm:hidden">
             <StatusIndicator status={node.status} />
@@ -195,7 +201,7 @@ export const NodesPage: React.FC = () => {
           )}
           {/* Public IP and labels stay scannable here; the detail page has them in full. */}
           {node.public_ip && (
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+            <p className={`text-xs ${ROW_MUTED}`}>
               <span className="sr-only">{t('detail.publicEndpoint')}: </span>
               <code className="font-mono">{node.public_ip}</code>
             </p>
@@ -246,7 +252,7 @@ export const NodesPage: React.FC = () => {
       header: t('list.columns.expires'),
       render: (node: Node) => (
         <span
-          className={`text-sm ${node.status === 'expired' ? 'text-red-500 font-bold' : 'text-gray-500 dark:text-gray-400'}`}
+          className={`text-sm ${node.status === 'expired' ? 'text-red-500 font-bold' : ROW_MUTED}`}
         >
           {node.expires_at && node.expires_at !== '0001-01-01T00:00:00Z'
             ? formatDateTime(node.expires_at)
@@ -259,7 +265,7 @@ export const NodesPage: React.FC = () => {
       header: t('fields.lastSeen'),
       // One line: in a narrow table "less than a minute ago" broke at every word.
       render: (node: Node) => (
-        <span className="whitespace-nowrap text-gray-500 dark:text-gray-400">
+        <span className={`whitespace-nowrap ${ROW_MUTED}`}>
           {node.last_seen && node.last_seen !== '0001-01-01T00:00:00Z'
             ? formatDistanceToNow(new Date(node.last_seen), {
                 addSuffix: true,
@@ -290,7 +296,7 @@ export const NodesPage: React.FC = () => {
         return usage ? (
           <QuotaBar usage={usage} enforcing={limits?.enforcing ?? true} />
         ) : (
-          <span className="text-xs text-gray-400">—</span>
+          <span className={`text-xs ${ROW_MUTED}`}>—</span>
         )
       },
     },
@@ -326,7 +332,7 @@ export const NodesPage: React.FC = () => {
             )}
             {!node.has_config && (
               <span
-                className="p-1 text-xs text-gray-400"
+                className={`p-1 text-xs ${ROW_MUTED}`}
                 title={t('list.configUnavailable')}
                 role="img"
                 aria-label={t('list.configUnavailable')}
@@ -342,7 +348,7 @@ export const NodesPage: React.FC = () => {
                   setSelectedNode(node)
                   setShowEditModal(true)
                 }}
-                className="p-1 text-gray-400 hover:text-blue-600"
+                className="p-1 text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400"
                 title={t('common:actions.edit')}
                 aria-label={t('common:actions.edit')}
               >
@@ -357,7 +363,7 @@ export const NodesPage: React.FC = () => {
                   setSelectedNode(node)
                   setShowDeleteModal(true)
                 }}
-                className="p-1 text-gray-400 hover:text-red-600"
+                className="p-1 text-gray-500 hover:text-red-600 dark:text-gray-400 dark:hover:text-red-400"
                 title={t('common:actions.delete')}
                 aria-label={t('common:actions.delete')}
               >

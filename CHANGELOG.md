@@ -30,6 +30,7 @@ Changes since 0.7.0, made in October 2026.
 - NovusGate Center uses the colours of the web panel.
 
 ### Fixed
+- Light mode: grey text in the device list stays readable while the pointer is on its row, and the "—" marks and edit/delete icons are darker.
 - NovusGate Center Join VPN names the panel's menu as it is now: Devices → Connect → Linux → Generate install script.
 - Topology: device and network boxes no longer overlap, also in a network with many devices; the map zooms out far enough to show all of it.
 - NovusGate Center started with `npm start` can install and update again: it packs the project from the folder above it, and the archive also works with GNU tar on Windows.

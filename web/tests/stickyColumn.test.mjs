@@ -90,3 +90,42 @@ test('the scan finds an element that has the row hover grey', () => {
 test('device table elements stay visible in a hovered row', () => {
   assert.deepEqual(lostInHover(tableCode()), [])
 })
+
+// Muted grey text in a device row. A hovered row is gray-100 in light mode:
+// gray-500 text drops to 4.39:1 there (AA needs 4.5) and gray-400 to 2.31:1,
+// so the text darkens in a hovered row, and gray-400 is not used for it at
+// all (2.54:1 even on white). Dark mode needs its own hover variant: a plain
+// [tbody_tr:hover_&]:text-* is stronger than dark:text-* and would put the
+// light tone on the dark row. Icon buttons with a hover colour of their own
+// keep it (a row variant would hide it) and only need gray-500 (3:1 is enough).
+const rowMuted = nodes.match(/const ROW_MUTED =\s*'([^']*)'/)?.[1] ?? ''
+const rowCode = () => tableCode().replaceAll('${ROW_MUTED}', rowMuted)
+
+function mutedInHover(source) {
+  const found = []
+  for (const part of source.split(/["'`\n]/)) {
+    const classes = part.split(/\s+/)
+    const grey = classes.find((c) => /^text-gray-[3-5]00$/.test(c))
+    if (!grey) continue
+    if (grey !== 'text-gray-500') found.push(`${part} (too pale)`)
+    else if (classes.some((c) => c.startsWith('hover:text-'))) continue
+    else if (!classes.some((c) => /^\[tbody_tr:hover_&\]:text-gray-[6-9]00$/.test(c)))
+      found.push(`${part} (no hover tone)`)
+    else if (!classes.some((c) => c.startsWith('dark:[tbody_tr:hover_&]:text-')))
+      found.push(`${part} (no dark hover tone)`)
+  }
+  return found
+}
+
+test('the scan finds muted row text that fades in a hovered row', () => {
+  assert.equal(mutedInHover(`"text-xs text-gray-500 dark:text-gray-400"`).length, 1)
+  assert.equal(mutedInHover(`"text-xs text-gray-400"`).length, 1)
+  assert.equal(mutedInHover(`"text-gray-500 dark:text-gray-400 [tbody_tr:hover_&]:text-gray-600"`).length, 1)
+  assert.equal(mutedInHover(`"p-1 text-gray-500 hover:text-red-600 dark:text-gray-400"`).length, 0)
+  assert.equal(mutedInHover(`"${rowMuted}"`).length, 0)
+})
+
+test('muted text in a device row stays readable when the row is hovered', () => {
+  assert.ok(rowMuted.includes('[tbody_tr:hover_&]:text-gray-600'), rowMuted)
+  assert.deepEqual(mutedInHover(rowCode()), [])
+})

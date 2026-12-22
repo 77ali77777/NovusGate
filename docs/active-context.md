@@ -7,6 +7,12 @@
 - **2026-10-14 sessiyalarının qalanı** (minor-lar, hand-off, P5, P3c, P7) `docs/archive/active-context-2026-10-14.md` faylına köçürülüb (2026-10-17).
 - **2026-10-15…2026-10-20 sessiyaları** (P8, P9a–c, P10a, Center, VLAN, marşrut, öz şəbəkələri olan rol) və həmin dövrün "Son Dəyişikliklər" sətirləri `docs/archive/active-context-2026-10-15.md` faylına köçürülüb (2026-12-22). Oradakı açıq işlər: P4 (NETMAP) dizayn seçimi istifadəçidə; real serverdə yoxlama.
 
+### 2026-12-22: işıqlı rejimdə hover sətrində boz mətn oxunur
+- **Kök səbəb:** cihaz sətrinin işıqlı hover fonu `gray-100`-dür; `gray-500` boz mətn orada 4.39:1 (AA 4.5), `gray-400` "—"/"-" və redaktə/silmə ikonları 2.31:1 (ağ fonda da 2.54) idi.
+- **Nəticə:** `Nodes.tsx`-də `ROW_MUTED` — `gray-500`, hover sətirdə `gray-600`; qaranlıq rejim üçün `dark:[tbody_tr:hover_&]:text-gray-400` ayrıca yazılıb, çünki adi hover variantı `dark:text-*`-dən güclüdür və qaranlıqda `gray-600` qoyardı. ID, public IP, Expires, Last seen, kvota mətni, "—" və "-" bunu işlədir; ikonlar `gray-500` (öz hover rəngləri qalır, `dark:hover:` əlavə olundu). `tests/stickyColumn.test.mjs` sətir kodunda solğun boz mətni axtarır (köhnə kodda düşür).
+- **Yoxlanılıb:** demo paneldə Office (8 cihaz), real kursorla hər sətir: işıqlı hover — ən aşağı mətn 4.56, ikon 4.39, düşən yoxdur; hover-siz — 4.83; qaranlıq hover dəyişməyib (boz 4.06, mavi ↑ 4.05).
+- **Açıq (toxunulmayıb):** qaranlıq hover sətrində boz `gray-400` 4.06 və `↑` `blue-400` 4.05 (AA-dan aşağı); `Expires`-də vaxtı keçmiş cihazın `text-red-500` mətni ağ fonda 3.76, hover-də 3.42; kvota "blocked" `red-600` hover-də 4.39.
+
 ### 2026-12-22: topologiyada qutular üst-üstə düşmür
 - **Kök səbəb (testlə təkrarlandı):** `lib/topology.ts` cihazları cihaz sayından asılı olmayaraq 150px radiuslu bir qövsə, şəbəkələri hub-dan sabit 280px-ə düzürdü; React Flow qutusu 150px enindədir — 7 cihazda 7 cüt qutu, 10+ şəbəkədə şəbəkələrin özü üst-üstə düşürdü.
 - **Nəticə:** cihazlar şəbəkənin ətrafında halqalara bölünür (halqalar arası və qonşu cihazlar arası ən azı `MIN_DIST` ≈ 190px, 150×52 qutu + 24px boşluq); şəbəkələrin hub-dan məsafəsi hər cüt şəbəkənin cihaz dairələri toqquşmayacaq qədər seçilir. Xəritə böyüdüyü üçün hər iki xəritədə `minZoom` 0.5 → 0.2 (əks halda sığışdırma 0.5-də dayanıb kənar qutuları kəsirdi). Yeni `web/tests/topologyOverlap.test.mjs` (1–12 şəbəkə × 0–40 cihaz).
@@ -79,6 +85,7 @@
 ## Son Dəyişikliklər
 | Tarix | Dəyişiklik | Fayllar | Səbəb |
 |---|---|---|---|
+| 2026-12-22 | İşıqlı rejimdə cihaz sətrinin hover-ində boz mətn gray-600, "—"/ikonlar gray-500 | web/src/pages/Nodes/Nodes.tsx, web/tests/stickyColumn.test.mjs | gray-500 hover-də 4.39:1, gray-400 2.31:1 |
 | 2026-12-22 | security.md: Center-in "açıq CORS" qeydi düzəldildi (origin yoxlaması, bütün interfeyslərdə dinləmə) | docs/security.md | 2026-10-15-dən CORS bağlıdır, sənəd köhnə qalmışdı |
 | 2026-12-22 | README-dəki Center Join VPN şəkli yeni mətnlə (Devices →) yenidən çəkildi | web/public/photo/installer/5.png | Şəkildə köhnə "Nodes →" görünürdü |
 | 2026-12-22 | Center Join VPN mətni panelin menyu adını işlədir: Devices → Connect → Linux | NovusGate Center/{public/index.html,lib/join.js,server.js,test/join.test.js}, docs/deployment.md | Paneldə menyu "Devices"-dir, Center "Nodes" yazırdı |
