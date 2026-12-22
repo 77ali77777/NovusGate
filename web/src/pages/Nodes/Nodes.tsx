@@ -251,8 +251,9 @@ export const NodesPage: React.FC = () => {
     {
       key: 'last_seen',
       header: t('fields.lastSeen'),
+      // One line: in a narrow table "less than a minute ago" broke at every word.
       render: (node: Node) => (
-        <span className="text-gray-500 dark:text-gray-400">
+        <span className="whitespace-nowrap text-gray-500 dark:text-gray-400">
           {node.last_seen && node.last_seen !== '0001-01-01T00:00:00Z'
             ? formatDistanceToNow(new Date(node.last_seen), {
                 addSuffix: true,

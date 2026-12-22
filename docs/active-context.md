@@ -6,6 +6,11 @@
 - **2026-10-14 sessiyaları (P2b–P4c)** `docs/archive/active-context-2026-10-14.md` faylına köçürülüb.
 - **2026-10-14 sessiyalarının qalanı** (minor-lar, hand-off, P5, P3c, P7) `docs/archive/active-context-2026-10-14.md` faylına köçürülüb (2026-10-17).
 
+### 2026-12-22: cihaz cədvəlində "Last seen" bükülmür
+- **Kök səbəb:** cədvəl konteynerə sığmağa çalışanda sütunlar ən uzun sözə qədər daralır; "less than a minute ago" hər sözdə bükülürdü (768 px-də 5 sətir). Qonşu Transfer və Virtual IP sütunlarında `whitespace-nowrap` var idi, bunda yox.
+- **Nəticə:** `Nodes.tsx` Last seen `whitespace-nowrap`. Cədvəl daha enlidir və dar ekranda öz qabında sürüşür.
+- **Yoxlanılıb:** demo paneldə 390/768/1024/1280/1440 px, en və az: həmişə 1 sətir.
+
 ### 2026-12-22: telefonda Fail2Ban, cihaz statusu, marşrut cədvəli
 - **Yoxlanılıb əvvəl:** silmə dialoqları (cihaz silmə, reboot, paket yeniləmə) və telefon (390 px) qaranlıq rejimdə kontrast baxımından təmiz idi. Qalan silmə halları brauzerin `confirm()` pəncərəsidir.
 - **Kök səbəblər:** Fail2Ban başlığı, whitelist, tarixçə və daimi ban sətirləri bükülmürdü (390 px-də səhifə 508 px idi); cihaz cədvəlində sağa yapışıq hərəkət sütununun sərhədi yox idi, altına sürüşən sütun ("Online") kəsik görünürdü; Server → Network cədvəlləri sürüşdürmə qabında deyildi.
@@ -269,6 +274,7 @@
 ## Son Dəyişikliklər
 | Tarix | Dəyişiklik | Fayllar | Səbəb |
 |---|---|---|---|
+| 2026-12-22 | Cihaz cədvəlində "Last seen" tək sətirdə | web/src/pages/Nodes/Nodes.tsx | Dar cədvəldə hər sözdə bükülürdü |
 | 2026-12-22 | Telefon: Fail2Ban ekrana sığır, cihaz statusu adın altında, marşrut cədvəli sürüşür | web/src/pages/{Fail2Ban/Fail2Ban.tsx,Nodes/Nodes.tsx,Server/ServerTabs.tsx} | Sətirlər bükülmürdü; yapışıq sütunun sərhədi yox idi |
 | 2026-12-21 | Qaranlıq rejimdə boz mətn bir ton açıldı; `secondary` düymənin hover fonu | web/src (41 fayl), web/tests/darkText.test.mjs | `text-gray-500`-ün dark qarşılığı yox idi |
 | 2026-12-21 | Qaranlıq rejimdə oxunmayan mətnlər | web/index.html, web/src (19 fayl), web/tests/darkText.test.mjs | `body`-nin dark mətn rəngi yox idi |
