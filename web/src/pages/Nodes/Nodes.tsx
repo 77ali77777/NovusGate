@@ -293,11 +293,12 @@ export const NodesPage: React.FC = () => {
       // edge, even when the table scrolls sideways (B6). The line on its left
       // marks the edge (a box-shadow is not drawn on a sticky cell here): the
       // columns that scroll under it would look cut off. The header cell takes
-      // the header row's colour.
+      // the header row's colour, and a cell the colour of its hovered row
+      // (tests/stickyColumn.test.mjs).
       key: 'actions',
       header: '',
       className:
-        'sticky right-0 w-px whitespace-nowrap bg-white before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-gray-200 dark:bg-gray-800 dark:before:bg-gray-600 [thead_&]:bg-gray-50 dark:[thead_&]:bg-gray-800',
+        'sticky right-0 w-px whitespace-nowrap bg-white before:absolute before:inset-y-0 before:left-0 before:w-px before:bg-gray-200 dark:bg-gray-800 dark:before:bg-gray-600 [thead_&]:bg-gray-50 dark:[thead_&]:bg-gray-800 [tbody_tr:hover>&]:bg-gray-50 dark:[tbody_tr:hover>&]:bg-gray-700',
       render: (node: Node) => {
         const actions = rowActions(node, canEdit, canConfig)
         return (

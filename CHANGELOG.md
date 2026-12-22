@@ -33,7 +33,7 @@ Changes since 0.7.0, made in October 2026.
 - Dark mode: text that stayed black or too dark on dark surfaces is readable (device count, audit events, headings, input fields, warnings and links).
 - Dark mode: secondary grey text is lighter across the panel, and grey buttons stay readable while the pointer is on them.
 - Phones: the Fail2Ban page fits the screen, the device list shows each status under the name, and the server's route table scrolls inside its card.
-- Device list: "Last seen" stays on one line instead of breaking at every word.
+- Device list: "Last seen" stays on one line instead of breaking at every word, and the action buttons take the colour of the row under the pointer.
 - Networks created in the panel stayed down on hosts with AppArmor profiles for `wg` and `wg-quick`.
 - In iptables mode every network's WireGuard port is opened. Before, the 82nd network and later ones were unreachable.
 - Routing errors are shown in the panel's language.

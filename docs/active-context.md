@@ -6,6 +6,11 @@
 - **2026-10-14 sessiyaları (P2b–P4c)** `docs/archive/active-context-2026-10-14.md` faylına köçürülüb.
 - **2026-10-14 sessiyalarının qalanı** (minor-lar, hand-off, P5, P3c, P7) `docs/archive/active-context-2026-10-14.md` faylına köçürülüb (2026-10-17).
 
+### 2026-12-22: yapışıq sütun sətrin hover rəngini alır
+- **Kök səbəb:** cihaz cədvəlində hərəkət sütununun öz fonu var (altına sürüşən sütunları gizlətmək üçün), ona görə sətrin `hover` fonu (`gray-50` / `dark:gray-700`) onun altında qalırdı.
+- **Nəticə:** `Nodes.tsx` sinfinə `[tbody_tr:hover>&]:bg-gray-50 dark:[tbody_tr:hover>&]:bg-gray-700`. Yeni `tests/stickyColumn.test.mjs` rəngləri `ui.tsx`-in sətir sinfindən oxuyur və sağa/sola yapışan hər fonlu xananı yoxlayır.
+- **Yoxlanılıb:** demo paneldə 768 və 1440 px, qaranlıq və işıqlı: sətrin üstünə gələndə sütun sətirlə eyni rəngdədir, digər sətirlər və başlıq dəyişməyib.
+
 ### 2026-12-22: cihaz cədvəlində "Last seen" bükülmür
 - **Kök səbəb:** cədvəl konteynerə sığmağa çalışanda sütunlar ən uzun sözə qədər daralır; "less than a minute ago" hər sözdə bükülürdü (768 px-də 5 sətir). Qonşu Transfer və Virtual IP sütunlarında `whitespace-nowrap` var idi, bunda yox.
 - **Nəticə:** `Nodes.tsx` Last seen `whitespace-nowrap`. Cədvəl daha enlidir və dar ekranda öz qabında sürüşür.
@@ -274,6 +279,7 @@
 ## Son Dəyişikliklər
 | Tarix | Dəyişiklik | Fayllar | Səbəb |
 |---|---|---|---|
+| 2026-12-22 | Yapışıq hərəkət sütunu sətrin hover rəngini alır | web/src/pages/Nodes/Nodes.tsx, web/tests/stickyColumn.test.mjs | Sütunun öz fonu hover-i örtürdü |
 | 2026-12-22 | Cihaz cədvəlində "Last seen" tək sətirdə | web/src/pages/Nodes/Nodes.tsx | Dar cədvəldə hər sözdə bükülürdü |
 | 2026-12-22 | Telefon: Fail2Ban ekrana sığır, cihaz statusu adın altında, marşrut cədvəli sürüşür | web/src/pages/{Fail2Ban/Fail2Ban.tsx,Nodes/Nodes.tsx,Server/ServerTabs.tsx} | Sətirlər bükülmürdü; yapışıq sütunun sərhədi yox idi |
 | 2026-12-21 | Qaranlıq rejimdə boz mətn bir ton açıldı; `secondary` düymənin hover fonu | web/src (41 fayl), web/tests/darkText.test.mjs | `text-gray-500`-ün dark qarşılığı yox idi |
