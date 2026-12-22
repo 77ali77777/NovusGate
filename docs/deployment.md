@@ -57,7 +57,7 @@ Node checkin-i WireGuard qalxandan sonra VPN üzərindən edir, internetə heç 
 - **Uninstall:**
   - Yalnız NovusGate silinir: onun konteynerləri, volume-ları, qurduğu image-lər, wg interfeysləri, INPUT qaydaları, nft cədvəli, boot unit və fail2ban jail faylı.
   - Docker-in şəbəkə qaydaları və başqa tətbiqlərin image və volume-ları qalır.
-- **Join VPN:** paneldə Nodes → Connect → Linux → "Generate install script" düyməsini basın, skripti Center-də Join VPN pəncərəsinə yapışdırın. Skript bir dəfə və 15 dəqiqə ərzində işləyir, serverdə root kimi icra olunur.
+- **Join VPN:** paneldə Devices → Connect → Linux → "Generate install script" düyməsini basın, skripti Center-də Join VPN pəncərəsinə yapışdırın. Skript bir dəfə və 15 dəqiqə ərzində işləyir, serverdə root kimi icra olunur.
 - **Non-root SSH istifadəçisi:** Center əmrləri `sudo -n` ilə işlədir, ona görə həmin istifadəçinin parolsuz sudo hüququ olmalıdır.
 - **Eyni server üçün iki əməliyyat:** ikincisi 409 alır və birincinin bitməsini gözləməlidir.
 

@@ -79,6 +79,7 @@
 ## Son Dəyişikliklər
 | Tarix | Dəyişiklik | Fayllar | Səbəb |
 |---|---|---|---|
+| 2026-12-22 | Center Join VPN mətni panelin menyu adını işlədir: Devices → Connect → Linux | NovusGate Center/{public/index.html,lib/join.js,server.js,test/join.test.js}, docs/deployment.md | Paneldə menyu "Devices"-dir, Center "Nodes" yazırdı |
 | 2026-12-22 | Topologiyada qutular üst-üstə düşmür; xəritə 0.2-yə qədər kiçilir | web/src/lib/topology.ts, web/src/pages/Topology/TopologyPage.tsx, web/src/pages/Networks/NetworkTopology.tsx, web/tests/topologyOverlap.test.mjs | Sabit 150px cihaz qövsü, sabit 280px şəbəkə məsafəsi |
 | 2026-12-22 | Center `npm start` ilə Install/Update işləyir | NovusGate Center/{server.js,lib/projectRoot.js,lib/archive.js,test/project-root.test.js,DEVELOPER_GUIDE(_AZ).md} | Sabit `/project_root`; GNU tar `C:` yolu |
 | 2026-12-22 | İşıqlı rejimdə sətrin hover rəngi gray-100; yaşıl Transfer rəqəmi oxunaqlı | web/src/components/ui.tsx, web/src/pages/Nodes/Nodes.tsx, web/tests/stickyColumn.test.mjs | gray-50 ağ fonda görünmürdü |

@@ -808,7 +808,7 @@ app.post('/api/servers/:id/command', async (req, res) => {
 
 // POST /api/servers/:id/join-vpn - Join a server to the VPN (B10).
 // Body: { script }: the node install script the panel generates
-// (Nodes → Connect → Linux → Generate install script). It is uploaded as a
+// (Devices → Connect → Linux → Generate install script). It is uploaded as a
 // 0700 file (the enrollment token never shows in `ps`), run as root and
 // removed; the output streams as SSE like an install.
 app.post('/api/servers/:id/join-vpn', async (req, res) => {

@@ -1,6 +1,6 @@
 const { shellQuote } = require('./scripts');
 
-// Join VPN runs the node install script the panel generates (Nodes →
+// Join VPN runs the node install script the panel generates (Devices →
 // Connect → Linux → Generate install script) on a saved server. The script
 // carries a one-time, 15-minute enrollment token.
 const SCRIPT_HEADER = '#!/bin/bash\n# NovusGate node installer.';
@@ -9,7 +9,7 @@ const MAX_SCRIPT_BYTES = 256 * 1024;
 // validateJoinScript returns '' for a usable script, else the reason.
 function validateJoinScript(script) {
   if (typeof script !== 'string' || script.trim() === '') {
-    return 'Paste the install script from the panel (Nodes → Connect → Linux → Generate install script).';
+    return 'Paste the install script from the panel (Devices → Connect → Linux → Generate install script).';
   }
   if (Buffer.byteLength(script) > MAX_SCRIPT_BYTES) {
     return 'The script is too large to be a NovusGate install script.';

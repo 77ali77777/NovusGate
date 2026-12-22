@@ -6,7 +6,7 @@ const { uploadText } = require('../lib/ssh');
 const SCRIPT = '#!/bin/bash\n# NovusGate node installer. The enrollment token in it works once, for 15\necho hi\n';
 
 // B10: join-vpn runs the install script the panel generates
-// (Nodes → Connect → Linux → Generate install script).
+// (Devices → Connect → Linux → Generate install script).
 test('validateJoinScript accepts the panel install script', () => {
   assert.strictEqual(validateJoinScript(SCRIPT), '');
   assert.strictEqual(validateJoinScript(SCRIPT.replace(/\n/g, '\r\n')), '', 'pasted with Windows line endings');
