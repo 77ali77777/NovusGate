@@ -1132,6 +1132,22 @@
 
   </div>
 
+  <!-- Firewall engine: iptables to nftables -->
+  <div class="modal" id="firewallEngineModal">
+    <div class="modal-content" style="max-width: 760px;">
+      <h2 class="modal-title" style="margin-bottom: 12px;">🧱 Switch to the nftables firewall engine</h2>
+      <p class="vault-text">This server still uses the older iptables engine. With nftables the panel gets limits, the traffic quota and the Advanced firewall tab, and every firewall change waits for your confirmation and undoes itself otherwise.</p>
+      <p class="vault-text"><b>How the switch stays safe:</b> the server is checked first and nothing changes when a check fails. Then the server arms a timer, switches, and the Center logs in again over SSH. Only that new login keeps the switch; without it the server returns to iptables by itself within 5 minutes. VPN connections stay up; the control plane restarts once.</p>
+      <p class="vault-text">A switch back is not offered here: it is done on the server (see the guide) and restarts Docker.</p>
+      <pre id="firewallEngineLog" class="output-log" style="display: none; max-height: 320px; overflow-y: auto; white-space: pre-wrap;"></pre>
+      <div class="modal-actions" style="margin-top: 16px; padding-top: 12px;">
+        <button type="button" class="btn" onclick="closeModal('firewallEngineModal')">Close</button>
+        <button type="button" class="btn btn-info" id="firewallEngineCheck" onclick="runFirewallEngine('check')">Check only</button>
+        <button type="button" class="btn btn-primary" id="firewallEngineSwitch" onclick="runFirewallEngine('switch')">Switch to nftables</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Change the master password -->
   <div class="modal" id="masterPasswordModal">
     <div class="modal-content">
@@ -1273,7 +1289,8 @@
         'prune_all': '🧹',
         'prune_images': '📀',
         'prune_volumes': '💾',
-        'join-vpn': '🔐'
+        'join-vpn': '🔐',
+        'firewall-engine': '🧱'
       };
       return icons[action] || '📌';
     }
@@ -1293,7 +1310,8 @@
         'prune_all': 'Full cleanup',
         'prune_images': 'Image cleanup',
         'prune_volumes': 'Volume cleanup',
-        'join-vpn': 'VPN joined'
+        'join-vpn': 'VPN joined',
+        'firewall-engine': 'Firewall engine: nftables'
       };
       return names[action] || action;
     }
@@ -1602,6 +1620,15 @@
                     <div style="background: var(--success); height: 100%; width: ${calculateMemPercent(status.usedMemory, status.totalMemory)}%;"></div>
                   </div>
                 </div>
+                <!-- Firewall engine of an installed NovusGate -->
+                ${status.firewallEngine ? `
+                <div style="border-top: 1px solid var(--border); padding-top: 10px; font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                  <span style="color: var(--text-muted);">🧱 Firewall engine <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> The part of NovusGate that enforces the firewall on this server: iptables (the older one) or nftables. New installations use nftables.</span><span><b>Who needs it:</b> Servers installed before nftables became the default. Limits, the traffic quota and the Advanced firewall tab of the panel work only with nftables, and only there every firewall change waits for your confirmation and undoes itself otherwise.</span><span><b>If you change it:</b> Switch moves this server to nftables. It checks the server first and changes nothing when a check fails. After the switch the Center logs in again; if it cannot, the server returns to iptables by itself within 5 minutes.</span></span></span>
+                  <span id="firewallEngineValue" style="display: flex; align-items: center; gap: 8px;">
+                    <b>${status.firewallEngine === 'nft' ? 'nftables' : 'iptables (older)'}</b>
+                    ${status.firewallEngine === 'nft' ? '' : '<button class="btn btn-info" style="padding: 2px 10px; font-size: 0.75rem;" onclick="openFirewallEngine()">Switch…</button>'}
+                  </span>
+                </div>` : ''}
                 <!-- SSH host key: remembered at the first connection -->
                 <div style="border-top: 1px solid var(--border); padding-top: 10px; font-size: 0.8rem;">
                   <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
@@ -1869,6 +1896,68 @@
       }
       button.disabled = false;
       loadServers();
+    }
+
+
+    // ---- Firewall engine: iptables to nftables (scripts/firewall-engine.sh).
+    function openFirewallEngine() {
+      if (!selectedServer) return;
+      const log = document.getElementById('firewallEngineLog');
+      log.style.display = 'none';
+      log.textContent = '';
+      document.getElementById('firewallEngineModal').classList.add('active');
+    }
+
+    // runFirewallEngine('check') looks whether the server can switch;
+    // 'switch' does it. The log shows every step as the server reports it.
+    async function runFirewallEngine(action) {
+      if (action === 'switch' && !confirm('Switch this server to the nftables firewall engine?\n\nThe control plane restarts once. If the Center cannot log in afterwards, the server returns to iptables by itself within 5 minutes.')) return;
+      const log = document.getElementById('firewallEngineLog');
+      const buttons = [document.getElementById('firewallEngineCheck'), document.getElementById('firewallEngineSwitch')];
+      log.style.display = 'block';
+      log.textContent = '';
+      for (const b of buttons) b.disabled = true;
+      let switched = false;
+      try {
+        const res = await fetch(`/api/servers/${selectedServer.id}/firewall-engine`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          log.textContent = '[ERROR] ' + (err.error || `Request failed (${res.status})`);
+          return;
+        }
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const events = buffer.split('\n\n');
+          buffer = events.pop();
+          for (const ev of events) {
+            if (!ev.startsWith('data: ')) continue;
+            const data = JSON.parse(ev.slice(6));
+            if (data.text) log.textContent += data.text;
+            if (data.error) log.textContent += '\n[ERROR] ' + data.error + '\n';
+            if (data.done) {
+              const good = action === 'switch' ? '✅ This server now uses the nftables engine.' : '✅ The check is done.';
+              log.textContent += data.success ? '\n' + good + '\n' : '\n❌ ' + (data.message || 'Failed') + '\n';
+              switched = action === 'switch' && data.success;
+            }
+            log.scrollTop = log.scrollHeight;
+          }
+        }
+      } catch (err) {
+        log.textContent += '\n[ERROR] ' + err.message + '\n';
+      } finally {
+        for (const b of buttons) b.disabled = false;
+      }
+      // The dashboard behind the window shows the new engine.
+      if (switched) refreshStatus(true);
     }
 
     async function streamResponse(response, outputElement) {
@@ -3048,6 +3137,7 @@
       if (document.getElementById('terminalModal').classList.contains('active')) closeTerminal();
       closeModal('masterPasswordModal');
       closeModal('autoLockModal');
+      closeModal('firewallEngineModal');
       closeModal('addServerModal');
       selectedServer = null;
       servers = [];

@@ -159,6 +159,18 @@ Connects **another** server to your VPN as a device:
 
 Do not run it on the NovusGate server itself.
 
+### 🧱 Firewall engine
+
+NovusGate enforces the server's firewall with nftables. A server installed before that became the default still uses iptables; its page shows **Firewall engine: iptables (older)** with **Switch…**. Limits, the traffic quota and the Advanced firewall tab of the panel work only with nftables.
+
+1. Run **Update** first, so the server has the current scripts.
+2. **Switch… → Check only** looks at the server and changes nothing. It lists every reason at once when the server cannot switch (nftables too old, iptables on the legacy backend, the control plane not running, SSH port not in the new rules ...).
+3. **Switch to nftables** runs the same checks, then switches. The safety net: the server arms a timer before it changes anything, and the Center must log in again over SSH afterwards. Only that new login keeps the switch. If the new firewall cut SSH, or the Center was closed, the server returns to iptables by itself within 5 minutes.
+
+VPN connections stay up during the switch; the control plane restarts once. If other Docker containers run on the server, the check warns: with nftables, containers on their own Docker networks cannot reach the VPN devices.
+
+The way back to iptables is not in the Center; it is done on the server and restarts Docker (`docs/runbooks/p3b2-firewall-cutover.md`).
+
 ### 🗑️ Uninstall
 
 > **This cannot be undone.** Download a backup first if you may need the data.

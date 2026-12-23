@@ -253,6 +253,7 @@ ADMIN_PASSWORD=$ADMIN_PASSWORD
 WG_SERVER_ENDPOINT=$ENDPOINT_HOST
 ADMIN_CIDR=$VPN_SUBNET
 VPN_IP=$VPN_IP
+FIREWALL_ENGINE=nft
 EOF
 chmod 600 "$INSTALL_DIR/server/deployments/docker/.env"
 # No web/.env: since P4b the panel calls the API through its own nginx,
@@ -267,6 +268,35 @@ compose -f server/deployments/docker/docker-compose.yml up -d --build
 # Wait
 log_info "Waiting 30 seconds..."
 sleep 30
+
+# The nftables firewall engine is the default. The control plane takes the
+# firewall over from the installer's iptables rules when it starts. On a
+# server where it cannot (it says why), iptables keeps enforcing, and .env
+# is set back so that the two agree.
+log_info "Waiting for the nftables firewall engine..."
+FW_HANDED_OVER=""
+for _ in $(seq 1 40); do
+  FW_LOGS="$(docker logs novusgate-control-plane 2>&1 || true)"
+  if echo "$FW_LOGS" | grep -q 'handed over to nftables'; then
+    FW_HANDED_OVER=1
+    break
+  fi
+  if echo "$FW_LOGS" | grep -qE 'host not ready for FIREWALL_ENGINE=nft|\[Firewall\] startup failed'; then
+    break
+  fi
+  sleep 3
+done
+if [ -n "$FW_HANDED_OVER" ]; then
+  # fail2ban must ban through nftables now; in nft mode the script changes nothing else.
+  bash "$INSTALL_DIR/server/deployments/docker/setup-firewall.sh" || log_warn "setup-firewall.sh failed in nftables mode: fail2ban may still ban through iptables."
+  log_info "Firewall engine: nftables ✓"
+else
+  log_warn "The nftables firewall engine did not start on this server, so it uses the iptables engine:"
+  echo "$FW_LOGS" | grep -F '[Firewall]' | tail -n 3 || true
+  sed -i 's/^FIREWALL_ENGINE=.*/FIREWALL_ENGINE=iptables/' "$INSTALL_DIR/server/deployments/docker/.env"
+  compose -f server/deployments/docker/docker-compose.yml up -d control-plane
+  log_warn "Limits, the traffic quota and the Advanced firewall tab need nftables. Center > Firewall engine > Check only says what is missing."
+fi
 
 # Say whether failed SSH logins are really banned: an installer that only
 # installs fail2ban does not know. The control plane wrote its protection

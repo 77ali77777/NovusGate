@@ -76,7 +76,7 @@ Set in `server/deployments/docker/.env`; run `docker compose up -d` in that fold
 | `MASTER_KEY` | Encrypts device private keys in the database (64 hex characters). Never change it once devices exist, and keep a copy | Empty: keys are stored unencrypted |
 | `WG_SERVER_ENDPOINT` | Public IP or domain the clients connect to | `127.0.0.1`: always set your own |
 | `ADMIN_CIDR` | Admin VPN subnet | `10.99.0.0/24` |
-| `FIREWALL_ENGINE` | `iptables`, `shadow` or `nft` ([how to switch](../docs/runbooks/p3b2-firewall-cutover.md)) | `iptables` |
+| `FIREWALL_ENGINE` | `iptables`, `shadow` or `nft`. The installer writes `nft`; an older server is moved with Center → **Firewall engine → Switch…** | `iptables` when unset |
 | `WG_RECONCILER` | `off`, `shadow` or `enforce` (puts missing peers back) | `enforce` |
 | `LOG_FORMAT` / `LOG_LEVEL` | `json` or `text` / `debug`, `info`, `warn`, `error` | `json` / `info` |
 | `JWT_SECRET` | Not used at present (sign-ins are sessions in the database) | – |

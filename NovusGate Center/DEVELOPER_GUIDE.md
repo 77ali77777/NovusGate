@@ -100,6 +100,7 @@ Every `/api` request and the terminal's WebSocket handshake must come from the C
 | POST | `/api/servers/:id/install` | install, reinstall, update or migrate (SSE) |
 | POST | `/api/servers/:id/uninstall` | remove NovusGate |
 | POST | `/api/servers/:id/join-vpn` | run the panel's device install script (SSE) |
+| POST | `/api/servers/:id/firewall-engine` | `{ action: "check" \| "switch" }` (SSE): look whether the server can move from the iptables firewall engine to nftables, or move it. A switch is confirmed over a new SSH login; without it the server undoes it by itself |
 | POST | `/api/servers/:id/command` | run one command |
 | GET | `/api/servers/:id/jobs` | job logs |
 | GET | `/api/servers/:id/jobs/:name` | one log; `?download=1` downloads it |
@@ -139,6 +140,7 @@ The bash lives in `scripts/*.sh` and is rendered by `lib/scripts.js`:
 | `update.sh` | update with backup and automatic rollback |
 | `reinstall.sh` | new code over the kept data |
 | `migrate.sh` | database migrations only |
+| `firewall-engine.sh` | `check`, `switch`, `confirm`: the iptables engine to nftables. `switch` checks, writes a rollback script and arms a systemd timer for it, sets `FIREWALL_ENGINE=nft`, waits for the control plane's "handed over to nftables", verifies (table loaded, SSH port open, ruleset saved for boot, fail2ban has a ban action) and arms the timer again for the confirmation (300 s). `confirm` stops the timer. Any failure after arming runs the rollback at once |
 | `uninstall.sh` | removes NovusGate |
 | `preflight.sh` | checks the host before anything changes |
 | `helpers.sh` | `compose`, `apt_get` and other shared functions |

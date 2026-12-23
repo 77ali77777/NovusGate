@@ -292,18 +292,17 @@ curl -sk -o /dev/null -w '%{http_code}\n' https://10.99.0.1:3007
 - Set up Telegram notifications. Take backups with **Settings → System → Backups → Backup now** (there is no schedule) and keep a copy of the server's `.env`: the backup does not contain it, and restoring needs its master key.
 - To join another Linux server as a node: panel → Devices → Connect → Linux → Generate install script; then Center → **Join VPN** (it refuses to run on the hub itself, where it would replace the hub's `wg0`).
 
-### nftables firewall engine (for limits, quota, Advanced tab)
-An installation runs in **iptables** mode by default. **Limit profiles, the traffic quota and the Advanced tab (port forwarding, Live, History etc.)** need the nftables engine. Steps, checks and the way back: [`docs/runbooks/p3b2-firewall-cutover.md`](./docs/runbooks/p3b2-firewall-cutover.md). In short:
-1. Center → **Update**.
-2. On the server:
-   ```bash
-   cd /opt/NovusGate/server/deployments/docker
-   # set FIREWALL_ENGINE=nft in .env, then:
-   docker compose up -d control-plane
-   docker logs novusgate-control-plane 2>&1 | grep 'handed over to nftables'   # wait for this line
-   sudo bash setup-firewall.sh   # makes Fail2Ban ban through nftables
-   ```
-   The last command is needed: Center → Update skips this script when only `.env` changed.
+### nftables firewall engine
+New installations use the **nftables** engine. **Limit profiles, the traffic quota and the Advanced firewall tab (port forwarding, Live, History etc.)** need it, and with it every firewall change in the panel waits for your confirmation and undoes itself otherwise.
+
+A server installed earlier still runs the **iptables** engine. NovusGate Center shows this on the server's page (**Firewall engine: iptables (older)**) and moves it over:
+1. Center → **Update** (brings the scripts the switch needs).
+2. Center → **Firewall engine → Switch…** → **Check only** says whether the server can switch; nothing is changed.
+3. **Switch to nftables**. The server arms a timer, switches, and the Center logs in again over SSH. Only that new login keeps the switch; without it the server returns to iptables by itself within 5 minutes.
+
+On a server that runs other Docker containers: with nftables, containers on their own Docker networks cannot reach the VPN devices. The check names them.
+
+The way back to iptables is done on the server and restarts Docker: [`docs/runbooks/p3b2-firewall-cutover.md`](./docs/runbooks/p3b2-firewall-cutover.md), "Geri qayıdış".
 
 ### Updating
 The right order:

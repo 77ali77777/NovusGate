@@ -14,6 +14,9 @@ const {
   UPDATE_SCRIPT,
   DATABASE_MIGRATE_SCRIPT,
   EXIT_ALREADY_INSTALLED,
+  FIREWALL_ENGINE_SCRIPT,
+  EXIT_ALREADY_NFT,
+  FIREWALL_CONFIRM_SECONDS,
 } = require('./lib/scripts');
 const { endWithError } = require('./lib/sse');
 const { runScript, doneMessage } = require('./lib/run');
@@ -477,6 +480,14 @@ app.get('/api/servers/:id/status', async (req, res) => {
     // Check uptime
     const uptimeCheck = await execSSH(conn, "uptime -p 2>/dev/null || uptime | awk -F'up ' '{print $2}' | awk -F',' '{print $1}'");
     const uptime = uptimeCheck.stdout.trim() || 'N/A';
+
+    // Which firewall engine NovusGate uses here: iptables (the older one)
+    // or nft. Unset in .env means iptables.
+    let firewallEngine = null;
+    if (isInstalled) {
+      const engineCheck = await execSSH(conn, "grep -E '^FIREWALL_ENGINE=' /opt/NovusGate/server/deployments/docker/.env 2>/dev/null | tail -n1 | cut -d= -f2- | tr -d ' \"\r' | tr '[:upper:]' '[:lower:]'");
+      firewallEngine = engineCheck.stdout.trim() === 'nft' ? 'nft' : 'iptables';
+    }
     
     conn.end();
     
@@ -507,6 +518,7 @@ app.get('/api/servers/:id/status', async (req, res) => {
       // CPU & Uptime
       cpuUsage,
       uptime,
+      firewallEngine,
       lastCheck: server.lastCheck,
       // Read again: the first connection has just remembered it.
       hostKey: (loadServers().servers.find((s) => s.id === server.id) || {}).hostKey || null
@@ -1120,6 +1132,85 @@ app.post('/api/servers/:id/join-vpn', async (req, res) => {
     release();
     if (conn) conn.end();
     endWithError(res, err);
+  }
+});
+
+// POST /api/servers/:id/firewall-engine - { action: "check" | "switch" }.
+// check looks whether the server can move from the iptables firewall engine
+// to nftables and changes nothing. switch does it (scripts/firewall-engine.sh):
+// the server arms a timer that puts iptables back by itself, switches, and
+// the Center confirms only over a NEW SSH login. A firewall that cut SSH is
+// never confirmed, so the timer undoes it.
+const RELOGIN_ATTEMPTS = 3;
+const RELOGIN_DELAY_MS = 4000;
+app.post('/api/servers/:id/firewall-engine', async (req, res) => {
+  const server = loadServers().servers.find(s => s.id === req.params.id);
+  if (!server) {
+    return res.status(404).json({ error: 'Server not found' });
+  }
+  const action = req.body && req.body.action;
+  if (action !== 'check' && action !== 'switch') {
+    return res.status(400).json({ error: 'action must be check or switch' });
+  }
+  const job = action === 'check' ? 'firewall-check' : 'firewall-engine';
+  const release = startJob(res, server, job);
+  if (!release) return;
+
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+  res.flushHeaders();
+  teeSSE(res, jobLogs.start(server.id, job, server));
+  const sendLog = (text) => res.write(`data: ${JSON.stringify({ text: text + '\n' })}\n\n`);
+  const finish = (success, message) => {
+    release();
+    if (action === 'switch') addHistory(server.id, { action: 'firewall-engine', success });
+    res.write(`data: ${JSON.stringify({ done: true, success, message })}\n\n`);
+    res.end();
+  };
+  // runPhase runs one command and streams its output; the connection is
+  // closed after it. It resolves with the exit code.
+  const runPhase = (conn, command) => new Promise((resolve, reject) => runScript(conn, command, res, resolve, reject));
+  const remotePath = `/tmp/novusgate-fw-engine-${crypto.randomBytes(6).toString('hex')}.sh`;
+  const thenRemove = `status=$?; rm -f ${remotePath}; exit $status`;
+
+  try {
+    sendLog(`[INFO] Connecting to ${server.host}...`);
+    const conn = await createSSHConnection(server);
+    await uploadText(conn, remotePath, FIREWALL_ENGINE_SCRIPT, 0o700);
+
+    if (action === 'check') {
+      const code = await runPhase(conn, `bash ${remotePath} check; ${thenRemove}`);
+      const fine = code === 0 || code === EXIT_ALREADY_NFT;
+      return finish(fine, fine ? '' : 'This server cannot switch yet: see the [ERROR] lines above. Nothing was changed.');
+    }
+
+    // Keep the script when the switch is made: the confirmation needs it.
+    const code = await runPhase(conn, `bash ${remotePath} switch; status=$?; [ $status -eq 0 ] || rm -f ${remotePath}; exit $status`);
+    if (code === EXIT_ALREADY_NFT) return finish(true, '');
+    if (code !== 0) return finish(false, 'The server stays on the iptables engine. See the log above.');
+
+    // The proof that the new firewall did not cut SSH: a new login.
+    sendLog('[INFO] Logging in again over SSH to confirm the switch...');
+    let again = null;
+    for (let attempt = 1; attempt <= RELOGIN_ATTEMPTS && !again; attempt++) {
+      try {
+        again = await createSSHConnection(server);
+      } catch (err) {
+        sendLog(`[WARN] Login ${attempt} of ${RELOGIN_ATTEMPTS} failed: ${err.message}`);
+        if (attempt < RELOGIN_ATTEMPTS) await new Promise((wait) => setTimeout(wait, RELOGIN_DELAY_MS));
+      }
+    }
+    if (!again) {
+      const minutes = Math.round(FIREWALL_CONFIRM_SECONDS / 60);
+      return finish(false, `The Center cannot log in after the switch, so it was not confirmed. The server returns to iptables by itself within ${minutes} minutes; nothing else is needed.`);
+    }
+    const confirmed = await runPhase(again, `bash ${remotePath} confirm; ${thenRemove}`);
+    finish(confirmed === 0, confirmed === 0 ? '' : 'The switch could not be confirmed. The server returns to iptables by itself.');
+  } catch (err) {
+    release();
+    // runScript has answered already when the command could not be started.
+    if (!res.writableEnded) endWithError(res, err);
   }
 });
 

@@ -276,12 +276,29 @@ test('render refuses missing and unused placeholders', () => {
 test('every script file is used and fully rendered', () => {
   const files = fs.readdirSync(path.join(__dirname, '..', 'scripts')).sort();
   assert.deepStrictEqual(files, [
-    'already-installed-guard.sh', 'clean-install-dir.sh', 'ensure-master-key.sh', 'helpers.sh', 'install.sh',
+    'already-installed-guard.sh', 'clean-install-dir.sh', 'ensure-master-key.sh', 'firewall-engine.sh', 'helpers.sh', 'install.sh',
     'migrate.sh', 'preflight.sh', 'reinstall-db-guard.sh', 'reinstall.sh', 'uninstall.sh', 'update.sh',
   ]);
   for (const s of Object.values(generateAll(sampleConfig))) {
     assert.doesNotMatch(s, /@@[A-Z_]+@@/);
   }
+});
+
+// New installations use the nftables engine. The control plane takes the
+// firewall over when it starts; where it cannot, the server must not be
+// left with .env saying nft while iptables enforces.
+test('a new installation starts on nftables and falls back to iptables', () => {
+  const s = generateAll(sampleConfig).install;
+  const env = s.slice(s.indexOf('cat <<EOF > "$INSTALL_DIR/server/deployments/docker/.env"'), s.indexOf('\nEOF\n', s.indexOf('deployments/docker/.env"')));
+  assert.match(env, /^FIREWALL_ENGINE=nft$/m);
+  const start = s.indexOf('up -d --build');
+  const wait = s.indexOf("grep -q 'handed over to nftables'");
+  const again = s.indexOf('bash "$INSTALL_DIR/server/deployments/docker/setup-firewall.sh"', wait);
+  const back = s.indexOf("sed -i 's/^FIREWALL_ENGINE=.*/FIREWALL_ENGINE=iptables/'", again);
+  const restart = s.indexOf('up -d control-plane', back);
+  assert.ok(start > 0 && wait > start && again > wait && back > again && restart > back, `order: ${[start, wait, again, back, restart]}`);
+  // The wait gives up at once when the control plane says the host is not ready.
+  assert.match(s, /grep -qE 'host not ready for FIREWALL_ENGINE=nft\|\\\[Firewall\\\] startup failed'/);
 });
 
 // The panel's fail2ban settings make recidive read the log under
@@ -291,7 +308,7 @@ test('every script file is used and fully rendered', () => {
 test('uninstall removes the fail2ban settings before the log they name', () => {
   const s = scripts.UNINSTALL_SCRIPT;
   const settings = s.indexOf('rm -f /etc/fail2ban/jail.d/novusgate-settings.local');
-  const reload = s.indexOf('systemctl reload fail2ban', settings);
+  const reload = s.indexOf('fail2ban-client reload --restart --all', settings);
   const log = s.indexOf('rm -rf /var/log/novusgate');
   assert.ok(settings >= 0 && reload > settings && log > reload, `order: settings ${settings}, reload ${reload}, log ${log}`);
 });

@@ -9,6 +9,8 @@ One release number covers the control plane, the web panel and NovusGate Center 
 Changes since 0.7.0, made in October 2026.
 
 ### Upgrade notes
+- **New installations use the nftables firewall engine.** A server installed earlier stays on iptables until you move it: Center → **Update**, then **Firewall engine → Switch…**. The Center checks the server first, and the server returns to iptables by itself when the switch is not confirmed.
+- **If you switched a server to nftables by hand before** (`FIREWALL_ENGINE=nft` in `.env`): its Fail2Ban SSH jail may run without a ban action and ban nobody. Run Center → **Update** once (or `fail2ban-client reload --restart --all` on the server). The panel's **Fail2Ban → Protection check** shows it.
 - **Fail2Ban is stricter after the update.** The control plane writes `/etc/fail2ban/jail.d/novusgate-settings.local` at its first start: bans of the same address grow (1 h, 2 h, 4 h ... up to a week) and Repeat offenders is on. Your first ban, attempts and counting time stay as they are. Change or switch them off under **Fail2Ban → Settings**. An API client that relied on `206 partial` from `PUT /system/fail2ban/jail/settings` now gets 200, or 400/409 with nothing changed.
 - **NovusGate Center asks for a master password at its first start** (at least 10 characters) and at every start after that. Servers you saved before are encrypted with it. The old file held the SSH passwords as plain text: if it may have been copied (backups, a shared project folder), change those passwords on the servers.
 - **Networks are now isolated in iptables mode too.** Traffic between networks passes only where a VPN rule allows it. Check your rules before you update.
@@ -16,6 +18,7 @@ Changes since 0.7.0, made in October 2026.
 - WireGuard interfaces are now systemd units on the host (`wg-quick@wgN`). Existing interfaces are taken over.
 
 ### Added
+- NovusGate Center: **Firewall engine → Switch…** moves a server from the iptables engine to nftables. **Check only** says whether it can switch; **Switch** arms a timer on the server, switches, and keeps the switch only after a new SSH login from the Center.
 - Every page and every tab has a **?** that opens a short explanation in four parts: what it is for, what it does, its rules and how to use it (English and Azerbaijani).
 - Two-step login for panel users: a code from an authenticator app (Google Authenticator, Microsoft Authenticator, Authy ...) after the password, ten one-time recovery codes, an admin reset for a lost phone, and a setting that requires it of every user.
 - **VPN rules in five questions**, one-way or both ways, with the result in one plain sentence.
@@ -38,6 +41,8 @@ Changes since 0.7.0, made in October 2026.
 - NovusGate Center uses the colours of the web panel.
 
 ### Fixed
+- Fail2Ban stopped banning after the firewall engine changed: a plain reload left the SSH jail without a ban action. The firewall setup and Uninstall now restart the jails, and the panel's Protection check reports a jail without a ban action.
+- The hand-over to nftables did not finish on Debian 12 servers without Docker's `DOCKER-USER` chain (iptables 1.8.9 reports a missing chain as "incompatible").
 - Passwords of panel users must be at least 8 characters (at most 72 bytes); before, any password such as `123` was accepted.
 - A network, device or user name that is already taken, empty or too long gets a clear message instead of a server error, and a database message is no longer shown.
 - The "confirm change" bar of a firewall change shows on every page, so a change is not rolled back unnoticed after going to another page.

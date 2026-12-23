@@ -76,7 +76,7 @@ ssh -L 3007:127.0.0.1:3007 root@SERVERINIZ
 | `MASTER_KEY` | Cihazların private açarlarını bazada şifrələyir (64 hex simvol). Cihaz yaradandan sonra dəyişməyin və surətini saxlayın | Boş: açarlar şifrələnmədən saxlanılır |
 | `WG_SERVER_ENDPOINT` | Müştərilərin qoşulduğu public IP və ya domen | `127.0.0.1`: mütləq özünüzünkünü yazın |
 | `ADMIN_CIDR` | Admin VPN subnet-i | `10.99.0.0/24` |
-| `FIREWALL_ENGINE` | `iptables`, `shadow` və ya `nft` ([keçid qaydası](../docs/runbooks/p3b2-firewall-cutover.md)) | `iptables` |
+| `FIREWALL_ENGINE` | `iptables`, `shadow` və ya `nft`. Quraşdırıcı `nft` yazır; köhnə server Center → **Firewall engine → Switch…** ilə keçirilir | yazılmayıbsa `iptables` |
 | `WG_RECONCILER` | `off`, `shadow` və ya `enforce` (itmiş peer-ləri qaytarır) | `enforce` |
 | `LOG_FORMAT` / `LOG_LEVEL` | `json` və ya `text` / `debug`, `info`, `warn`, `error` | `json` / `info` |
 | `JWT_SECRET` | Hazırda işlədilmir (girişlər bazadakı sessiyalardır) | – |

@@ -18,6 +18,7 @@ function generateAll(config) {
     uninstall: scripts.UNINSTALL_SCRIPT,
     update: scripts.UPDATE_SCRIPT,
     migrate: scripts.DATABASE_MIGRATE_SCRIPT,
+    firewallEngine: scripts.FIREWALL_ENGINE_SCRIPT,
   };
 }
 

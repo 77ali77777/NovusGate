@@ -82,7 +82,9 @@ rm -f /etc/fail2ban/jail.d/novusgate-settings.local
 if [ -f /etc/fail2ban/jail.d/novusgate.local ]; then
   rm -f /etc/fail2ban/jail.d/novusgate.local
 fi
-systemctl reload fail2ban 2>/dev/null || true
+# The jails are restarted, not only reloaded: after a changed ban action
+# (nftables back to iptables) a plain reload leaves a jail with no action.
+fail2ban-client reload --restart --all > /dev/null 2>&1 || systemctl reload fail2ban 2>/dev/null || true
 # setup-firewall.sh moved fail2ban's log to /var/log/novusgate; put it back
 rm -f /etc/fail2ban/fail2ban.d/novusgate.local
 rm -f /etc/logrotate.d/novusgate-fail2ban

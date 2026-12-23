@@ -292,18 +292,17 @@ curl -sk -o /dev/null -w '%{http_code}\n' https://10.99.0.1:3007
 - Telegram bildirişlərini qurun. Ehtiyat nüsxəni **Parametrlər → Sistem → Ehtiyat nüsxələr → İndi ehtiyat nüsxə al** ilə alın (avtomatik cədvəl yoxdur) və serverdəki `.env` faylının surətini də saxlayın: nüsxənin içində o yoxdur, bərpa üçün isə oradakı master key lazımdır.
 - Başqa Linux serveri node kimi qoşmaq üçün: panel → Cihazlar → Qoşul → Linux → Quraşdırma skriptini yarat; sonra Center → **Join VPN** (hub-ın özündə işləmir — orada hub-ın `wg0`-ını əvəz edərdi).
 
-### nftables firewall mühərriki (limitlər, kvota, Təkmil tabı üçün)
-Quraşdırma defolt olaraq **iptables** rejimində işləyir. **Limit profilləri, trafik kvotası və Təkmil tabı (port yönləndirmə, Canlı, Tarixçə və s.)** üçün nftables mühərrikini açmaq lazımdır. Addımlar, yoxlamalar və geri qayıdış: [`docs/runbooks/p3b2-firewall-cutover.md`](./docs/runbooks/p3b2-firewall-cutover.md). Qısaca:
-1. Center → **Update**.
-2. Serverdə:
-   ```bash
-   cd /opt/NovusGate/server/deployments/docker
-   # .env-də FIREWALL_ENGINE=nft yazın, sonra:
-   docker compose up -d control-plane
-   docker logs novusgate-control-plane 2>&1 | grep 'handed over to nftables'   # bu sətri gözləyin
-   sudo bash setup-firewall.sh   # Fail2Ban ban-ları nftables ilə edir
-   ```
-   Son əmr vacibdir: yalnız `.env` dəyişibsə, Center → Update bu skripti işə salmır.
+### nftables firewall mühərriki
+Yeni quraşdırmalar **nftables** mühərrikini işlədir. **Limit profilləri, trafik kvotası və Təkmil firewall tabı (port yönləndirmə, Canlı, Tarixçə və s.)** ona ehtiyac duyur və onunla paneldəki hər firewall dəyişikliyi təsdiqinizi gözləyir, təsdiq olunmasa özü geri qayıdır.
+
+Əvvəl quraşdırılmış server hələ **iptables** mühərriki ilə işləyir. NovusGate Center bunu serverin səhifəsində göstərir (**Firewall engine: iptables (older)**) və onu keçirir:
+1. Center → **Update** (keçidə lazım olan skriptləri gətirir).
+2. Center → **Firewall engine → Switch…** → **Check only** serverin keçə bilib-bilməyəcəyini deyir; heç nə dəyişmir.
+3. **Switch to nftables**. Server taymer qurur, keçir və Center SSH ilə yenidən daxil olur. Keçidi yalnız həmin yeni giriş saxlayır; o olmasa server 5 dəqiqə ərzində özü iptables-ə qayıdır.
+
+Başqa Docker konteynerləri olan serverdə: nftables ilə öz Docker şəbəkələrindəki konteynerlər VPN cihazlarına çata bilmir. Yoxlama onların adını çəkir.
+
+iptables-ə geri qayıdış serverdə edilir və Docker-i yenidən başladır: [`docs/runbooks/p3b2-firewall-cutover.md`](./docs/runbooks/p3b2-firewall-cutover.md), "Geri qayıdış".
 
 ### Yeniləmə
 Düzgün sıra:

@@ -137,6 +137,19 @@ const UPDATE_SCRIPT = template('update.sh')({
 // Database-only migration script (no file changes)
 const DATABASE_MIGRATE_SCRIPT = template('migrate.sh')({ SHELL_HELPERS });
 
+// The switch from the iptables firewall engine to nftables (check, switch,
+// confirm). After a switch the server puts iptables back by itself unless
+// the Center confirms within FIREWALL_CONFIRM_SECONDS.
+const EXIT_ALREADY_NFT = 10;
+const EXIT_NOTHING_TO_CONFIRM = 11;
+const FIREWALL_CONFIRM_SECONDS = 300;
+const FIREWALL_ENGINE_SCRIPT = template('firewall-engine.sh')({
+  SHELL_HELPERS,
+  EXIT_ALREADY_NFT,
+  EXIT_NOTHING_TO_CONFIRM,
+  CONFIRM_SECONDS: FIREWALL_CONFIRM_SECONDS,
+});
+
 module.exports = {
   render,
   shellQuote,
@@ -155,4 +168,8 @@ module.exports = {
   UNINSTALL_SCRIPT,
   UPDATE_SCRIPT,
   DATABASE_MIGRATE_SCRIPT,
+  FIREWALL_ENGINE_SCRIPT,
+  EXIT_ALREADY_NFT,
+  EXIT_NOTHING_TO_CONFIRM,
+  FIREWALL_CONFIRM_SECONDS,
 };

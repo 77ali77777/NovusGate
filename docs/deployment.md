@@ -93,6 +93,7 @@ Update-dən sonra paneldə yaradılmış drop/reject VPN qaydaları iptables rej
 - **Qeyd:** `/etc/fail2ban/fail2ban.local`-da operatorun öz `logtarget`-i varsa (məsələn SYSLOG), NovusGate drop-in-i onu əvəz edir. Uninstall log-u `/var/log/fail2ban.log`-a qaytarır, əvvəlki dəyərə yox.
 - **Fail2Ban log-u (2026-10-15):** `setup-firewall.sh` fail2ban-ı `/var/log/novusgate/fail2ban.log`-a yazmağa yönləndirir. Yalnız NovusGate-in öz faylları yazılır:
   - `/etc/fail2ban/fail2ban.d/novusgate.local` (`logtarget`), recidive jail-i üçün isə `jail.d/novusgate.local`-da `logpath`;
+  - **Firewall mühərriki (2026-12-23):** quraşdırıcı `.env`-ə `FIREWALL_ENGINE=nft` yazır, control plane təhvili gözlənilir, alınmasa `iptables`-ə qaytarılır. Köhnə server: Center → **Firewall engine → Switch…** (`scripts/firewall-engine.sh`: `/var/lib/novusgate/fw-engine-rollback.sh`, `/var/lib/novusgate/fw-engine.env` — `.env`-in müvəqqəti surəti, 0600, təsdiq və ya geri qaytarmadan sonra silinir; taymer `novusgate-fw-engine-rollback`). `setup-firewall.sh` fail2ban drop-in-i dəyişəndə jail-ləri yenidən başladır (`reload --restart --all`), dəyişməyəndə adi reload edir;
   - `/etc/fail2ban/jail.d/novusgate-settings.local` — panelin qalıcı ayarları (2026-12-23): bunu skript yox, **control plane** yazır (başlanğıcda standartlar, sonra paneldəki dəyişikliklər). Uninstall və köhnə versiyaya rollback onu silir;
   - öz logrotate faylı `/etc/logrotate.d/novusgate-fail2ban` (həftəlik, `fail2ban-client flushlogs`);
   - işləyən fail2ban-a `fail2ban-client set logtarget`.

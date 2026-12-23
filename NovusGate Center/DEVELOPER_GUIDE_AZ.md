@@ -100,6 +100,7 @@ Bütün `/api` sorğuları və terminalın WebSocket handshake-i Center-in öz o
 | POST | `/api/servers/:id/install` | quraşdırma, yenidən quraşdırma, yeniləmə və ya miqrasiya (SSE) |
 | POST | `/api/servers/:id/uninstall` | NovusGate-i silmə |
 | POST | `/api/servers/:id/join-vpn` | panelin cihaz quraşdırma skriptini icra etmə (SSE) |
+| POST | `/api/servers/:id/firewall-engine` | `{ action: "check" \| "switch" }` (SSE): serverin iptables firewall mühərrikindən nftables-ə keçə bilib-bilmədiyinə baxır və ya keçirir. Keçid yeni SSH girişi ilə təsdiqlənir; o olmasa server onu özü geri qaytarır |
 | POST | `/api/servers/:id/command` | bir əmr icra etmə |
 | GET | `/api/servers/:id/jobs` | iş logları |
 | GET | `/api/servers/:id/jobs/:name` | bir log; `?download=1` onu yükləyir |
@@ -139,6 +140,7 @@ Bash `scripts/*.sh` fayllarındadır və `lib/scripts.js` tərəfindən doldurul
 | `update.sh` | ehtiyat nüsxə və avtomatik geri qaytarma ilə yeniləmə |
 | `reinstall.sh` | saxlanılan məlumatların üstünə yeni kod |
 | `migrate.sh` | yalnız baza miqrasiyaları |
+| `firewall-engine.sh` | `check`, `switch`, `confirm`: iptables mühərrikindən nftables-ə. `switch` yoxlayır, geri qaytarma skriptini yazır və onun üçün systemd taymeri qurur, `FIREWALL_ENGINE=nft` yazır, control plane-in "handed over to nftables" sətrini gözləyir, yoxlayır (cədvəl yüklənib, SSH portu açıqdır, qaydalar boot üçün saxlanılıb, fail2ban-ın ban hərəkəti var) və təsdiq üçün taymeri yenidən qurur (300 s). `confirm` taymeri dayandırır. Taymerdən sonrakı hər xəta geri qaytarmanı dərhal işə salır |
 | `uninstall.sh` | NovusGate-i silir |
 | `preflight.sh` | heç nə dəyişməzdən əvvəl host-u yoxlayır |
 | `helpers.sh` | `compose`, `apt_get` və başqa ortaq funksiyalar |
