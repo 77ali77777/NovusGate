@@ -193,7 +193,7 @@ Removes the server from the Center's list together with its job logs. Nothing ch
 | Problem | What to do |
 |---------|------------|
 | Center cannot connect | check the address, SSH port, and the server's or provider's firewall |
-| Authentication failed | check the password or key. If root login is disabled, use a user with passwordless `sudo` |
+| "The server refused the SSH login" | the saved user, password or key is not accepted. The Center stops its automatic refresh for this server: every attempt is a failed login, and after 3 of them the server's Fail2Ban bans your computer. Remove the server and add it again with the right password; if you are banned, wait or unban your address in the panel (**Fail2Ban → Banned IPs**). If root login is disabled, use a user with passwordless `sudo` |
 | The page asks for a master password | set one at the first start, enter it at every later start (see **Master password**) |
 | "Wrong master password", and you do not remember it | **Forgot it?** on the lock screen: the saved servers are removed and you start over. It cannot be recovered |
 | "The SSH host key of ... changed" | the server shows another key than the remembered one. After a reinstall of the server click **Forget host key**; otherwise do not connect (see **SSH host key** above) |

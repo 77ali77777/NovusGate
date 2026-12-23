@@ -1456,10 +1456,10 @@
       document.getElementById('serverTitle').textContent = selectedServer.name;
       document.getElementById('refreshBtn').style.display = 'inline-block';
       
-      await refreshStatus();
+      const keepRefreshing = await refreshStatus();
       
-      // Start polling
-      pollingInterval = setInterval(() => refreshStatus(true), 10000);
+      // Start polling, unless the server refused the login (renderLoginRefused).
+      if (keepRefreshing !== false) pollingInterval = setInterval(() => refreshStatus(true), 10000);
     }
     
     async function refreshStatus(silent = false) {
@@ -1505,6 +1505,13 @@
           if (btn) btn.textContent = '↻ Refresh';
           const shown = document.getElementById('hkPresented');
           if (!shown || shown.textContent !== err.detail.presented) renderHostKeyChanged(err.detail);
+        } else if (err.detail && err.detail.code === 'ssh_auth_failed') {
+          // A wrong password must not be repeated every 10 seconds: the
+          // server's fail2ban bans this computer after 3 failed logins.
+          if (pollingInterval) clearInterval(pollingInterval);
+          pollingInterval = null;
+          renderLoginRefused();
+          return false;
         } else if (!silent) {
           content.innerHTML = `
             <div class="card">
@@ -2167,6 +2174,25 @@
     }
 
     
+    // renderLoginRefused: the server did not accept the saved user, password
+    // or key. The automatic refresh is stopped; Try again makes one attempt.
+    function renderLoginRefused() {
+      const btn = document.getElementById('refreshBtn');
+      if (btn) btn.textContent = '↻ Refresh';
+      document.getElementById('mainContent').innerHTML = `
+        <div class="card" id="loginRefused" style="border: 1px solid var(--danger);">
+          <div style="color: var(--danger); font-weight: 600; margin-bottom: 8px;">⚠️ The server refused the SSH login</div>
+          <p style="margin-bottom: 10px;">The user name, the password or the key saved for this server is not accepted.</p>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
+            The automatic refresh is stopped for this server. Each attempt is a failed login on the server, and after 3 of them
+            its Fail2Ban bans this computer (for an hour, longer each time). If the password is wrong, remove the server and add
+            it again with the right one. If you are banned already, wait, or unban your address in the panel (Fail2Ban → Banned).
+          </p>
+          <button class="btn btn-primary" onclick="selectServer(selectedServer.id)">Try again once</button>
+        </div>
+      `;
+    }
+
     // renderHostKeyChanged explains a refused connection: the server shows
     // another SSH host key than the one remembered. Built with textContent:
     // the values come from the network.

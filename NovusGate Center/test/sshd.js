@@ -1,8 +1,8 @@
 const crypto = require('node:crypto');
 
 // A small SSH server for tests (ssh2's own Server): it shows the host key it
-// is given, lets in whoever sends a password and answers every command with
-// exit code 0.
+// is given, lets in whoever sends a password (or only the password given)
+// and answers every command with exit code 0.
 // seen lists what a client sent after the key exchange, so a test can tell
 // whether a password ever left the Center.
 
@@ -16,7 +16,8 @@ function newHostKey() {
 }
 
 // startSshd listens on 127.0.0.1 (port 0: any free port) with the host key.
-function startSshd(hostKey, port = 0) {
+// password: when given, any other password is refused.
+function startSshd(hostKey, port = 0, { password } = {}) {
   const { Server } = require('ssh2');
   const seen = { logins: [], commands: [] };
   const clients = new Set();
@@ -28,7 +29,7 @@ function startSshd(hostKey, port = 0) {
     client.on('authentication', (ctx) => {
       seen.logins.push({ method: ctx.method, password: ctx.password });
       // A client first asks with "none": make it send its password.
-      if (ctx.method === 'password') ctx.accept();
+      if (ctx.method === 'password' && (password === undefined || ctx.password === password)) ctx.accept();
       else ctx.reject(['password']);
     });
     client.on('ready', () => {

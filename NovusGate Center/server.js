@@ -528,6 +528,15 @@ app.get('/api/servers/:id/status', async (req, res) => {
         presented: err.presented
       });
     }
+    // The server refused the login. The page stops its 10-second refresh
+    // for this: a wrong password repeated that often gets this computer
+    // banned by the server's fail2ban (3 failed logins).
+    if (err.level === 'client-authentication') {
+      return res.status(502).json({
+        error: 'The server refused the SSH login: check the user name and the password or key',
+        code: 'ssh_auth_failed'
+      });
+    }
     res.status(500).json({ error: 'Unable to connect to server: ' + err.message });
   }
 });

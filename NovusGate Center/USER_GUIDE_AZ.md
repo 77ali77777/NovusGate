@@ -195,7 +195,7 @@ Serveri iş logları ilə birlikdə Center-in siyahısından çıxarır. Serveri
 | Problem | Nə etməli |
 |---------|-----------|
 | Center qoşula bilmir | ünvanı, SSH portunu, serverin və ya provayderin firewall-unu yoxlayın |
-| Autentifikasiya alınmır | parolu və ya açarı yoxlayın. Root girişi bağlıdırsa, parolsuz `sudo`-su olan istifadəçi işlədin |
+| "The server refused the SSH login" | yadda saxlanılmış istifadəçi, parol və ya açar qəbul edilmir. Center bu server üçün avtomatik yenilənməni dayandırır: hər cəhd uğursuz girişdir və 3 cəhddən sonra serverin Fail2Ban-ı kompüterinizi ban edir. Serveri silib düzgün parolla yenidən əlavə edin; ban edilmisinizsə, gözləyin və ya paneldə ünvanınızı ban-dan çıxarın (**Fail2Ban → Ban edilmiş IP-lər**). Root girişi bağlıdırsa, parolsuz `sudo`-su olan istifadəçi işlədin |
 | Səhifə master parol soruşur | ilk başlanğıcda parol qoyun, sonrakı hər başlanğıcda onu daxil edin (bax: **Master parol**) |
 | "Wrong master password" və parolu xatırlamırsınız | kilid ekranında **Forgot it?**: yadda saxlanılmış serverlər silinir və yenidən başlayırsınız. Parol bərpa edilə bilməz |
 | "The SSH host key of ... changed" | server yadda saxlanılandan başqa açar göstərir. Serveri yenidən quraşdırmısınızsa **Forget host key** basın; əks halda qoşulmayın (yuxarıda **SSH host açarı**) |

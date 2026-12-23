@@ -120,3 +120,26 @@ test('the Center remembers a host key, refuses another one and can forget it', {
 
   assert.strictEqual((await center.call('DELETE', '/api/servers/no-such-server/hostkey')).status, 404);
 });
+
+// A wrong SSH password repeated by the page's 10-second refresh got the
+// admin's own computer banned by the server's fail2ban. The Center now names
+// the refused login, so the page can stop its refresh.
+test('a refused SSH login is named, so the page can stop repeating it', { skip }, async (t) => {
+  const center = await startCenterCopy(t);
+  assert.strictEqual((await center.setup()).status, 200);
+  const sshd = await startSshd(newHostKey(), 0, { password: 'the-right-password' });
+  t.after(() => sshd.close());
+  const added = await center.call('POST', '/api/servers', { name: 'wrong', host: '127.0.0.1', port: sshd.port, username: 'root', password: 'a-wrong-password' });
+  const status = await center.call('GET', `/api/servers/${added.body.id}/status`);
+  assert.strictEqual(status.status, 502);
+  assert.strictEqual(status.body.code, 'ssh_auth_failed');
+  assert.ok(!JSON.stringify(status.body).includes('a-wrong-password'));
+  // One status check is one failed login on the server, not several.
+  assert.strictEqual(sshd.seen.logins.filter((l) => l.method === 'password').length, 1);
+
+  // The page: it stops the refresh for this answer and says why.
+  const page = require('node:fs').readFileSync(require('node:path').join(center.dir, 'public', 'index.html'), 'utf8');
+  const branch = page.slice(page.indexOf("err.detail.code === 'ssh_auth_failed'"));
+  assert.match(branch.slice(0, 500), /clearInterval\(pollingInterval\)[\s\S]*renderLoginRefused\(\)[\s\S]*return false/);
+  assert.match(page, /if \(keepRefreshing !== false\) pollingInterval = setInterval/);
+});
