@@ -20,6 +20,7 @@ NovusGate Center/
 ├── server.js              # Express marşrutları, Socket.IO terminalı
 ├── lib/
 │   ├── archive.js         # server/ və web/-i arxivləyir (tar)
+│   ├── hostkey.js         # SSH host açarı: ilk qoşulmada yadda saxlanılır, sonra yoxlanılır
 │   ├── joblog.js          # hər işin tam çıxışı, data/jobs/
 │   ├── jobs.js            # hər serverdə bir uzun iş
 │   ├── join.js            # Join VPN: panelin skriptini yoxlayır və icra edir
@@ -28,7 +29,7 @@ NovusGate Center/
 │   ├── scripts.js         # scripts/*.sh-i yükləyir və @@NAME@@ yerlərini doldurur
 │   ├── selfcheck.js       # işləyən nüsxə öz qovluğundan köhnədirmi?
 │   ├── sse.js             # SSE köməkçiləri
-│   ├── ssh.js             # qoşulma, root olmayan istifadəçi üçün sudo
+│   ├── ssh.js             # qoşulma konfiqi, host açarı yoxlaması, root olmayan istifadəçi üçün sudo
 │   ├── store.js           # data/servers.json
 │   └── validate.js        # quraşdırma forması, Docker və Fail2ban adları
 ├── modules/
@@ -38,7 +39,7 @@ NovusGate Center/
 ├── public/index.html      # bütün səhifə
 ├── test/                  # *.test.js
 ├── data/                  # işləyərkən yaranır, git-də yoxdur
-│   ├── servers.json       # serverlər SSH məlumatları ilə (açıq mətn)
+│   ├── servers.json       # serverlər SSH məlumatları (açıq mətn) və host açarı barmaq izləri ilə
 │   └── jobs/<server>/     # iş logları (maskasız)
 ├── Dockerfile
 └── docker-compose.yml     # ../-i /project_root kimi və ./data-nı mount edir
@@ -81,7 +82,8 @@ Bütün `/api` sorğuları və terminalın WebSocket handshake-i Center-in öz o
 | GET | `/api/center/status` | işləyən nüsxə köhnədirmi |
 | GET, POST | `/api/servers` | siyahı, əlavə etmə |
 | DELETE | `/api/servers/:id` | iş logları ilə birlikdə siyahıdan çıxarma |
-| GET | `/api/servers/:id/status` | quraşdırılıb ya yox, konteynerlər, disk, yaddaş, CPU, işləmə müddəti |
+| DELETE | `/api/servers/:id/hostkey` | yadda saxlanılmış SSH host açarını unutmaq; növbəti qoşulma o vaxt göstərilən açarı yadda saxlayır |
+| GET | `/api/servers/:id/status` | quraşdırılıb ya yox, konteynerlər, disk, yaddaş, CPU, işləmə müddəti, `hostKey`. Dəyişmiş host açarında cavab 409: `code: "host_key_changed"`, `remembered` və `presented` |
 | GET | `/api/servers/:id/credentials` | serverin `.env`-indəki dəyərlər |
 | GET | `/api/servers/:id/vpn-config` | `admin-vpn.conf` |
 | POST | `/api/servers/:id/install` | quraşdırma, yenidən quraşdırma, yeniləmə və ya miqrasiya (SSE) |
@@ -149,6 +151,14 @@ Bash `scripts/*.sh` fayllarındadır və `lib/scripts.js` tərəfindən doldurul
 ## SSH
 
 `lib/ssh.js`-də hər şey üçün bir `connect` var. `root` olmayan istifadəçidə hər əmr `sudo -n bash -c '...'` kimi işləyir, ona görə marşrutlara və skriptlərə ayrıca `sudo` lazım deyil. Terminal SSH istifadəçisinin adi shell-ini açır.
+
+Hər qoşulma (marşrutlar, log axını, terminal) parametrlərini `sshConfig(server)`-dən alır; başqa heç bir yer ssh2 konfiqi qurmamalıdır (`test/hostkey.test.js` bunu yoxlayır). `sshConfig` ssh2-nin `hostVerifier`-inə `lib/hostkey.js`-dəki yoxlamanı qoyur:
+
+- serverdə hələ `hostKey` yoxdur: barmaq izi (`SHA256:` və doldurmasız base64, `ssh-keygen -lf`-in yazdığı kimi) `servers.json`-a yazılır və qoşulma davam edir (ilk istifadədə etibar);
+- eyni barmaq izi: qoşulma davam edir;
+- başqası: ssh2 açar mübadiləsində, autentifikasiyadan əvvəl dayanır və `sshError(config, err)` ssh2-nin "Handshake failed" mesajı əvəzinə `HostKeyError` (`code: "host_key_changed"`) qaytarır.
+
+Serverin redaktə marşrutu yoxdur: host və port əlavə edildiyi kimi qalır, ona görə yadda saxlanılmış açar həmişə eyni ünvana aiddir. `test/hostkey-live.test.js` bütün yolu ssh2-nin öz serverinə (`test/sshd.js`) qarşı, Center-in ayrıca `data/`-sı olan surətindən yoxlayır.
 
 ## Təhlükəsizlik Qeydləri
 

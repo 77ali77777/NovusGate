@@ -20,6 +20,7 @@ NovusGate Center/
 ├── server.js              # Express routes, Socket.IO terminal
 ├── lib/
 │   ├── archive.js         # packs server/ and web/ (tar)
+│   ├── hostkey.js         # SSH host key: remembered at first use, checked later
 │   ├── joblog.js          # full output of each job in data/jobs/
 │   ├── jobs.js            # one long job per server
 │   ├── join.js            # Join VPN: checks and runs the panel's script
@@ -28,7 +29,7 @@ NovusGate Center/
 │   ├── scripts.js         # loads scripts/*.sh and fills @@NAME@@
 │   ├── selfcheck.js       # is the running copy older than its folder?
 │   ├── sse.js             # SSE helpers
-│   ├── ssh.js             # connection, sudo for non-root users
+│   ├── ssh.js             # connection config, host key check, sudo for non-root users
 │   ├── store.js           # data/servers.json
 │   └── validate.js        # install form, Docker and Fail2ban names
 ├── modules/
@@ -38,7 +39,7 @@ NovusGate Center/
 ├── public/index.html      # the whole page
 ├── test/                  # *.test.js
 ├── data/                  # created at run time, not in git
-│   ├── servers.json       # servers with SSH credentials (plain text)
+│   ├── servers.json       # servers with SSH credentials (plain text) and host key fingerprints
 │   └── jobs/<server>/     # job logs (unmasked)
 ├── Dockerfile
 └── docker-compose.yml     # mounts ../ as /project_root and ./data
@@ -81,7 +82,8 @@ Every `/api` request and the terminal's WebSocket handshake must come from the C
 | GET | `/api/center/status` | is the running copy out of date |
 | GET, POST | `/api/servers` | list, add |
 | DELETE | `/api/servers/:id` | remove from the list, with its job logs |
-| GET | `/api/servers/:id/status` | installed or not, containers, disk, memory, CPU, uptime |
+| DELETE | `/api/servers/:id/hostkey` | forget the remembered SSH host key; the next connection remembers the key shown then |
+| GET | `/api/servers/:id/status` | installed or not, containers, disk, memory, CPU, uptime, `hostKey`. A changed host key answers 409 with `code: "host_key_changed"`, `remembered` and `presented` |
 | GET | `/api/servers/:id/credentials` | values from the server's `.env` |
 | GET | `/api/servers/:id/vpn-config` | `admin-vpn.conf` |
 | POST | `/api/servers/:id/install` | install, reinstall, update or migrate (SSE) |
@@ -149,6 +151,14 @@ The bash lives in `scripts/*.sh` and is rendered by `lib/scripts.js`:
 ## SSH
 
 `lib/ssh.js` has one `connect` for everything. For a user other than `root` each command runs as `sudo -n bash -c '...'`, so routes and scripts need no `sudo` of their own. The terminal opens a normal shell of the SSH user.
+
+Every connection (routes, the log stream, the terminal) takes its settings from `sshConfig(server)`; nothing else may build an ssh2 config (`test/hostkey.test.js` checks it). `sshConfig` sets ssh2's `hostVerifier` to the check in `lib/hostkey.js`:
+
+- no `hostKey` on the server yet: the fingerprint (`SHA256:` and unpadded base64, as `ssh-keygen -lf` prints it) is written to `servers.json` and the connection goes on (trust on first use);
+- the same fingerprint: the connection goes on;
+- another one: ssh2 stops during the key exchange, before authentication, and `sshError(config, err)` returns a `HostKeyError` (`code: "host_key_changed"`) instead of ssh2's "Handshake failed".
+
+A server has no edit route: host and port stay as added, so a remembered key always belongs to the same address. `test/hostkey-live.test.js` runs the whole path against ssh2's own server (`test/sshd.js`) from a copy of the Center with its own `data/`.
 
 ## Security Notes
 

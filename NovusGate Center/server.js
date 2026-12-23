@@ -23,7 +23,7 @@ const { createStore } = require('./lib/store');
 const { createJobLock } = require('./lib/jobs');
 const { createProjectArchive } = require('./lib/archive');
 const { resolveProjectRoot } = require('./lib/projectRoot');
-const { connect: connectSSH, sshConfig, ptyWindow, uploadText } = require('./lib/ssh');
+const { connect: connectSSH, sshConfig, sshError, setHostKeyStore, ptyWindow, uploadText } = require('./lib/ssh');
 const { validateJoinScript, normalizeScript, joinCommand } = require('./lib/join');
 const { centerStale } = require('./lib/selfcheck');
 
@@ -103,6 +103,13 @@ function generateId() {
 // SSH Connection helper
 // Commands run as root: a non-root SSH user goes through sudo -n (lib/ssh).
 const createSSHConnection = (server) => connectSSH(server);
+// The first connection to a server remembers its SSH host key; later ones
+// must show the same key (lib/hostkey.js).
+setHostKeyStore((id, fingerprint) => {
+  store.updateServer(id, (s) => {
+    s.hostKey = fingerprint;
+  });
+});
 
 // Execute SSH command
 function execSSH(conn, command) {
@@ -143,6 +150,7 @@ app.get('/api/servers', (req, res) => {
     status: s.status,
     lastCheck: s.lastCheck,
     installedAt: s.installedAt,
+    hostKey: s.hostKey || null, // fingerprint of the remembered SSH host key
     history: s.history
   }));
   res.json(servers);
@@ -174,6 +182,17 @@ app.post('/api/servers', (req, res) => {
   store.update((data) => data.servers.push(server));
 
   res.json({ id: server.id, message: 'Server added' });
+});
+
+// DELETE /api/servers/:id/hostkey - forget the remembered SSH host key, so
+// the next connection remembers the key the server shows then (after a
+// reinstall of the server).
+app.delete('/api/servers/:id/hostkey', (req, res) => {
+  const server = store.updateServer(req.params.id, (s) => {
+    delete s.hostKey;
+  });
+  if (!server) return res.status(404).json({ error: 'Server not found' });
+  res.json({ message: 'Host key forgotten' });
 });
 
 // DELETE /api/servers/:id
@@ -265,7 +284,9 @@ app.get('/api/servers/:id/status', async (req, res) => {
       // CPU & Uptime
       cpuUsage,
       uptime,
-      lastCheck: server.lastCheck
+      lastCheck: server.lastCheck,
+      // Read again: the first connection has just remembered it.
+      hostKey: (loadServers().servers.find((s) => s.id === server.id) || {}).hostKey || null
     });
     
   } catch (err) {
@@ -274,6 +295,16 @@ app.get('/api/servers/:id/status', async (req, res) => {
       s.lastCheck = new Date().toISOString();
     });
 
+    // Another host key than the remembered one: say so with both
+    // fingerprints, so the page can offer to forget the old one.
+    if (err.code === 'host_key_changed') {
+      return res.status(409).json({
+        error: err.message,
+        code: err.code,
+        remembered: err.remembered,
+        presented: err.presented
+      });
+    }
     res.status(500).json({ error: 'Unable to connect to server: ' + err.message });
   }
 });
@@ -917,6 +948,7 @@ io.on('connection', (socket) => {
       socket.emit('output', `\r\nConnecting to ${serverConfig.host}...\r\n`);
       
       conn = new Client();
+      const terminalConfig = sshConfig(serverConfig);
       
       conn.on('ready', () => {
         socket.emit('output', '\r\nConnected! Opening shell...\r\n');
@@ -945,15 +977,16 @@ io.on('connection', (socket) => {
       });
       
       conn.on('error', (err) => {
-        socket.emit('output', `\r\nConnection error: ${err.message}\r\n`);
+        socket.emit('output', `\r\nConnection error: ${sshError(terminalConfig, err).message}\r\n`);
       });
       
       conn.on('close', () => {
         socket.emit('output', '\r\nDisconnected.\r\n');
       });
 
-      // Same authentication as installs (the key passphrase included).
-      conn.connect(sshConfig(serverConfig));
+      // Same authentication as installs (the key passphrase and the host
+      // key check included).
+      conn.connect(terminalConfig);
 
     } catch (err) {
       socket.emit('output', `\r\nError: ${err.message}\r\n`);

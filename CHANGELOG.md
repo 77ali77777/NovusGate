@@ -56,6 +56,7 @@ Changes since 0.7.0, made in October 2026.
 - NovusGate Center: the question before **Prune** says that every unused image on the whole server is deleted. A failed image or volume deletion is now reported.
 
 ### Security
+- NovusGate Center checks the SSH host key of a server: it remembers the key's fingerprint at the first connection and shows it on the server page, and when a later connection shows another key it stops before the password or the private key is sent. **Forget host key** accepts the new key after a reinstall of the server. Before, the Center connected to whatever answered at the address.
 - NovusGate Center started with `npm start` listens on this computer only (`HOST` changes it), and it answers only to `localhost` or the names in `CENTER_HOSTS`: a page of another site that points its name at your computer can no longer use it. With Docker, publish the port as `127.0.0.1:3017:3017`.
 - Dependencies with known vulnerabilities are updated in the panel and the Center (`npm audit`: 0); React Router 7, i18next 27, Vite 8.
 - NovusGate Center checks image, volume and Fail2ban jail names and addresses before they reach a shell on the server.

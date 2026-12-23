@@ -66,6 +66,21 @@ Soldan serveri seçin. Səhifə hər 10 saniyədə yenilənir və bunları göst
 
 Hər serverdə eyni vaxtda bir uzun iş gedir. Birincisi bitməyənə qədər ikincisi rədd edilir.
 
+### SSH host açarı
+
+Server kim olduğunu SSH host açarı ilə sübut edir. Center serverə ilk qoşulmada açarın barmaq izini yadda saxlayır və **Resources** bölməsində göstərir (`SHA256:...`). Yoxlamaq üçün serverdə bu əmri icra edib müqayisə edin:
+
+```bash
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+Sonrakı hər qoşulma (status, quraşdırma, terminal, loglar) eyni açarı göstərməlidir. Server başqa açar göstərsə, Center parolu və ya açarı göndərməzdən əvvəl dayanır və hər iki barmaq izini göstərir:
+
+- serveri və ya onun sistemini yenidən quraşdırmısınızsa: **Forget host key** düyməsini basın, növbəti qoşulma yeni açarı yadda saxlayacaq;
+- quraşdırmamısınızsa: qoşulmayın. Həmin ünvanda başqa maşın cavab verə bilər.
+
+Bu yoxlamadan əvvəl əlavə edilmiş serverlərin açarı növbəti qoşulmada yadda saxlanılır.
+
 ## NovusGate-i Quraşdırmaq
 
 1. Serveri seçin və **📦 Install** düyməsini basın.
@@ -165,6 +180,7 @@ Serveri iş logları ilə birlikdə Center-in siyahısından çıxarır. Serveri
 |---------|-----------|
 | Center qoşula bilmir | ünvanı, SSH portunu, serverin və ya provayderin firewall-unu yoxlayın |
 | Autentifikasiya alınmır | parolu və ya açarı yoxlayın. Root girişi bağlıdırsa, parolsuz `sudo`-su olan istifadəçi işlədin |
+| "The SSH host key of ... changed" | server yadda saxlanılandan başqa açar göstərir. Serveri yenidən quraşdırmısınızsa **Forget host key** basın; əks halda qoşulmayın (yuxarıda **SSH host açarı**) |
 | `sudo: a password is required` | istifadəçiyə sudoers-də `NOPASSWD` lazımdır |
 | Quraşdırma yoxlamalarda dayanır | log nəyin çatmadığını göstərir (sistem versiyası, yaddaş, disk, tutulmuş portlar). Heç nə dəyişdirilməyib |
 | "Already installed" | **Update** və ya **Reinstall** işlədin |
@@ -186,9 +202,10 @@ docker compose logs -f control-plane
 
 1. Center-i öz kompüterinizdə saxlayın və 3017 portunu xaricə açmayın. `npm start` ilə o yalnız bu kompüterdə dinləyir. Docker ilə `docker-compose.yml`-də portu `"127.0.0.1:3017:3017"` kimi yazın, əks halda şəbəkənizdəki başqa kompüterlər onu aça bilər. O yalnız `localhost` adına cavab verir; başqa ad `CENTER_HOSTS`-da göstərilməlidir.
 2. `NovusGate Center/data/` qovluğunu qoruyun: orada SSH məlumatları və iş logları var.
-3. `admin-vpn.conf` faylını təhlükəsiz saxlayın. O, panelə yol açır.
-4. Quraşdırmadan sonra admin parolunu paneldə dəyişin.
-5. Böyük dəyişikliklərdən əvvəl paneldən ehtiyat nüsxə yükləyin (**Parametrlər → Sistem → Ehtiyat nüsxələr**) və `.env`-in nüsxəsini də onunla saxlayın.
+3. Server əlavə etdikdən sonra onun səhifəsindəki SSH host açarını serverdəki `ssh-keygen -lf` nəticəsi ilə müqayisə edin. Yenidən quraşdırmadığınız server üçün **Forget host key** düyməsini heç vaxt basmayın.
+4. `admin-vpn.conf` faylını təhlükəsiz saxlayın. O, panelə yol açır.
+5. Quraşdırmadan sonra admin parolunu paneldə dəyişin.
+6. Böyük dəyişikliklərdən əvvəl paneldən ehtiyat nüsxə yükləyin (**Parametrlər → Sistem → Ehtiyat nüsxələr**) və `.env`-in nüsxəsini də onunla saxlayın.
 
 ## Dəstək
 

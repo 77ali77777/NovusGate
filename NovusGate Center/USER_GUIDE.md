@@ -64,6 +64,21 @@ Select a server on the left. The page refreshes every 10 seconds and shows:
 
 One long job runs per server at a time. A second one is refused until the first ends.
 
+### SSH host key
+
+A server proves who it is with its SSH host key. The Center remembers the key's fingerprint at the first connection to a server and shows it under **Resources** (`SHA256:...`). To check it, run this on the server and compare:
+
+```bash
+ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
+```
+
+Every later connection (status, install, terminal, logs) must show the same key. If the server shows another one, the Center stops before it sends the password or the key and shows both fingerprints:
+
+- you reinstalled the server or its system: click **Forget host key** and the next connection remembers the new key;
+- you did not: do not connect. Another machine may answer at that address.
+
+Servers added before this check get their key remembered at the next connection.
+
 ## Installing NovusGate
 
 1. Select the server and click **📦 Install**.
@@ -163,6 +178,7 @@ Removes the server from the Center's list together with its job logs. Nothing ch
 |---------|------------|
 | Center cannot connect | check the address, SSH port, and the server's or provider's firewall |
 | Authentication failed | check the password or key. If root login is disabled, use a user with passwordless `sudo` |
+| "The SSH host key of ... changed" | the server shows another key than the remembered one. After a reinstall of the server click **Forget host key**; otherwise do not connect (see **SSH host key** above) |
 | `sudo: a password is required` | the user needs `NOPASSWD` in sudoers |
 | Installation stops at the checks | the log lists what is missing (system version, memory, disk, busy ports). Nothing was changed |
 | "Already installed" | use **Update** or **Reinstall** |
@@ -184,9 +200,10 @@ docker compose logs -f control-plane
 
 1. Keep the Center on your own computer and do not publish port 3017. Started with `npm start` it listens on this computer only. With Docker, write the port in `docker-compose.yml` as `"127.0.0.1:3017:3017"`, otherwise other computers in your network can open it. It answers only to `localhost`; another name must be listed in `CENTER_HOSTS`.
 2. Protect the `NovusGate Center/data/` folder: it holds SSH credentials and job logs.
-3. Keep `admin-vpn.conf` safe. It opens the way to the panel.
-4. Change the admin password in the panel after the installation.
-5. Download a backup in the panel (**Settings → System → Backups**) before large changes, and keep a copy of `.env` with it.
+3. After you add a server, compare the SSH host key on its page with `ssh-keygen -lf` on the server. Never click **Forget host key** for a server you did not reinstall.
+4. Keep `admin-vpn.conf` safe. It opens the way to the panel.
+5. Change the admin password in the panel after the installation.
+6. Download a backup in the panel (**Settings → System → Backups**) before large changes, and keep a copy of `.env` with it.
 
 ## Support
 

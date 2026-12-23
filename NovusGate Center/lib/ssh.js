@@ -1,7 +1,16 @@
 const { shellQuote } = require('./scripts');
+const { createHostKeyCheck } = require('./hostkey');
+
+// rememberHostKey stores the fingerprint a server showed at the first
+// connection (server.js sets it to write servers.json).
+let rememberHostKey = () => {};
+function setHostKeyStore(remember) {
+  rememberHostKey = remember;
+}
 
 // sshConfig is the ssh2 connect config for a saved server; installs, status
-// checks and the terminal all use it, so they authenticate the same way.
+// checks, the log stream and the terminal all use it, so they authenticate
+// the same way and all check the server's host key (lib/hostkey.js).
 function sshConfig(server) {
   const config = {
     host: server.host,
@@ -15,7 +24,17 @@ function sshConfig(server) {
   } else if (server.password) {
     config.password = server.password;
   }
+  const check = createHostKeyCheck(server, (fp) => rememberHostKey(server.id, fp));
+  config.hostVerifier = (key) => check.verify(key);
+  // Not part of ssh2's config: sshError reads it to explain a refused key.
+  Object.defineProperty(config, 'hostKeyCheck', { value: check, enumerable: false });
   return config;
+}
+
+// sshError is the error to show for a failed connection: a refused host key
+// with its explanation, not ssh2's "Handshake failed".
+function sshError(config, err) {
+  return (config.hostKeyCheck && config.hostKeyCheck.error()) || err;
 }
 
 // asRoot runs a command as root: unchanged for root, otherwise through
@@ -45,8 +64,9 @@ function connect(server, ClientClass = require('ssh2').Client) {
       conn.exec = (command, ...rest) => exec(asRoot(server, command), ...rest);
       resolve(conn);
     });
-    conn.on('error', reject);
-    conn.connect(sshConfig(server));
+    const config = sshConfig(server);
+    conn.on('error', (err) => reject(sshError(config, err)));
+    conn.connect(config);
   });
 }
 
@@ -64,4 +84,4 @@ function uploadText(conn, remotePath, text, mode) {
   });
 }
 
-module.exports = { sshConfig, asRoot, ptyWindow, connect, uploadText };
+module.exports = { sshConfig, sshError, setHostKeyStore, asRoot, ptyWindow, connect, uploadText };
