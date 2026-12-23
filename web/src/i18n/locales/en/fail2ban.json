@@ -143,6 +143,7 @@
     "overridden": "The jail {{jail}} does not run with the values saved here ({{settings}}): another Fail2Ban file on the server sets them.",
     "recidive_off": "Repeat offenders is switched on here but does not run: another Fail2Ban file switches it off, or it could not start.",
     "recidive_blind": "Repeat offenders reads another file than the one Fail2Ban logs to ({{log}}), so it never sees a ban and never acts.",
-    "recidive_never": "Repeat offenders can never act: {{bans}} SSH bans of one address take at least {{needed}}, but they are counted within {{window}}. Shorten the first ban or widen its window."
+    "recidive_never": "Repeat offenders can never act: {{bans}} SSH bans of one address take at least {{needed}}, but they are counted within {{window}}. Shorten the first ban or widen its window.",
+    "no_action": "The jail {{jail}} runs but has no ban action: it counts failed logins and bans nobody. This happens when Fail2Ban is only reloaded after its ban method changed. Run the firewall setup on the server again (Center → Update), or on the server: fail2ban-client reload --restart {{jail}}"
   }
 }

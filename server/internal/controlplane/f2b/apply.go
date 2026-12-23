@@ -121,6 +121,7 @@ type Live struct {
 	Increment bool
 	MaxTime   int      // 0: none
 	IgnoreIP  []string // as fail2ban lists them
+	Actions   []string // the jail's ban actions; none: the jail bans nobody
 	Ports     []string // of the jail's ban actions: "22", "ssh", or a range such as "0:65535"
 	LogPaths  []string // files the jail reads
 }
@@ -153,6 +154,7 @@ func ReadLive(r Runner, jail string) (Live, bool) {
 		BanTime:  liveNumber(r, jail, "bantime"),
 		MaxTime:  liveNumber(r, jail, "bantime.maxtime"),
 		IgnoreIP: []string{},
+		Actions:  []string{},
 		Ports:    []string{},
 		LogPaths: []string{},
 	}
@@ -165,7 +167,8 @@ func ReadLive(r Runner, jail string) (Live, bool) {
 	if out, err := client(r, "get", jail, "logpath"); err == nil {
 		l.LogPaths = treeItems(out)
 	}
-	if out, err := client(r, "get", jail, "actions"); err == nil {
+	// Measured: a jail without actions answers "No actions for jail <name>".
+	if out, err := client(r, "get", jail, "actions"); err == nil && !strings.Contains(strings.ToLower(out), "no actions") {
 		lines := strings.Split(strings.TrimSpace(out), "\n")
 		// The first line is a sentence, the rest are comma separated names.
 		for _, line := range lines[1:] {
@@ -174,6 +177,7 @@ func ReadLive(r Runner, jail string) (Live, bool) {
 				if action == "" {
 					continue
 				}
+				l.Actions = append(l.Actions, action)
 				// Measured on 1.0.2: a multiport action answers "22" or
 				// "22,2222", an allports action "0:65535".
 				port, err := client(r, "get", jail, "action", action, "port")

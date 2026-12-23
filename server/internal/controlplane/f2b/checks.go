@@ -125,14 +125,24 @@ func Check(r Runner, adminCIDR string) []Problem {
 		running[j] = true
 	}
 
+	// A jail that runs without a ban action counts failures and bans nobody.
+	// A plain reload after the ban action changed leaves it so (measured on
+	// fail2ban 1.0.2; "fail2ban-client reload --restart <jail>" repairs it).
+	for _, name := range Jails(r) {
+		if live, ok := ReadLive(r, name); ok && len(live.Actions) == 0 {
+			add(LevelCritical, "no_action", map[string]string{"jail": name})
+		}
+	}
+
 	sshd, sshdRuns := ReadLive(r, "sshd")
 	if !sshdRuns {
 		add(LevelCritical, "sshd_off", nil)
 	} else {
 		// A jail that bans on port 22 while SSH listens on 2222 bans nothing.
+		// (A jail without an action is reported above.)
 		missing := []string{}
 		for _, p := range SSHPorts(r) {
-			if !portCovered(p, sshd.Ports) {
+			if len(sshd.Actions) > 0 && !portCovered(p, sshd.Ports) {
 				missing = append(missing, p)
 			}
 		}

@@ -44,14 +44,14 @@ test('every protection problem the server can report has a sentence in en and az
     return // the web folder alone: nothing to compare with
   }
   const codes = [...source.matchAll(/add\(Level\w+, "([a-z_]+)"/g)].map((m) => m[1])
-  assert.ok(codes.length >= 9, `only ${codes.length} codes found in checks.go`)
+  assert.ok(codes.length >= 10, `only ${codes.length} codes found in checks.go`)
   for (const lang of ['en', 'az']) {
     const texts = JSON.parse(readFileSync(`src/i18n/locales/${lang}/fail2ban.json`, 'utf8')).checks
     for (const code of codes) {
       assert.ok(typeof texts[code] === 'string' && texts[code].length > 20, `${lang}: checks.${code}`)
     }
     // Every {{param}} a sentence uses must be one the server sends.
-    const sent = { port_mismatch: ['ssh_ports', 'jail_ports'], whitelist_off: ['addresses'], admin_not_whitelisted: ['network'],
+    const sent = { no_action: ['jail'], port_mismatch: ['ssh_ports', 'jail_ports'], whitelist_off: ['addresses'], admin_not_whitelisted: ['network'],
       overridden: ['jail', 'settings'], recidive_blind: ['log'], recidive_never: ['bans', 'needed', 'window'] }
     for (const [code, text] of Object.entries(texts)) {
       for (const m of text.matchAll(/\{\{(\w+)\}\}/g)) {

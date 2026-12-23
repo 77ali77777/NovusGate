@@ -143,6 +143,7 @@
     "overridden": "{{jail}} jail-i burada saxlanılan dəyərlərlə işləmir ({{settings}}): onları serverdəki başqa Fail2Ban faylı təyin edir.",
     "recidive_off": "Təkrar hücum edənlər burada aktiv edilib, amma işləmir: başqa Fail2Ban faylı onu söndürür və ya o başlaya bilməyib.",
     "recidive_blind": "Təkrar hücum edənlər Fail2Ban-ın yazdığı fayldan ({{log}}) başqa fayl oxuyur, ona görə heç bir ban-ı görmür və heç vaxt işə düşmür.",
-    "recidive_never": "Təkrar hücum edənlər heç vaxt işə düşə bilməz: bir ünvanın {{bans}} SSH ban-ı ən azı {{needed}} çəkir, amma onlar {{window}} ərzində sayılır. İlk ban-ı qısaldın və ya pəncərəni genişləndirin."
+    "recidive_never": "Təkrar hücum edənlər heç vaxt işə düşə bilməz: bir ünvanın {{bans}} SSH ban-ı ən azı {{needed}} çəkir, amma onlar {{window}} ərzində sayılır. İlk ban-ı qısaldın və ya pəncərəni genişləndirin.",
+    "no_action": "{{jail}} jail-i işləyir, amma ban hərəkəti yoxdur: uğursuz girişləri sayır və heç kimi ban etmir. Bu, ban üsulu dəyişəndən sonra Fail2Ban yalnız yenidən yüklənəndə baş verir. Serverdə firewall quraşdırmasını yenidən işə salın (Center → Update) və ya serverdə: fail2ban-client reload --restart {{jail}}"
   }
 }

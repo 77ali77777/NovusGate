@@ -220,6 +220,50 @@ func TestRealChecksSeeOtherFilesAndTheWrongPort(t *testing.T) {
 	}
 }
 
+// A plain reload after the ban action changed leaves the jail with no
+// action: it runs and bans nobody. Check must say so, and restarting the
+// jails (what setup-firewall.sh does now) must repair it and keep the bans.
+func TestRealReloadAfterAChangedBanActionLeavesNoAction(t *testing.T) {
+	r := realHost(t)
+	if _, err := EnsureDefaults(r, realAdminNet); err != nil {
+		t.Fatal(err)
+	}
+	const banned = "198.51.100.41"
+	client(r, "set", "sshd", "banip", banned)
+	const later = "/etc/fail2ban/jail.d/zz-action.local"
+	defer func() {
+		r.Run("", "rm", "-f", later)
+		client(r, "reload", "--restart", "--all")
+		client(r, "unban", "--all")
+	}()
+	r.Run("[sshd]\nbanaction = iptables-allports\n", "tee", later)
+	if _, err := client(r, "reload"); err != nil {
+		t.Fatal(err)
+	}
+	live, _ := ReadLive(r, "sshd")
+	if len(live.Actions) != 0 {
+		t.Skipf("this fail2ban keeps an action over a plain reload (%v): nothing to guard against here", live.Actions)
+	}
+	p := find(Check(r, realAdminNet), "no_action")
+	if p == nil || p.Params["jail"] != "sshd" || p.Level != LevelCritical {
+		t.Fatalf("a jail without a ban action is not reported: %+v", Check(r, realAdminNet))
+	}
+	if _, err := client(r, "reload", "--restart", "--all"); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(time.Second)
+	live, _ = ReadLive(r, "sshd")
+	if len(live.Actions) != 1 || live.Actions[0] != "iptables-allports" {
+		t.Errorf("after restarting the jails: actions %v", live.Actions)
+	}
+	if !bannedIn(r, "sshd", banned) {
+		t.Errorf("restarting the jails dropped a ban")
+	}
+	if find(Check(r, realAdminNet), "no_action") != nil {
+		t.Errorf("still reported after the repair")
+	}
+}
+
 // An address banned three times by sshd is banned by recidive, on every port.
 func TestRealRecidiveBansARepeatOffender(t *testing.T) {
 	r := realHost(t)

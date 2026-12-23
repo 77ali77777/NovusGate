@@ -338,6 +338,23 @@ func TestCheckSshdJailOff(t *testing.T) {
 	}
 }
 
+// Measured on fail2ban 1.0.2: after the ban action changed, a plain reload
+// leaves the jail running with no action. It counts failures and bans nobody.
+func TestCheckJailWithoutABanAction(t *testing.T) {
+	h := f2btest.NewHost()
+	if _, err := EnsureDefaults(h, "10.99.0.0/24"); err != nil {
+		t.Fatal(err)
+	}
+	h.NoActions = true
+	got := Check(h, "10.99.0.0/24")
+	if !reflect.DeepEqual(codes(got), []string{"no_action", "no_action"}) {
+		t.Fatalf("%v", codes(got))
+	}
+	if got[0].Level != LevelCritical || got[0].Params["jail"] != "sshd" || got[1].Params["jail"] != "recidive" {
+		t.Errorf("%+v", got)
+	}
+}
+
 // The jail bans on port 22 while SSH listens on 2222: banned addresses
 // still reach SSH.
 func TestCheckPortMismatch(t *testing.T) {

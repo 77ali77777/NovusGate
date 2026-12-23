@@ -21,6 +21,7 @@ type Host struct {
 	Override   map[string]f2b.Jail
 	BaseIgnore []string
 	OverIgnore []string     // non-nil: a later file replaces the whitelist
+	NoActions  bool         // the jails have lost their ban actions (a reload after a changed banaction)
 	Live       f2b.Settings // what fail2ban runs now
 	Banned     map[string][]string
 	SSHPorts   []string
@@ -261,6 +262,9 @@ func (h *Host) get(args []string) (string, error) {
 		}
 		return "Current monitored log file(s):\n`- " + path + "\n", nil
 	case "actions":
+		if h.NoActions {
+			return "No actions for jail " + args[0] + "\n", nil
+		}
 		if args[0] == "recidive" {
 			return "The jail recidive has the following actions:\niptables-allports\n", nil
 		}
