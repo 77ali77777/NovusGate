@@ -111,6 +111,8 @@ Set `meta.inlineError: true` when the form shows the error itself. Use `apiError
 
 ## State
 
+Help texts: a field has `HelpTip` (`what` / `who` / `effect`, checked by `tests/helpTips.test.mjs`); a page and a tab have `PageHelp` (`helpPages:<key>.purpose` / `does` / `rules` / `how`, checked by `tests/pageHelp.test.mjs`). `PageHeader` takes `help="<page>.page"`, `TabBar` takes `help="<page>.tabs"`; a new page or tab needs its entry in `en` and `az`.
+
 The Zustand store keeps the network the Devices page shows (chosen on that page, not in the sidebar), the mobile menu and the toasts. Only the selected network and the theme field are saved in `localStorage` (`novusgate-storage`). Server data belongs in React Query, not in the store. The server has no WebSocket route; React Query refreshes the lists.
 
 ## Roles

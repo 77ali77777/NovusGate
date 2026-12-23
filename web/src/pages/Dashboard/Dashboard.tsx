@@ -58,7 +58,7 @@ export const DashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('title')} description={t('description')} />
+      <PageHeader help="dashboard.page" title={t('title')} description={t('description')} />
 
       {/* Server Info Card */}
       {systemInfo && (

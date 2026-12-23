@@ -35,7 +35,7 @@ export const SettingsPage: React.FC = () => {
   ]
   return (
     <div className="space-y-6">
-      <PageHeader title={t('title')} description={t('description')} />
+      <PageHeader help="settings.page" title={t('title')} description={t('description')} />
 
       {isAdmin && (
         <TabBar
@@ -44,6 +44,7 @@ export const SettingsPage: React.FC = () => {
           onChange={setTab}
           label={t('tabs.label')}
           idPrefix="settings"
+          help="settings.tabs"
         />
       )}
 

@@ -111,6 +111,8 @@ Xətanı forma özü göstərirsə, `meta.inlineError: true` verin. Mətn üçü
 
 ## Vəziyyət
 
+Kömək mətnləri: sahə üçün `HelpTip` (`what` / `who` / `effect`, `tests/helpTips.test.mjs` yoxlayır); səhifə və tab üçün `PageHelp` (`helpPages:<açar>.purpose` / `does` / `rules` / `how`, `tests/pageHelp.test.mjs` yoxlayır). `PageHeader` `help="<səhifə>.page"`, `TabBar` `help="<səhifə>.tabs"` alır; yeni səhifə və ya tab üçün `en` və `az` mətni lazımdır.
+
 Zustand store Cihazlar səhifəsinin göstərdiyi şəbəkəni (o səhifədə seçilir, yan paneldə yox), mobil menyunu və toast-ları saxlayır. `localStorage`-də (`novusgate-storage`) yalnız seçilmiş şəbəkə və theme sahəsi qalır. Server məlumatlarının yeri store yox, React Query-dir. Serverdə WebSocket marşrutu yoxdur; siyahıları React Query yeniləyir.
 
 ## Rollar

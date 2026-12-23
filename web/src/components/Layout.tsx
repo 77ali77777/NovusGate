@@ -29,6 +29,7 @@ import { useAppStore, useSidebarOpen } from '@/store'
 import { Branding } from './Branding'
 import { ErrorBoundary } from './ErrorBoundary'
 import { HelpTip } from './HelpTip'
+import { PageHelp } from './PageHelp'
 import { Toaster } from './Toaster'
 import { FirewallPendingNotice } from './Tunnel'
 import { UserMenu, useLogout } from './UserMenu'
@@ -259,13 +260,19 @@ interface PageHeaderProps {
   title: string
   description?: string
   actions?: React.ReactNode
+  // helpPages key of the page ("firewall.page"): shows the "?" that explains
+  // what the page is for (components/PageHelp).
+  help?: string
 }
 
-export const PageHeader: React.FC<PageHeaderProps> = ({ title, description, actions }) => {
+export const PageHeader: React.FC<PageHeaderProps> = ({ title, description, actions, help }) => {
   return (
     <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{title}</h1>
+        <div className="flex items-center gap-2">
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{title}</h1>
+          {help && <PageHelp k={help} title={title} />}
+        </div>
         {description && (
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{description}</p>
         )}

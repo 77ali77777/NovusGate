@@ -114,7 +114,7 @@ export const AuditPage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('title')} description={t('description')} />
+      <PageHeader help="audit.page" title={t('title')} description={t('description')} />
       <Card>
         <div className="grid gap-4 sm:grid-cols-3">
           <Select

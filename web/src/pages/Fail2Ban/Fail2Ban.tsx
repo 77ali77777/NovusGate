@@ -226,7 +226,11 @@ export const Fail2BanPage = () => {
   if (!status?.installed)
     return (
       <div className="space-y-6">
-        <PageHeader title="Fail2Ban" description={t('notInstalled.description')} />
+        <PageHeader
+          help="fail2ban.page"
+          title="Fail2Ban"
+          description={t('notInstalled.description')}
+        />
         <Card className="text-center py-12">
           <ShieldOff className="w-16 h-16 mx-auto text-gray-400 mb-4" />
           <h2 className="text-xl font-semibold mb-2">{t('notInstalled.title')}</h2>
@@ -257,7 +261,7 @@ export const Fail2BanPage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('title')} description={t('description')} />
+      <PageHeader help="fail2ban.page" title={t('title')} description={t('description')} />
 
       {/* Status Bar */}
       <Card className="p-4">
@@ -330,6 +334,7 @@ export const Fail2BanPage = () => {
         onChange={setActiveTab}
         label={t('title')}
         idPrefix="fail2ban"
+        help="fail2ban.tabs"
       />
 
       {/* Overview Tab */}

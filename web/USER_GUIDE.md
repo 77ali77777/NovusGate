@@ -6,6 +6,8 @@ The web panel manages your NovusGate server from a browser: networks, devices, a
 
 Almost every field has a **?** beside it. It says what the field is, who needs it, and what changing it does.
 
+Every page has a larger **?** beside its title, and every row of tabs has one at its right end for the open tab. It opens a window with four parts: **What it is for**, **What it does**, **Rules** and **How to use it**.
+
 ## Getting Started
 
 ### Opening the panel

@@ -241,6 +241,7 @@ export const NetworkDetailPage = () => {
         <ArrowLeft className="h-4 w-4" /> {t('title')}
       </Link>
       <PageHeader
+        help="network.page"
         title={label.name}
         description={t('detail.summary', {
           cidr: network.cidr,
@@ -298,6 +299,7 @@ export const NetworkDetailPage = () => {
         onChange={setTab}
         label={t('page.tabs.label')}
         idPrefix="network-tab"
+        help="network.tabs"
       />
 
       {tab === 'overview' && (

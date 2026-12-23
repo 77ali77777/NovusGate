@@ -36,6 +36,7 @@ export const GroupsPage = () => {
   return (
     <div className="space-y-6">
       <PageHeader
+        help="groups.page"
         title={t('title')}
         description={t('description')}
         actions={

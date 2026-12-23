@@ -423,6 +423,7 @@ export const Firewall: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
+        help="firewall.page"
         title={t('page.title')}
         description={t('page.description')}
         actions={
@@ -455,6 +456,7 @@ export const Firewall: React.FC = () => {
         onChange={setActiveTab}
         label={t('tabs.sections')}
         idPrefix="fw"
+        help="firewall.tabs"
       />
 
       <TabPanel idPrefix="fw" id={activeTab}>
@@ -533,6 +535,7 @@ export const Firewall: React.FC = () => {
               onChange={setAdvancedSection}
               label={t('tabs.advancedSections')}
               idPrefix="fw-adv"
+              help="firewall.advanced"
               size="sm"
             />
             <TabPanel idPrefix="fw-adv" id={advancedSection}>

@@ -25,7 +25,7 @@ export const ServerPage = () => {
   if (!isAdmin) {
     return (
       <div className="space-y-6">
-        <PageHeader title={t('title')} />
+        <PageHeader help="server.page" title={t('title')} />
         <p className="text-sm text-gray-500 dark:text-gray-400">{t('adminOnly')}</p>
       </div>
     )
@@ -40,8 +40,15 @@ export const ServerPage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('title')} description={t('description')} />
-      <TabBar tabs={tabs} active={tab} onChange={setTab} label={t('title')} idPrefix="server" />
+      <PageHeader help="server.page" title={t('title')} description={t('description')} />
+      <TabBar
+        tabs={tabs}
+        active={tab}
+        onChange={setTab}
+        label={t('title')}
+        idPrefix="server"
+        help="server.tabs"
+      />
       {tab === 'services' && <ServicesTab step={step} />}
       {tab === 'network' && <NetworkTab />}
       {tab === 'kernel' && <KernelTab step={step} />}

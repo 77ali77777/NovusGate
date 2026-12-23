@@ -135,7 +135,7 @@ export const TopologyPage = () => {
 
   return (
     <div className="space-y-6">
-      <PageHeader title={t('title')} description={t('description')} />
+      <PageHeader help="topology.page" title={t('title')} description={t('description')} />
       <Card padding="none">
         {isLoading ? (
           <p className="p-6 text-sm text-gray-500 dark:text-gray-400">

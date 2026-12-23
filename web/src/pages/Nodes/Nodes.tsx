@@ -41,6 +41,7 @@ import { CreateNodeModal } from '@/components/CreateNodeModal'
 import { EditNodeModal } from '@/components/EditNodeModal'
 import { HelpTip } from '@/components/HelpTip'
 import { PageHeader } from '@/components/Layout'
+import { PageHelp } from '@/components/PageHelp'
 import { type ConfigTab, ServerConfigModal } from '@/components/ServerConfigModal'
 import { TrafficHistoryCard } from '@/components/TrafficHistoryCard'
 import { NodeTunnel, TunnelBadge } from '@/components/Tunnel'
@@ -408,6 +409,7 @@ export const NodesPage: React.FC = () => {
   return (
     <div>
       <PageHeader
+        help="nodes.page"
         title={t('list.title')}
         description={t('list.description')}
         actions={
@@ -771,6 +773,7 @@ export const NodeDetailPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{node.name}</h1>
+            <PageHelp k="node.page" title={node.name} />
             <StatusIndicator status={node.status} />
           </div>
           {network && (

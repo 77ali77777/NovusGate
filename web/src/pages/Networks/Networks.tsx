@@ -91,6 +91,7 @@ export const Networks = () => {
   return (
     <div>
       <PageHeader
+        help="networks.page"
         title={t('title')}
         description={t('description')}
         actions={

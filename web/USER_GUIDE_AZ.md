@@ -6,6 +6,8 @@ Veb panel NovusGate serverinizi brauzerdən idarə edir: şəbəkələr, cihazla
 
 Demək olar ki, hər sahənin yanında **?** var. O, sahənin nə olduğunu, kimə lazım olduğunu və onu dəyişməyin nəyə səbəb olduğunu deyir.
 
+Hər səhifənin başlığının yanında daha böyük **?** var, hər tab sırasının sağ ucunda isə açıq tab üçün biri. O, dörd hissəli pəncərə açır: **Nə üçündür**, **Nə edir**, **Qaydalar** və **Necə işlədilir**.
+
 ## Başlanğıc
 
 ### Paneli açmaq
