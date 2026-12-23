@@ -62,13 +62,18 @@
       "create": "{{user}} created a network",
       "delete": "{{user}} deleted network {{target}}",
       "dns": "{{user}} changed the DNS settings of network {{target}}",
-      "sync": "{{user}} re-synced the devices of network {{target}} with WireGuard"
+      "sync": "{{user}} re-synced the devices of network {{target}} with WireGuard",
+      "tunnel": "{{user}} changed the tunnel mode of network {{target}}",
+      "owner": "{{user}} changed the owner of network {{target}}",
+      "restart": "{{user}} restarted the WireGuard interface of network {{target}}"
     },
     "node": {
       "create": "{{user}} created a device in network {{target}}",
       "update": "{{user}} changed device {{target}}",
       "delete": "{{user}} deleted device {{target}}",
-      "quotaReset": "{{user}} reset the traffic quota of device {{target}}"
+      "quotaReset": "{{user}} reset the traffic quota of device {{target}}",
+      "tunnel": "{{user}} changed the tunnel mode of device {{target}}",
+      "rotateKey": "{{user}} gave device {{target}} a new key"
     },
     "group": {
       "create": "{{user}} created a device group",
@@ -143,6 +148,14 @@
     "fallback": {
       "http": "{{user}} {{method}} {{path}}",
       "action": "{{user}}: {{action}}"
+    },
+    "role": {
+      "create": "{{user}} created a role",
+      "update": "{{user}} changed a role",
+      "delete": "{{user}} deleted a role"
+    },
+    "settings": {
+      "pool": "{{user}} changed the VPN address pool"
     }
   }
 }

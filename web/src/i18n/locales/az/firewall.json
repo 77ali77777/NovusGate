@@ -109,7 +109,8 @@
     "emptyTitle": "Açıq port yoxdur",
     "emptyHint": "Yuxarıdakı \"Port aç\" düyməsindən istifadə edin",
     "protectedTitle": "Qorunan portlar",
-    "protectedText": "SSH (22), WireGuard (51820+) və Admin API portları qorunur və bağlana bilməz. Bu portları bağlamaq serverlə əlaqənizi kəsə bilər."
+    "protectedText": "SSH (22), WireGuard (51820+) və Admin API portları qorunur və bağlana bilməz. Bu portları bağlamaq serverlə əlaqənizi kəsə bilər.",
+    "cannotClose": "Bağlana bilməz"
   },
   "blockedIps": {
     "chain": "Zəncir: {{chain}}",

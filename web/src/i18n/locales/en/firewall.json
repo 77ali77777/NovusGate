@@ -109,7 +109,8 @@
     "emptyTitle": "No open ports",
     "emptyHint": "Use the \"Open Port\" button above",
     "protectedTitle": "Protected Ports",
-    "protectedText": "SSH (22), WireGuard (51820+) and Admin API ports are protected and cannot be closed. Closing these ports could disconnect you from the server."
+    "protectedText": "SSH (22), WireGuard (51820+) and Admin API ports are protected and cannot be closed. Closing these ports could disconnect you from the server.",
+    "cannotClose": "Cannot be closed"
   },
   "blockedIps": {
     "chain": "Chain: {{chain}}",

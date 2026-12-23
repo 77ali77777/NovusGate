@@ -15,6 +15,7 @@ import { GroupsPage } from './pages/Groups/GroupsPage'
 import { NetworkDetailPage } from './pages/Networks/NetworkDetail'
 import { Networks } from './pages/Networks/Networks'
 import { NodeDetailPage, NodesPage } from './pages/Nodes/Nodes'
+import { NotFoundPage } from './pages/NotFound/NotFoundPage'
 import { ServerPage } from './pages/Server/ServerPage'
 import { SettingsPage } from './pages/Settings/SettingsPage'
 import { TopologyPage } from './pages/Topology/TopologyPage'
@@ -197,6 +198,7 @@ function App() {
             <Route path="audit" element={<AuditPage />} />
             <Route path="server" element={<ServerPage />} />
             <Route path="settings" element={<SettingsPage />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Route>
         </Routes>
       </BrowserRouter>

@@ -7,6 +7,11 @@
 - **2026-10-14 sessiyalarının qalanı** (minor-lar, hand-off, P5, P3c, P7) `docs/archive/active-context-2026-10-14.md` faylına köçürülüb (2026-10-17).
 - **2026-10-15…2026-10-20 sessiyaları** (P8, P9a–c, P10a, Center, VLAN, marşrut, öz şəbəkələri olan rol) və həmin dövrün "Son Dəyişikliklər" sətirləri `docs/archive/active-context-2026-10-15.md` faylına köçürülüb (2026-12-22). Oradakı açıq işlər: P4 (NETMAP) dizayn seçimi istifadəçidə; real serverdə yoxlama.
 
+### 2026-12-23: tam sistem auditi və düzəlişlər (davam edir)
+- **Audit:** bütün Go testləri (17 paket), panel↔server kontraktı (111 çağırış), 13 səhifə + bütün tablar canlı demo paneldə; 12 xəta və 10 UI/UX təklifi tapıldı, istifadəçi hamısının düzəldilməsini tapşırdı.
+- **Blok 1 — server yoxlamaları:** ad (trim, 1–100 simvol) və parol (8 simvol – 72 bayt) qaydaları `api/rest/names.go`; təkrar ad 409 (`store/names.go`, unikal məhdudiyyət → `ErrNetworkNameTaken`/`ErrNodeNameTaken`/`ErrUsernameTaken`); UUID olmayan id və mövcud olmayan şəbəkənin cihaz siyahısı 404; şəbəkə yaratma xətasında baza mesajı göstərilmir. `custom_roles_test.go`: məhdud rol UUID olmayan cihaz id-si üçün indi 404 alır (əvvəl lookup xətası → 403); başqa şəbəkədəki cihaz üçün 403 testə əlavə olundu.
+- **Blok 2 — panel:** bütün səhifələrdə təsdiq banneri (`Layout`), olmayan ünvan üçün "Səhifə tapılmadı", şəbəkə yaratma pəncərəsi ortaq `Modal`-da, audit jurnalında 9 əməliyyatın mətni (+ hər qeydə alınan route-un mətni olduğunu yoxlayan test), qorunan portun yazısı i18n-də.
+
 ### 2026-12-22: işıqlı rejimdə hover sətrində boz mətn oxunur
 - **Kök səbəb:** cihaz sətrinin işıqlı hover fonu `gray-100`-dür; `gray-500` boz mətn orada 4.39:1 (AA 4.5), `gray-400` "—"/"-" və redaktə/silmə ikonları 2.31:1 (ağ fonda da 2.54) idi.
 - **Nəticə:** `Nodes.tsx`-də `ROW_MUTED` — `gray-500`, hover sətirdə `gray-600`; qaranlıq rejim üçün `dark:[tbody_tr:hover_&]:text-gray-400` ayrıca yazılıb, çünki adi hover variantı `dark:text-*`-dən güclüdür və qaranlıqda `gray-600` qoyardı. ID, public IP, Expires, Last seen, kvota mətni, "—" və "-" bunu işlədir; ikonlar `gray-500` (öz hover rəngləri qalır, `dark:hover:` əlavə olundu). `tests/stickyColumn.test.mjs` sətir kodunda solğun boz mətni axtarır (köhnə kodda düşür).
@@ -85,6 +90,8 @@
 ## Son Dəyişikliklər
 | Tarix | Dəyişiklik | Fayllar | Səbəb |
 |---|---|---|---|
+| 2026-12-23 | Server: ad/parol yoxlaması, təkrar ad 409, səhv id 404 | server/internal/controlplane/{api/rest/names.go,api/rest/handlers.go,api/rest/config_handlers.go,store/names.go,store/store.go} + testlər, web apiErrors/helpSettings | `123` parolu qəbul olunurdu; təkrar ad 500 və baza mesajı verirdi |
+| 2026-12-23 | Panel: qlobal təsdiq banneri, 404 səhifəsi, şəbəkə pəncərəsi Modal-da, audit mətnləri | web/src/{components/Layout.tsx,App.tsx,pages/NotFound,pages/Networks,lib/auditText.ts,pages/Firewall} | Banner 4 firewall tabında və əksər səhifələrdə görünmürdü; boş səhifə; xam API yolu |
 | 2026-12-22 | İşıqlı rejimdə cihaz sətrinin hover-ində boz mətn gray-600, "—"/ikonlar gray-500 | web/src/pages/Nodes/Nodes.tsx, web/tests/stickyColumn.test.mjs | gray-500 hover-də 4.39:1, gray-400 2.31:1 |
 | 2026-12-22 | security.md: Center-in "açıq CORS" qeydi düzəldildi (origin yoxlaması, bütün interfeyslərdə dinləmə) | docs/security.md | 2026-10-15-dən CORS bağlıdır, sənəd köhnə qalmışdı |
 | 2026-12-22 | README-dəki Center Join VPN şəkli yeni mətnlə (Devices →) yenidən çəkildi | web/public/photo/installer/5.png | Şəkildə köhnə "Nodes →" görünürdü |

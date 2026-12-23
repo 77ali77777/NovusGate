@@ -8,7 +8,6 @@ import {
 } from '@/api/client'
 import { Badge, Button, Card } from '@/components/ui'
 import { formatDateTime } from '@/i18n'
-import { PendingBanner } from './AdvancedTab'
 import { EngineOff } from './EngineOff'
 
 // HistoryTab: every applied nftables change with what it added and removed.
@@ -28,7 +27,6 @@ export const HistoryTab = () => {
 
   return (
     <div className="space-y-4">
-      {state?.pending && <PendingBanner pending={state.pending} />}
       <Card>
         <div className="mb-4 flex items-center gap-2">
           <History className="h-5 w-5 text-blue-500" />

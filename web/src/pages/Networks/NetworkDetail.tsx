@@ -27,7 +27,7 @@ import {
 import { HelpTip } from '@/components/HelpTip'
 import { PageHeader } from '@/components/Layout'
 import { NetworkDNSStatus, NetworkInterfaceStatus } from '@/components/NetworkStatus'
-import { FirewallPendingNotice, NetworkTunnel } from '@/components/Tunnel'
+import { NetworkTunnel } from '@/components/Tunnel'
 import { Badge, Button, Card, Input } from '@/components/ui'
 import { formatDateTime } from '@/i18n'
 import { matrixReason } from '@/lib/matrixReason'
@@ -237,7 +237,6 @@ export const NetworkDetailPage = () => {
           {label.note}
         </p>
       )}
-      <FirewallPendingNotice />
 
       {/* Summary: the numbers someone opening the network wants first */}
       <div className="grid grid-cols-2 gap-4 md:grid-cols-5">

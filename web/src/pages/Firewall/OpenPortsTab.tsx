@@ -107,7 +107,7 @@ export const OpenPortsTab = ({ openPorts, onClosePort, closeLoading }: OpenPorts
                     <td className="px-4 py-3">
                       {rule.protected ? (
                         <span className="flex items-center gap-1 text-xs text-yellow-600 dark:text-yellow-400">
-                          <Lock className="w-3 h-3" /> SSH/WireGuard/API
+                          <Lock className="w-3 h-3" /> {t('openPorts.cannotClose')}
                         </span>
                       ) : (
                         isAdmin && (

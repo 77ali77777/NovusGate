@@ -111,3 +111,33 @@ test('the search matches the sentence and the raw fields, ignoring case', () => 
   assert.equal(matchesAuditQuery(['admin', '10.0.0.1'], '10.0.0'), true)
   assert.equal(matchesAuditQuery(['admin'], 'anbar'), false)
 })
+
+// Every change the backend records must read as a sentence: a route without
+// one shows as "admin PUT /networks/<id>/tunnel" in the audit log. The
+// backend's OpenAPI document lists the routes; check-ins and the legacy VPN
+// rule routes are not recorded by route (audit_handlers.go, auditSkipped),
+// and a login has its own sentence.
+const specFile = new URL('../../server/internal/controlplane/api/rest/testdata/openapi.json', import.meta.url)
+const specMissing = (() => {
+  try {
+    readFileSync(specFile)
+    return false
+  } catch {
+    return 'server tree not present'
+  }
+})()
+
+test('every recorded change has a sentence', { skip: specMissing }, () => {
+  const spec = JSON.parse(readFileSync(specFile, 'utf8'))
+  const missing = []
+  for (const [path, ops] of Object.entries(spec.paths)) {
+    const route = path.replace('/api/v1', '')
+    if (route === '/nodes/{id}/checkin' || route.startsWith('/firewall/vpn/') || route === '/auth/login') continue
+    for (const method of Object.keys(ops)) {
+      if (!['post', 'put', 'patch', 'delete'].includes(method)) continue
+      const key = `${method.toUpperCase()} ${route}`
+      if (!AUDIT_ROUTES[key]) missing.push(key)
+    }
+  }
+  assert.deepEqual(missing, [])
+})

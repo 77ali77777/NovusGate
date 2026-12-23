@@ -630,7 +630,6 @@ export const AdvancedTab = () => {
           </p>
         )}
       </Card>
-      {state.pending && <PendingBanner pending={state.pending} />}
       <ServicesSection services={present(state.services)} disabled={locked} />
       <IPRulesSection rules={present(state.ip_rules)} disabled={locked} />
       <ForwardsSection forwards={present(state.forwards)} disabled={locked} />

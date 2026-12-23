@@ -28,6 +28,7 @@ import { Branding } from './Branding'
 import { ErrorBoundary } from './ErrorBoundary'
 import { HelpTip } from './HelpTip'
 import { Toaster } from './Toaster'
+import { FirewallPendingNotice } from './Tunnel'
 import { UserMenu, useLogout } from './UserMenu'
 
 interface NavItem {
@@ -263,6 +264,10 @@ export const Layout = () => {
 
         {/* Page content */}
         <main className="p-6">
+          {/* A firewall change that waits for confirmation is rolled back
+              after a minute: the confirm bar shows on every page, so it is
+              not missed after going elsewhere. */}
+          <FirewallPendingNotice className="mb-6" />
           <ErrorBoundary key={location.key}>
             <Outlet />
           </ErrorBoundary>

@@ -44,6 +44,13 @@ export const AUDIT_ROUTES: Record<string, AuditRoute> = {
   'POST /networks': { key: 'network.create', kind: 'network' },
   'DELETE /networks/{id}': { key: 'network.delete', kind: 'network', target: id('network') },
   'PUT /networks/{id}/dns': { key: 'network.dns', kind: 'network', target: id('network') },
+  'PUT /networks/{id}/tunnel': { key: 'network.tunnel', kind: 'network', target: id('network') },
+  'PUT /networks/{id}/owner': { key: 'network.owner', kind: 'network', target: id('network') },
+  'POST /networks/{id}/restart': {
+    key: 'network.restart',
+    kind: 'network',
+    target: id('network'),
+  },
   'POST /networks/{networkId}/sync': {
     key: 'network.sync',
     kind: 'network',
@@ -59,6 +66,8 @@ export const AUDIT_ROUTES: Record<string, AuditRoute> = {
   'PATCH /nodes/{id}': { key: 'node.update', kind: 'node', target: id('node') },
   'DELETE /nodes/{id}': { key: 'node.delete', kind: 'node', target: id('node') },
   'POST /nodes/{id}/quota/reset': { key: 'node.quotaReset', kind: 'node', target: id('node') },
+  'PUT /nodes/{id}/tunnel': { key: 'node.tunnel', kind: 'node', target: id('node') },
+  'POST /nodes/{id}/rotate-key': { key: 'node.rotateKey', kind: 'node', target: id('node') },
 
   'POST /groups': { key: 'group.create', kind: 'node' },
   'PUT /groups/{id}': { key: 'group.update', kind: 'node', target: id('group') },
@@ -129,6 +138,10 @@ export const AUDIT_ROUTES: Record<string, AuditRoute> = {
   'POST /server/sysctl/confirm': { key: 'server.sysctlConfirm', kind: 'server' },
   'PUT /server/system/hostname': { key: 'server.hostname', kind: 'server' },
   'PUT /server/system/timezone': { key: 'server.timezone', kind: 'server' },
+  'POST /roles': { key: 'role.create', kind: 'user' },
+  'PUT /roles/{id}': { key: 'role.update', kind: 'user' },
+  'DELETE /roles/{id}': { key: 'role.delete', kind: 'user' },
+  'PUT /settings/vpn': { key: 'settings.pool', kind: 'other' },
   'PUT /notifications/settings': { key: 'notify.settings', kind: 'other' },
   'POST /notifications/test': { key: 'notify.test', kind: 'other' },
 }
