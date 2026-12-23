@@ -106,5 +106,39 @@
       "who": "“Yalnız istifadəçinin yaratdığı şəbəkələr” seçilmiş rollar.",
       "effect": "Limitə çatanda istifadəçi öz şəbəkələrindən birini silənə qədər yenisini yarada bilmir. Limiti azaltmaq heç nəyi silmir: limitdən çox şəbəkəsi olan sadəcə yenisini yarada bilmir."
     }
+  },
+  "twoFactor": {
+    "password": {
+      "what": "Panel parolunuz, bir daha yazılır.",
+      "who": "İki addımlı girişi açan hər kəs.",
+      "effect": "Bunu hesabın sahibinin etdiyini göstərir, açıq qalmış ekranın qarşısındakı başqasının yox. Yanlış parol heç nəyi dəyişmir; beş yanlışdan sonra 15 dəqiqə gözləyirsiniz."
+    },
+    "code": {
+      "what": "Authenticator proqramının indi NovusGate üçün göstərdiyi altı rəqəm.",
+      "who": "Qurulmanı bitirən hər kəs.",
+      "effect": "Düzgün kod iki addımlı girişi açır və digər sessiyalarınızı bağlayır. Kod hər 30 saniyədən bir dəyişir; qəbul olunmursa, telefon saatının avtomatik qurulduğunu yoxlayın."
+    },
+    "saved": {
+      "what": "Ehtiyat kodlarını yazdığınıza və ya saxladığınıza dair təsdiqiniz.",
+      "who": "İki addımlı girişi indicə açan hər kəs.",
+      "effect": "Kodlar yalnız bir dəfə göstərilir. Onlar və telefon olmadan sizi yalnız admin yenidən içəri buraxa bilər."
+    },
+    "disablePassword": {
+      "what": "Panel parolunuz.",
+      "who": "İki addımlı girişi söndürən hər kəs.",
+      "effect": "Kodla birlikdə lazımdır. Söndürəndən sonra yenə təkcə parolla daxil olursunuz."
+    },
+    "disableCode": {
+      "what": "Authenticator proqramındakı kod və ya ehtiyat kodlarınızdan biri.",
+      "who": "İki addımlı girişi söndürən hər kəs.",
+      "effect": "İkinci addımın hələ sizdə olduğunu göstərir. Ehtiyat kodu bununla işlənmiş olur."
+    }
+  },
+  "security": {
+    "require": {
+      "what": "İki addımlı girişi panelin hər istifadəçisi üçün məcburi edir.",
+      "who": "Bir neçə nəfərin işlətdiyi panelin adminləri.",
+      "effect": "Onu qurmayan istifadəçi yalnız qurulmanı görür və açılana qədər başqa heç nə edə bilmir. Bu ayar açıq olanda heç kim öz ikinci addımını söndürə bilmir. Əvvəlcə öz hesabınızda açıq olmalıdır."
+    }
   }
 }

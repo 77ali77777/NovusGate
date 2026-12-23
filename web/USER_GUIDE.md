@@ -224,6 +224,19 @@ Some things always stay with admins: the Server page, users and roles, backups, 
 
 Enter the bot token and chat ID and choose the events: a device goes offline or comes back, access expires, Fail2Ban bans an address, the firewall changes, a quota reaches 80% or is used up. **Send test message** checks the settings.
 
+### Two-step login
+
+Under **Settings → My account**. After the password the panel asks for a code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Authy and others).
+
+1. Click **Turn on** and enter your password.
+2. Scan the QR code with the app (or type the key by hand).
+3. Type the six digits the app shows and click **Turn on**.
+4. Save the ten **recovery codes**. Each one works once in place of the code, for when the phone is lost. They are shown only once.
+
+At the next login the panel asks for the code after the password. A code works once and changes every 30 seconds; after five wrong codes you wait 15 minutes. To turn it off you need the password and a code.
+
+Admins: **Users and roles** shows who has it, and the shield button turns it off for someone who lost the phone and the codes. **System → Login security** can require it of every user; a user without it then sees only its setup until it is on.
+
 ### Active sessions
 
 Every login that is still valid. **End** signs that browser out.

@@ -49,16 +49,20 @@ import type {
   Role,
   RoleRequest,
   RolesResponse,
+  SecuritySettings,
   SessionInfo,
   StatsOverview,
   StatusMessage,
   SystemInfo,
   TunnelChange,
+  TwoFactorEnabled,
+  TwoFactorSetup,
   UserRole,
   VPNFirewallRule,
   VPNFirewallRuleRequest,
   VPNSettings,
 } from '@/types'
+import { errorBodyCode } from './errors'
 
 // The old host firewall calls ask for the confirm step, as the v2 calls do by
 // default: the change is applied and waits for "Confirm change" (the bar on
@@ -66,6 +70,10 @@ import type {
 // protection tab behaves like one opened on the Advanced tab. The iptables
 // engine has no such step and ignores the parameter.
 const WITH_CONFIRM = { params: { confirm: 'true' } }
+
+// Fired when the server refuses a request because two-step login must be
+// set up first.
+export const TWO_FACTOR_REQUIRED_EVENT = 'novusgate:two-factor-required'
 
 // Audit log page size (GET /audit allows up to 500).
 const AUDIT_PAGE = 100
@@ -99,6 +107,11 @@ class ApiClient {
         if (error.response?.status === 401) {
           localStorage.removeItem('auth_token')
           window.location.href = '/login'
+        }
+        // Two-step login became required while this user was signed in:
+        // the layout shows the setup instead of the page (Layout.tsx).
+        if (errorBodyCode(error) === 'two_factor_setup_required') {
+          window.dispatchEvent(new Event(TWO_FACTOR_REQUIRED_EVENT))
         }
         return Promise.reject(error)
       }
@@ -226,6 +239,32 @@ class ApiClient {
   // Panel roles (P9a)
   async getMe(): Promise<MeResponse> {
     const { data } = await this.client.get<MeResponse>('/auth/me')
+    return data
+  }
+
+  // Two-step login of the own account: setup shows the secret, enable
+  // confirms it with a code and returns the recovery codes (once).
+  async twoFactorSetup(password: string): Promise<TwoFactorSetup> {
+    const { data } = await this.client.post<TwoFactorSetup>('/auth/2fa/setup', { password })
+    return data
+  }
+
+  async twoFactorEnable(code: string): Promise<TwoFactorEnabled> {
+    const { data } = await this.client.post<TwoFactorEnabled>('/auth/2fa/enable', { code })
+    return data
+  }
+
+  async twoFactorDisable(password: string, code: string): Promise<void> {
+    await this.client.post('/auth/2fa/disable', { password, code })
+  }
+
+  // An admin turns the second step off for a user who lost the phone.
+  async resetUserTwoFactor(id: string): Promise<void> {
+    await this.client.delete(`/users/${id}/2fa`)
+  }
+
+  async setSecuritySettings(settings: SecuritySettings): Promise<SecuritySettings> {
+    const { data } = await this.client.put<SecuritySettings>('/settings/security', settings)
     return data
   }
 
@@ -1038,6 +1077,60 @@ export function useUpdatePassword() {
     meta: { inlineError: true },
     mutationFn: (data: { oldPass: string; newPass: string }) =>
       api.updatePassword(data.oldPass, data.newPass),
+  })
+}
+
+// Two-step login: errors show in the form, not as a toast.
+export function useTwoFactorSetup() {
+  return useMutation({
+    meta: { inlineError: true },
+    mutationFn: (password: string) => api.twoFactorSetup(password),
+  })
+}
+
+export function useTwoFactorEnable() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { inlineError: true },
+    mutationFn: (code: string) => api.twoFactorEnable(code),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] })
+      queryClient.invalidateQueries({ queryKey: ['sessions'] })
+    },
+  })
+}
+
+export function useTwoFactorDisable() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { inlineError: true, successTitle: 'toasts:twoFactorOff' },
+    mutationFn: (data: { password: string; code: string }) =>
+      api.twoFactorDisable(data.password, data.code),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['me'] })
+      queryClient.invalidateQueries({ queryKey: ['users'] })
+    },
+  })
+}
+
+export function useResetUserTwoFactor() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { errorTitle: 'toasts:failedToResetTwoFactor', successTitle: 'toasts:twoFactorReset' },
+    mutationFn: (id: string) => api.resetUserTwoFactor(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['users'] })
+      queryClient.invalidateQueries({ queryKey: ['sessions'] })
+    },
+  })
+}
+
+export function useSetSecuritySettings() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    meta: { errorTitle: 'toasts:failedToSaveSecurity', successTitle: 'toasts:securitySaved' },
+    mutationFn: (settings: SecuritySettings) => api.setSecuritySettings(settings),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['me'] }),
   })
 }
 

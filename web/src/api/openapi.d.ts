@@ -21,6 +21,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/2fa/disable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Turn two-step login off for the own account: password and a code (409 two_factor_not_enabled, two_factor_is_required) */
+        post: operations["post_auth_2fa_disable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/2fa/enable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm the setup with a code from the app; returns the recovery codes once and ends the user's other sessions (400 invalid_two_factor_code; 409 two_factor_not_started) */
+        post: operations["post_auth_2fa_enable"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/2fa/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start two-step login for the own account: a secret and its QR code (400 invalid_password; 409 two_factor_already_enabled) */
+        post: operations["post_auth_2fa_setup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -30,7 +81,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Log in */
+        /** Log in (401 invalid_credentials; with two-step login: 401 two_factor_required without a code, 401 invalid_two_factor_code) */
         post: operations["post_auth_login"];
         delete?: never;
         options?: never;
@@ -1349,6 +1400,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/security": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Require two-step login of every user, or lift that (admin; 409 two_factor_needed_first) */
+        put: operations["put_settings_security"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings/vpn": {
         parameters: {
             query?: never;
@@ -1621,6 +1689,23 @@ export interface paths {
         post?: never;
         /** Delete a user */
         delete: operations["delete_users_by_id"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{id}/2fa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Turn two-step login off for a user who lost the phone (admin); ends the user's sessions */
+        delete: operations["delete_users_by_id_2fa"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2021,6 +2106,7 @@ export interface components {
             quota_states: components["schemas"]["NodeQuotaState"][] | null;
         };
         LoginRequest: {
+            code?: string;
             password?: string;
             username?: string;
         };
@@ -2058,10 +2144,13 @@ export interface components {
             permissions: {
                 [key: string]: string;
             } | null;
+            recovery_codes_left: number;
             role: string;
             role_id?: string;
             role_name?: string;
             scope_mode?: string;
+            two_factor_enabled: boolean;
+            two_factor_required: boolean;
             username: string;
         };
         Network: {
@@ -2348,6 +2437,12 @@ export interface components {
             from?: string;
             to?: string;
         };
+        SecuritySettings: {
+            require_two_factor: boolean;
+        };
+        SecuritySettingsInput: {
+            require_two_factor?: boolean;
+        };
         ServiceStatus: {
             name: string;
             state: string;
@@ -2462,6 +2557,24 @@ export interface components {
             ntp?: boolean;
             timezone?: string;
         };
+        TwoFactorDisableRequest: {
+            code?: string;
+            password?: string;
+        };
+        TwoFactorEnableRequest: {
+            code?: string;
+        };
+        TwoFactorEnableResponse: {
+            recovery_codes: string[] | null;
+        };
+        TwoFactorSetupRequest: {
+            password?: string;
+        };
+        TwoFactorSetupResponse: {
+            otpauth_url: string;
+            qr_png: string;
+            secret: string;
+        };
         UpdateNodeRequest: {
             expires_at?: string | null;
             name?: string | null;
@@ -2488,6 +2601,7 @@ export interface components {
             id: string;
             role: string;
             role_id?: string | null;
+            two_factor_enabled: boolean;
             username: string;
         };
         V2ChangeResponse: {
@@ -2653,6 +2767,103 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AuditLogResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    post_auth_2fa_disable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TwoFactorDisableRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    post_auth_2fa_enable: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TwoFactorEnableRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TwoFactorEnableResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    post_auth_2fa_setup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TwoFactorSetupRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TwoFactorSetupResponse"];
                 };
             };
             /** @description Error */
@@ -3119,7 +3330,10 @@ export interface operations {
     };
     post_firewall_host_ip_allow: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description true makes the change wait for POST /firewall/v2/confirm/{id} (nft engine); without it the change applies at once */
+                confirm?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -3152,7 +3366,10 @@ export interface operations {
     };
     post_firewall_host_ip_block: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description true makes the change wait for POST /firewall/v2/confirm/{id} (nft engine); without it the change applies at once */
+                confirm?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -3185,7 +3402,10 @@ export interface operations {
     };
     post_firewall_host_port_close: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description true makes the change wait for POST /firewall/v2/confirm/{id} (nft engine); without it the change applies at once */
+                confirm?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -3218,7 +3438,10 @@ export interface operations {
     };
     post_firewall_host_port_open: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description true makes the change wait for POST /firewall/v2/confirm/{id} (nft engine); without it the change applies at once */
+                confirm?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -3251,7 +3474,10 @@ export interface operations {
     };
     post_firewall_host_reset: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description true makes the change wait for POST /firewall/v2/confirm/{id} (nft engine); without it the change applies at once */
+                confirm?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -3312,7 +3538,10 @@ export interface operations {
     };
     post_firewall_host_rules_delete: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description true makes the change wait for POST /firewall/v2/confirm/{id} (nft engine); without it the change applies at once */
+                confirm?: boolean;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -5698,6 +5927,39 @@ export interface operations {
             };
         };
     };
+    put_settings_security: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SecuritySettingsInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SecuritySettings"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     get_settings_vpn: {
         parameters: {
             query?: never;
@@ -6337,6 +6599,35 @@ export interface operations {
         };
     };
     delete_users_by_id: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    delete_users_by_id_2fa: {
         parameters: {
             query?: never;
             header?: never;

@@ -56,7 +56,10 @@
       "logout": "{{user}} logged out",
       "stepUp": "{{user}} confirmed their password for a sensitive action",
       "password": "{{user}} changed their password",
-      "sessionEnd": "{{user}} ended login session {{target}}"
+      "sessionEnd": "{{user}} ended login session {{target}}",
+      "twoFactorSetup": "{{user}} started setting up two-step login",
+      "twoFactorOn": "{{user}} turned two-step login on",
+      "twoFactorOff": "{{user}} turned two-step login off"
     },
     "network": {
       "create": "{{user}} created a network",
@@ -126,7 +129,8 @@
     "user": {
       "create": "{{user}} created a panel user",
       "delete": "{{user}} deleted user {{target}}",
-      "role": "{{user}} changed the role of user {{target}}"
+      "role": "{{user}} changed the role of user {{target}}",
+      "twoFactorReset": "{{user}} turned two-step login off for user {{target}}"
     },
     "backup": {
       "create": "{{user}} created a backup",
@@ -155,7 +159,8 @@
       "delete": "{{user}} deleted a role"
     },
     "settings": {
-      "pool": "{{user}} changed the VPN address pool"
+      "pool": "{{user}} changed the VPN address pool",
+      "security": "{{user}} changed the login security settings"
     }
   }
 }

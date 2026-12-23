@@ -16,5 +16,14 @@
   "username_taken": "Bu adda istifadəçi artıq var. Başqa ad seçin.",
   "invalid_name": "1–100 simvolluq ad yazın, sətir keçidi olmadan.",
   "password_too_short": "Parol ən azı 8 simvol olmalıdır.",
-  "password_too_long": "Parol çox uzundur: ən çoxu 72 bayt saxlanıla bilər."
+  "password_too_long": "Parol çox uzundur: ən çoxu 72 bayt saxlanıla bilər.",
+  "invalid_two_factor_code": "Kod düzgün deyil və ya artıq işlənib. Növbəti kodu gözləyib yenidən cəhd edin.",
+  "two_factor_already_enabled": "Bu hesab üçün iki addımlı giriş artıq açıqdır.",
+  "two_factor_not_started": "Qurulmanı yenidən başladın: kod gözləyən açar yoxdur.",
+  "two_factor_not_enabled": "Bu hesab üçün iki addımlı giriş açıq deyil.",
+  "two_factor_is_required": "İki addımlı giriş bütün istifadəçilərdən tələb olunur. Əvvəlcə admin tələbi götürməlidir.",
+  "two_factor_needed_first": "Əvvəlcə öz hesabınız üçün iki addımlı girişi açın.",
+  "two_factor_setup_required": "İki addımlı giriş tələb olunur. Paneli işlətmək üçün onu qurun.",
+  "invalid_password": "Parol düzgün deyil.",
+  "too_many_attempts": "Çox sayda yanlış cəhd. Bir neçə dəqiqə gözləyib yenidən cəhd edin."
 }

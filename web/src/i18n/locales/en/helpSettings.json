@@ -106,5 +106,39 @@
       "who": "Roles set to “Only networks the user creates”.",
       "effect": "At the limit, creating is refused until the user deletes one of their networks. Lowering the limit deletes nothing: users above it just cannot create more."
     }
+  },
+  "twoFactor": {
+    "password": {
+      "what": "Your panel password, typed once more.",
+      "who": "Everyone who turns two-step login on.",
+      "effect": "It shows that the account owner is doing this, not someone at an unlocked screen. A wrong password changes nothing; after five wrong ones you wait 15 minutes."
+    },
+    "code": {
+      "what": "The six digits your authenticator app shows for NovusGate right now.",
+      "who": "Everyone finishing the setup.",
+      "effect": "A right code turns two-step login on and signs your other sessions out. The code changes every 30 seconds; if it is refused, check that the phone clock is set automatically."
+    },
+    "saved": {
+      "what": "Your word that the recovery codes are written down or stored.",
+      "who": "Everyone who has just turned two-step login on.",
+      "effect": "The codes are shown only once. Without them and without the phone only an admin can let you in again."
+    },
+    "disablePassword": {
+      "what": "Your panel password.",
+      "who": "Everyone who turns two-step login off.",
+      "effect": "Needed together with a code. After turning it off, the password alone signs you in again."
+    },
+    "disableCode": {
+      "what": "A code from your authenticator app, or one of your recovery codes.",
+      "who": "Everyone who turns two-step login off.",
+      "effect": "Shows that you still hold the second step. A recovery code is used up by this."
+    }
+  },
+  "security": {
+    "require": {
+      "what": "Makes two-step login a must for every panel user.",
+      "who": "Admins of a panel that several people use.",
+      "effect": "A user without it sees only its setup and can do nothing else until it is on. Nobody can turn the own second step off while this is set. You need it on your own account first."
+    }
   }
 }

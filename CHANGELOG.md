@@ -14,6 +14,7 @@ Changes since 0.7.0, made in October 2026.
 - WireGuard interfaces are now systemd units on the host (`wg-quick@wgN`). Existing interfaces are taken over.
 
 ### Added
+- Two-step login for panel users: a code from an authenticator app (Google Authenticator, Microsoft Authenticator, Authy ...) after the password, ten one-time recovery codes, an admin reset for a lost phone, and a setting that requires it of every user.
 - **VPN rules in five questions**, one-way or both ways, with the result in one plain sentence.
 - **"Who can reach whom?"** for two networks, devices or groups, with the rule that decides.
 - **Custom roles**: hidden, view or change for each section; for every network, chosen networks, or only the networks a user creates, up to a limit.

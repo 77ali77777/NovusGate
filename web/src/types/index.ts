@@ -162,6 +162,10 @@ export type NodeGroupsResponse = S['NodeGroupsResponse']
 export type MeResponse = S['MeResponse']
 export type PanelUser = S['User']
 export type UserRole = 'admin' | 'operator' | 'viewer'
+// Two-step login (2026-12-23)
+export type TwoFactorSetup = S['TwoFactorSetupResponse']
+export type TwoFactorEnabled = S['TwoFactorEnableResponse']
+export type SecuritySettings = S['SecuritySettings']
 // Custom roles (2026-10-20): section levels and optional networks.
 export type Role = S['Role']
 export type RoleRequest = S['RoleRequest']

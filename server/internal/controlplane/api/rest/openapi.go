@@ -51,6 +51,12 @@ var docQueryParams = map[string][]docParam{
 	"POST /api/v1/system/fail2ban/reload":           {{"jail", "string", "reload only this jail"}},
 	"GET /api/v1/system/fail2ban/ban-history":       {{"jail", "string", "only this jail"}, {"limit", "integer", "newest entries to return (default 100)"}},
 	"POST /api/v1/firewall/v2/services":             {confirmParam},
+	"POST /api/v1/firewall/host/port/open":          {legacyConfirmParam},
+	"POST /api/v1/firewall/host/port/close":         {legacyConfirmParam},
+	"POST /api/v1/firewall/host/ip/block":           {legacyConfirmParam},
+	"POST /api/v1/firewall/host/ip/allow":           {legacyConfirmParam},
+	"POST /api/v1/firewall/host/rules/delete":       {legacyConfirmParam},
+	"POST /api/v1/firewall/host/reset":              {legacyConfirmParam},
 	"DELETE /api/v1/firewall/v2/services/{id}":      {confirmParam},
 	"POST /api/v1/firewall/v2/ip-rules":             {confirmParam},
 	"DELETE /api/v1/firewall/v2/ip-rules/{id}":      {confirmParam},
@@ -67,6 +73,10 @@ var docQueryParams = map[string][]docParam{
 
 var confirmParam = docParam{"confirm", "boolean", "false applies at once; otherwise the change rolls back unless confirmed"}
 
+// legacyConfirmParam documents the opposite default of the old host
+// firewall routes (firewall_v1_nft.go, legacyConfirm).
+var legacyConfirmParam = docParam{"confirm", "boolean", "true makes the change wait for POST /firewall/v2/confirm/{id} (nft engine); without it the change applies at once"}
+
 // docExtraResponses documents a second success status of an operation,
 // keyed by "METHOD path".
 var docExtraResponses = map[string]map[int]any{
@@ -77,9 +87,14 @@ var docExtraResponses = map[string]map[int]any{
 var docOps = []docOp{
 	{"GET", "/health", "Liveness and component checks (always 200)", "meta", nil, 200, HealthResponse{}, true},
 	{"GET", "/api/v1/openapi.json", "This document", "meta", nil, 200, freeform{}, false},
-	{"POST", "/api/v1/auth/login", "Log in", "auth", LoginRequest{}, 200, LoginResponse{}, true},
+	{"POST", "/api/v1/auth/login", "Log in (401 invalid_credentials; with two-step login: 401 two_factor_required without a code, 401 invalid_two_factor_code)", "auth", LoginRequest{}, 200, LoginResponse{}, true},
 	{"PUT", "/api/v1/auth/password", "Change a password", "auth", UpdatePasswordRequest{}, 200, StatusResponse{}, false},
 	{"POST", "/api/v1/auth/logout", "Log out (revokes this session)", "auth", nil, 204, nil, false},
+	{"POST", "/api/v1/auth/2fa/setup", "Start two-step login for the own account: a secret and its QR code (400 invalid_password; 409 two_factor_already_enabled)", "auth", TwoFactorSetupRequest{}, 200, TwoFactorSetupResponse{}, false},
+	{"POST", "/api/v1/auth/2fa/enable", "Confirm the setup with a code from the app; returns the recovery codes once and ends the user's other sessions (400 invalid_two_factor_code; 409 two_factor_not_started)", "auth", TwoFactorEnableRequest{}, 200, TwoFactorEnableResponse{}, false},
+	{"POST", "/api/v1/auth/2fa/disable", "Turn two-step login off for the own account: password and a code (409 two_factor_not_enabled, two_factor_is_required)", "auth", TwoFactorDisableRequest{}, 204, nil, false},
+	{"DELETE", "/api/v1/users/{id}/2fa", "Turn two-step login off for a user who lost the phone (admin); ends the user's sessions", "users", nil, 204, nil, false},
+	{"PUT", "/api/v1/settings/security", "Require two-step login of every user, or lift that (admin; 409 two_factor_needed_first)", "settings", SecuritySettings{}, 200, SecuritySettings{}, false},
 	{"GET", "/api/v1/users", "List users", "users", nil, 200, []models.User{}, false},
 	{"POST", "/api/v1/users", "Create a user", "users", CreateUserRequest{}, 201, models.User{}, false},
 	{"DELETE", "/api/v1/users/{id}", "Delete a user", "users", nil, 204, nil, false},

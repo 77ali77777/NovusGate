@@ -56,7 +56,10 @@
       "logout": "{{user}} paneldən çıxdı",
       "stepUp": "{{user}} həssas əməliyyat üçün parolunu təsdiqlədi",
       "password": "{{user}} parolunu dəyişdi",
-      "sessionEnd": "{{user}} {{target}} giriş sessiyasını bitirdi"
+      "sessionEnd": "{{user}} {{target}} giriş sessiyasını bitirdi",
+      "twoFactorSetup": "{{user}} iki addımlı girişi qurmağa başladı",
+      "twoFactorOn": "{{user}} iki addımlı girişi açdı",
+      "twoFactorOff": "{{user}} iki addımlı girişi söndürdü"
     },
     "network": {
       "create": "{{user}} şəbəkə yaratdı",
@@ -126,7 +129,8 @@
     "user": {
       "create": "{{user}} panel istifadəçisi yaratdı",
       "delete": "{{user}} {{target}} istifadəçisini sildi",
-      "role": "{{user}} {{target}} istifadəçisinin rolunu dəyişdi"
+      "role": "{{user}} {{target}} istifadəçisinin rolunu dəyişdi",
+      "twoFactorReset": "{{user}} {{target}} istifadəçisi üçün iki addımlı girişi söndürdü"
     },
     "backup": {
       "create": "{{user}} ehtiyat nüsxə yaratdı",
@@ -155,7 +159,8 @@
       "delete": "{{user}} rolu sildi"
     },
     "settings": {
-      "pool": "{{user}} VPN ünvan hovuzunu dəyişdi"
+      "pool": "{{user}} VPN ünvan hovuzunu dəyişdi",
+      "security": "{{user}} giriş təhlükəsizliyi ayarlarını dəyişdi"
     }
   }
 }

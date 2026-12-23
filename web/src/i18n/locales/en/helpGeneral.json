@@ -9,6 +9,11 @@
       "what": "The password of your panel account.",
       "who": "Everyone who signs in.",
       "effect": "After 10 failed sign-ins within 15 minutes from one IP address (for IPv6: one /64 network), further attempts are refused until that window passes. A sign-in lasts 24 hours and is not extended by use; after that you sign in again."
+    },
+    "code": {
+      "what": "The six digits from your authenticator app, or a recovery code.",
+      "who": "Users who turned two-step login on.",
+      "effect": "A right code signs you in. A code works once and changes every 30 seconds; five wrong codes mean a 15 minute wait."
     }
   },
   "layout": {

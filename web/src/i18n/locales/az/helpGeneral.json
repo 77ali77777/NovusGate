@@ -9,6 +9,11 @@
       "what": "Panel hesabınızın parolu.",
       "who": "Daxil olan hər kəs.",
       "effect": "Bir IP ünvanından (IPv6 üçün bir /64 şəbəkədən) 15 dəqiqə ərzində 10 uğursuz girişdən sonra həmin müddət keçənə qədər yeni cəhdlər rədd edilir. Giriş 24 saat qüvvədə qalır və istifadə ilə uzanmır; sonra yenidən daxil olmalısınız."
+    },
+    "code": {
+      "what": "Authenticator proqramındakı altı rəqəm və ya ehtiyat kodu.",
+      "who": "İki addımlı girişi açan istifadəçilər.",
+      "effect": "Düzgün kod sizi içəri buraxır. Kod bir dəfə işləyir və hər 30 saniyədən bir dəyişir; beş yanlış kod 15 dəqiqə gözləmə deməkdir."
     }
   },
   "layout": {

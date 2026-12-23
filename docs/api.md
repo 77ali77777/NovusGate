@@ -381,3 +381,14 @@ Manual backup-lar. Hər backup bir `.tar.gz` faylıdır: `db.sql` (`pg_dump`) v�
 - Parol (istifadəçi yaratma, `PUT /auth/password`): ən azı 8 simvol, ən çoxu 72 bayt.
 - UUID olmayan id heç nəyi adlandırmır: `GET /nodes/{id}`, `GET /networks/{id}` 500 əvəzinə 404 verir.
 - `GET /networks/{networkId}/nodes` və `POST /networks/{networkId}/servers` mövcud olmayan şəbəkə üçün 404 `not_found` verir (əvvəl boş siyahı / 500).
+
+## İki addımlı giriş (2026-12-23)
+- `POST /auth/login` `{username, password, code?}`: istifadəçinin ikinci addımı açıqdırsa kodsuz sorğu 401 `two_factor_required` alır (parol düzgün idi; uğursuz cəhd sayılmır); yanlış və ya artıq işlənmiş kod 401 `invalid_two_factor_code`. `code` — proqramdakı 6 rəqəm və ya ehtiyat kodu (`xxxxx-xxxxx`, böyük/kiçik hərf və tire fərq etmir).
+- `POST /auth/2fa/setup` `{password}` → `{secret, otpauth_url, qr_png}` (PNG base64). 400 `invalid_password`, 409 `two_factor_already_enabled`. Təsdiqlənənə qədər giriş dəyişmir.
+- `POST /auth/2fa/enable` `{code}` → `{recovery_codes: [10]}` (yalnız bir dəfə). 400 `invalid_two_factor_code`, 409 `two_factor_not_started`. İstifadəçinin digər sessiyaları bağlanır.
+- `POST /auth/2fa/disable` `{password, code}` → 204. 409 `two_factor_not_enabled`, `two_factor_is_required`.
+- `DELETE /users/{id}/2fa` (admin) → 204: istifadəçinin ikinci addımını söndürür və sessiyalarını bağlayır.
+- `PUT /settings/security` `{require_two_factor}` (admin) → eyni obyekt. 409 `two_factor_needed_first` (adminin özündə açıq deyil). Tələb açıqdırsa ikinci addımı olmayan sessiya yalnız `auth/me`, `auth/2fa/setup|enable`, `auth/password`, `auth/logout`, `auth/sessions` çağıra bilir; qalanı 403 `two_factor_setup_required`.
+- `GET /auth/me` cavabında `two_factor_enabled`, `two_factor_required`, `recovery_codes_left`; `User` obyektində `two_factor_enabled`.
+- Panelin öz route-larında yanlış kod/parol 400-dür (401 paneli çıxışa atır); yalnız login 401 qaytarır.
+- Limitlər: yanlış kod istifadəçi başına 15 dəqiqədə 5 (429 `too_many_attempts`); yanlış parol step-up limiti ilə eyni sayğacda.

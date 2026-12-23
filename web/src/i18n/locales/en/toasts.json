@@ -103,5 +103,10 @@
   "roleDeleted": "Role deleted",
   "failedToDeleteRole": "The role was not deleted",
   "failedToSaveOwner": "Failed to change the owner",
-  "ownerSaved": "Owner changed"
+  "ownerSaved": "Owner changed",
+  "twoFactorOff": "Two-step login is off",
+  "twoFactorReset": "Two-step login turned off for the user",
+  "failedToResetTwoFactor": "Could not turn off two-step login",
+  "securitySaved": "Login security saved",
+  "failedToSaveSecurity": "Could not save login security"
 }

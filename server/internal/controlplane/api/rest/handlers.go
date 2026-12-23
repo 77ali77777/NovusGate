@@ -61,6 +61,7 @@ type Server struct {
 	notifier     *notify.Notifier       // nil: no notifications (P8)
 	notifySender notify.Sender          // sends the test message
 	host         hostadmin.Runner       // host commands (P10a); nil: nsenter
+	twoFactor    requirement            // cached "every user needs two-step login" (two_factor.go)
 	activityMu   sync.RWMutex
 	ifaceErrs    sync.Map // network ID -> last reason its interface did not come up
 	ifaceRetry   sync.Map // network ID -> retryState of the interface check
@@ -262,7 +263,7 @@ func (s *Server) Router() http.Handler {
 func (s *Server) setupRoutes() {
 	// Route middleware: panic recovery, then auth. The request log wraps the
 	// whole mux in Router (it records the 500 that RecoverMiddleware writes).
-	s.router.Use(RecoverMiddleware, APIKeyMiddleware, s.authMiddleware, s.roleMiddleware, s.auditMiddleware, s.firewallActorMiddleware, s.firewallChangeMiddleware)
+	s.router.Use(RecoverMiddleware, APIKeyMiddleware, s.authMiddleware, s.requireTwoFactorMiddleware, s.roleMiddleware, s.auditMiddleware, s.firewallActorMiddleware, s.firewallChangeMiddleware)
 
 	api := s.router.PathPrefix("/api/v1").Subrouter()
 
@@ -296,6 +297,7 @@ func (s *Server) setupRoutes() {
 	s.registerRoleRoutes(api)
 	s.registerCustomRoleRoutes(api)
 	s.registerTunnelRoutes(api)
+	s.registerTwoFactorRoutes(api)
 	api.HandleFunc("/networks/{networkId}/servers", s.handleCreateServerWithConfig).Methods("POST")
 
 	// Health check
@@ -483,6 +485,26 @@ func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
 	if err := comparePassword([]byte(user.PasswordHash), []byte(req.Password)); err != nil {
 		errorWithCode(w, http.StatusUnauthorized, "invalid_credentials", "invalid credentials")
 		return
+	}
+
+	// Second step (two_factor.go): the password was right, now a code from
+	// the authenticator app or a recovery code. The first request comes
+	// without one and learns that a code is needed; that is no failed login.
+	if user.TwoFactor {
+		if strings.TrimSpace(req.Code) == "" {
+			loginLimit.succeed(key)
+			errorWithCode(w, http.StatusUnauthorized, "two_factor_required", "enter the code from your authenticator app")
+			return
+		}
+		tf, err := s.store.TwoFactorOf(r.Context(), user.ID)
+		if err != nil || !tf.Enabled {
+			slog.Error("second login step not read", "user", user.Username, "error", err)
+			errorResponse(w, http.StatusInternalServerError, "failed to check the code")
+			return
+		}
+		if !s.secondStepOK(w, r, user, tf, req.Code, http.StatusUnauthorized) {
+			return
+		}
 	}
 
 	loginLimit.succeed(key)

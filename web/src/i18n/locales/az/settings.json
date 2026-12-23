@@ -37,7 +37,11 @@
       "admin": "Hər şey, o cümlədən istifadəçilər, ehtiyat nüsxələr və host firewall.",
       "operator": "Şəbəkələr, cihazlar, qruplar və VPN qaydaları; istifadəçilər və host firewall yox.",
       "viewer": "Yalnız baxış; yalnız öz parolunu dəyişə bilər."
-    }
+    },
+    "twoFactorOn": "2 addım",
+    "resetTwoFactor": "İki addımlı girişi söndür",
+    "resetTwoFactorFor": "{{username}} üçün iki addımlı girişi söndür",
+    "resetTwoFactorConfirm": "«{{username}}» üçün iki addımlı giriş söndürülsün?\n\nTelefonunu və ehtiyat kodlarını itirən üçündür. Onun sessiyaları bağlanır və növbəti giriş yalnız parol istəyir."
   },
   "backups": {
     "title": "Ehtiyat nüsxələr",
@@ -171,5 +175,45 @@
     "account": "Hesabım",
     "users": "İstifadəçilər və rollar",
     "system": "Sistem"
+  },
+  "twoFactor": {
+    "title": "İki addımlı giriş",
+    "description": "Paroldan sonra panel telefonunuzdakı authenticator proqramından kod soruşur (Google Authenticator, Microsoft Authenticator, Authy və başqaları). Onda oğurlanmış parol tək başına heç nə açmır.",
+    "on": "Açıq",
+    "off": "Bağlı",
+    "turnOn": "Aç",
+    "turnOff": "Söndür",
+    "continue": "Davam et",
+    "confirm": "Aç",
+    "done": "Hazırdır",
+    "password": "Parolunuz",
+    "code": "Proqramdakı kod",
+    "codeOrRecovery": "Proqramdakı kod və ya ehtiyat kodu",
+    "step1": "Telefonunuzda authenticator proqramı yoxdursa, quraşdırın.",
+    "step2": "Proqramda «hesab əlavə et» seçin və bu QR kodu skan edin.",
+    "step3": "Proqramın NovusGate üçün göstərdiyi altı rəqəmi yazın.",
+    "manual": "Skan edə bilmirsiniz? Bu açarı proqrama əl ilə yazın:",
+    "qrAlt": "Authenticator proqramı üçün QR kod",
+    "nowOn": "İki addımlı giriş açıldı. Digər sessiyalarınız bağlandı.",
+    "codesTitle": "Ehtiyat kodları",
+    "codesHint": "Hər kod proqramdakı kodun yerinə bir dəfə işləyir: telefon itəndə və ya xarab olanda. Onlar yalnız indi göstərilir: təhlükəsiz yerdə saxlayın, eyni telefonda yox.",
+    "codesFile": "NovusGate ehtiyat kodları",
+    "savedCheck": "Bu kodları saxladım",
+    "codesLeft_one": "{{count}} ehtiyat kodu qalıb.",
+    "codesLeft_other": "{{count}} ehtiyat kodu qalıb.",
+    "codesLow": "On yeni kod almaq üçün iki addımlı girişi söndürüb yenidən açın.",
+    "turnOffHint": "Bundan sonra yenə təkcə parolla daxil olacaqsınız.",
+    "requiredNote": "Admin bütün istifadəçilərdən iki addımlı giriş tələb edir. Paneli işlətmək üçün onu açın.",
+    "requiredOn": "İki addımlı giriş bütün istifadəçilərdən tələb olunur, ona görə burada söndürülə bilməz.",
+    "failed": "Alınmadı. Yenidən cəhd edin.",
+    "gateTitle": "İki addımlı girişi qurun",
+    "gateText": "Admin bunu bütün istifadəçilərdən tələb edir. O açılan kimi panel açılacaq; təxminən bir dəqiqə çəkir."
+  },
+  "security": {
+    "title": "Giriş təhlükəsizliyi",
+    "description": "Panelə daxil olan hər kəs üçün qaydalar.",
+    "require": "Bütün istifadəçilərdən iki addımlı giriş tələb et",
+    "requireConfirm": "Bütün istifadəçilərdən iki addımlı giriş tələb olunsun?\n\nOnu qurmayan istifadəçilər paneli növbəti dəfə işlədəndə yalnız onun qurulmasını görəcək və açılana qədər başqa heç nə edə bilməyəcək.",
+    "ownFirst": "Əvvəlcə öz hesabınız üçün iki addımlı girişi açın (Parametrlər → Hesabım)."
   }
 }

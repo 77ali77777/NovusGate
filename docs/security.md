@@ -148,3 +148,15 @@
 
 ## Center: shell-ə gedən adlar (2026-12-21)
 - Konteyner, image, volume və jail adları, ban ünvanı `lib/validate.js`-də yoxlanır; uyğun gəlməyənə server axtarılmadan və SSH açılmadan 400 qaytarılır.
+
+## İki addımlı giriş (2026-12-23)
+- TOTP (RFC 6238: HMAC-SHA1, 6 rəqəm, 30 s, ±1 dövr) — `internal/shared/totp`, yalnız standart kitabxana; RFC test vektorları ilə yoxlanılır.
+- Sirr `users.totp_secret_enc`-də master açarla möhürlənir (`secretbox`, kontekst = istifadəçi id-si), node private key-ləri kimi. `NOVUSGATE_MASTER_KEY` yoxdursa `plain:` kimi saxlanılır (node key-ləri ilə eyni davranış).
+- Kod bir dəfə işləyir: `totp_last_step` qəbul olunmuş son dövrü saxlayır, eyni və ya əvvəlki dövrün kodu rədd olunur (atomik `UPDATE ... WHERE totp_last_step < $2`).
+- 10 ehtiyat kodu yalnız aktivləşdirmədə göstərilir, SHA-256 hash-i saxlanılır, hər biri bir dəfə işləyir.
+- Qurulma və söndürmə parol istəyir (açıq qalmış sessiya ikinci addımı dəyişə bilməsin); söndürmə kodu da istəyir.
+- Yanlış kodlar istifadəçi başına 15 dəqiqədə 5 ilə məhduddur; login-in IP limiti də qüvvədədir. Kodsuz ilk sorğu (parol düzgün) uğursuz cəhd sayılmır.
+- Yanlış parol hələ də `invalid_credentials` qaytarır — ikinci addımın olub-olmadığı yalnız düzgün paroldan sonra bilinir.
+- Admin başqasının ikinci addımını sıfırlaya bilir (itmiş telefon); bu, həmin istifadəçinin sessiyalarını bağlayır və audit-ə yazılır.
+- "Hamı üçün məcburi" ayarı (`security_settings`) 15 saniyə keşlənir; onu yalnız özündə ikinci addım açıq olan admin aça bilir.
+- Məlum məhdudiyyət: Center-in girişi yoxdur — 2FA yalnız paneli qoruyur. Server əməliyyatlarının step-up-ı hələ yalnız parol soruşur.

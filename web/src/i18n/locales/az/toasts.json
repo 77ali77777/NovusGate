@@ -103,5 +103,10 @@
   "roleDeleted": "Rol silindi",
   "failedToDeleteRole": "Rol silinmədi",
   "failedToSaveOwner": "Sahib dəyişdirilmədi",
-  "ownerSaved": "Sahib dəyişdirildi"
+  "ownerSaved": "Sahib dəyişdirildi",
+  "twoFactorOff": "İki addımlı giriş söndürüldü",
+  "twoFactorReset": "İstifadəçi üçün iki addımlı giriş söndürüldü",
+  "failedToResetTwoFactor": "İki addımlı girişi söndürmək alınmadı",
+  "securitySaved": "Giriş təhlükəsizliyi saxlanıldı",
+  "failedToSaveSecurity": "Giriş təhlükəsizliyini saxlamaq alınmadı"
 }

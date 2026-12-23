@@ -16,5 +16,14 @@
   "username_taken": "A user with this name already exists. Choose another name.",
   "invalid_name": "Enter a name of 1 to 100 characters, without line breaks.",
   "password_too_short": "The password must be at least 8 characters.",
-  "password_too_long": "The password is too long: at most 72 bytes can be stored."
+  "password_too_long": "The password is too long: at most 72 bytes can be stored.",
+  "invalid_two_factor_code": "The code is not correct or was used already. Wait for the next code and try again.",
+  "two_factor_already_enabled": "Two-step login is already on for this account.",
+  "two_factor_not_started": "Start the setup again: there is no key waiting for a code.",
+  "two_factor_not_enabled": "Two-step login is not on for this account.",
+  "two_factor_is_required": "Two-step login is required of every user. An admin must lift the requirement first.",
+  "two_factor_needed_first": "Turn two-step login on for your own account first.",
+  "two_factor_setup_required": "Two-step login is required. Set it up to use the panel.",
+  "invalid_password": "The password is not correct.",
+  "too_many_attempts": "Too many wrong attempts. Wait a few minutes and try again."
 }

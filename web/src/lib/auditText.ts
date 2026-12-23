@@ -39,6 +39,11 @@ export const AUDIT_ROUTES: Record<string, AuditRoute> = {
   'POST /auth/logout': { key: 'auth.logout', kind: 'login' },
   'POST /auth/step-up': { key: 'auth.stepUp', kind: 'login' },
   'PUT /auth/password': { key: 'auth.password', kind: 'user' },
+  'POST /auth/2fa/setup': { key: 'auth.twoFactorSetup', kind: 'user' },
+  'POST /auth/2fa/enable': { key: 'auth.twoFactorOn', kind: 'user' },
+  'POST /auth/2fa/disable': { key: 'auth.twoFactorOff', kind: 'user' },
+  'DELETE /users/{id}/2fa': { key: 'user.twoFactorReset', kind: 'user', target: id('user') },
+  'PUT /settings/security': { key: 'settings.security', kind: 'other' },
   'DELETE /auth/sessions/{id}': { key: 'auth.sessionEnd', kind: 'user', target: id('id') },
 
   'POST /networks': { key: 'network.create', kind: 'network' },

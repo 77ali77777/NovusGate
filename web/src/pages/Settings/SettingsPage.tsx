@@ -9,7 +9,9 @@ import { ChangePasswordCard } from './ChangePasswordCard'
 import { EndpointHostCard } from './EndpointHostCard'
 import { NotificationsCard } from './NotificationsCard'
 import { RolesCard } from './RolesCard'
+import { SecurityCard } from './SecurityCard'
 import { SessionsCard } from './SessionsCard'
+import { TwoFactorCard } from './TwoFactorCard'
 import { UserManagementCard } from './UserManagementCard'
 import { VPNPoolCard } from './VPNPoolCard'
 
@@ -49,6 +51,7 @@ export const SettingsPage: React.FC = () => {
         {tab === 'account' && (
           <>
             <ChangePasswordCard />
+            <TwoFactorCard />
             <SessionsCard />
           </>
         )}
@@ -60,6 +63,7 @@ export const SettingsPage: React.FC = () => {
         )}
         {tab === 'system' && (
           <>
+            <SecurityCard />
             <VPNPoolCard />
             <EndpointHostCard />
             <BackupsCard />

@@ -224,6 +224,19 @@ Bəzi işlər həmişə adminindir: Server səhifəsi, istifadəçilər və roll
 
 Botun token-ini və chat ID-ni yazın, hadisələri seçin: cihaz oflayn olur və ya qayıdır, müddət bitir, Fail2Ban ünvanı ban edir, firewall dəyişir, kvotanın 80%-i və ya hamısı işlənir. **Test mesajı göndər** parametrləri yoxlayır.
 
+### İki addımlı giriş
+
+**Parametrlər → Hesabım** bölməsindədir. Paroldan sonra panel telefonunuzdakı authenticator proqramından kod soruşur (Google Authenticator, Microsoft Authenticator, Authy və başqaları).
+
+1. **Aç** basın və parolunuzu yazın.
+2. QR kodu proqramla skan edin (və ya açarı əl ilə yazın).
+3. Proqramın göstərdiyi altı rəqəmi yazıb **Aç** basın.
+4. On **ehtiyat kodunu** saxlayın. Hər biri kodun yerinə bir dəfə işləyir: telefon itəndə. Onlar yalnız bir dəfə göstərilir.
+
+Növbəti girişdə panel paroldan sonra kodu soruşur. Kod bir dəfə işləyir və hər 30 saniyədən bir dəyişir; beş yanlış koddan sonra 15 dəqiqə gözləyirsiniz. Söndürmək üçün parol və kod lazımdır.
+
+Adminlər: **İstifadəçilər və rollar** kimdə açıq olduğunu göstərir, qalxan düyməsi telefonunu və kodlarını itirən üçün onu söndürür. **Sistem → Giriş təhlükəsizliyi** onu bütün istifadəçilərdən tələb edə bilir; onda qurmayan istifadəçi açılana qədər yalnız qurulmanı görür.
+
 ### Aktiv sessiyalar
 
 Hələ etibarlı olan bütün girişlər. **Sessiyanı bitir** həmin brauzeri çıxarır.

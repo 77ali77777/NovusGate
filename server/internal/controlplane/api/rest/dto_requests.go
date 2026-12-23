@@ -13,6 +13,10 @@ import (
 type LoginRequest struct {
 	Username string `json:"username"`
 	Password string `json:"password"`
+	// Code is the second step for a user with two-step login: six digits
+	// from the authenticator app, or a recovery code. Without it such a
+	// login answers 401 two_factor_required.
+	Code string `json:"code,omitempty"`
 }
 
 type UpdatePasswordRequest struct {

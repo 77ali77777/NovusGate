@@ -108,6 +108,9 @@ type User struct {
 	Role         string    `json:"role"` // admin, operator, viewer (P9a) or custom (RoleID)
 	RoleID       *string   `json:"role_id,omitempty"`
 	CreatedAt    time.Time `json:"created_at"`
+	// TwoFactor: the user signs in with a code from an authenticator app
+	// as a second step (2026-12-23).
+	TwoFactor bool `json:"two_factor_enabled"`
 }
 
 // Role is a custom panel role (2026-10-20): which sections it sees or

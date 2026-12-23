@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { clsx } from 'clsx'
 import {
   Activity,
@@ -16,12 +17,14 @@ import {
   X,
 } from 'lucide-react'
 import type React from 'react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { useMe } from '@/api/client'
+import { TWO_FACTOR_REQUIRED_EVENT, useMe } from '@/api/client'
 import { LANGUAGES, setLanguage } from '@/i18n'
 import { NAV_GROUPS, navActive } from '@/lib/navigation'
 import { navVisible } from '@/lib/roles'
+import { TwoFactorGate } from '@/pages/Settings/TwoFactorCard'
 import { useAppStore, useSidebarOpen } from '@/store'
 import { Branding } from './Branding'
 import { ErrorBoundary } from './ErrorBoundary'
@@ -54,6 +57,14 @@ export const Layout = () => {
   const logout = useLogout()
   // The mobile drawer closes once a page is chosen; on lg it is always shown.
   const closeDrawer = () => setSidebarOpen(false)
+  // Two-step login became required while this user was signed in: read the
+  // account again, so the setup shows instead of error messages.
+  const queryClient = useQueryClient()
+  useEffect(() => {
+    const refresh = () => queryClient.invalidateQueries({ queryKey: ['me'] })
+    window.addEventListener(TWO_FACTOR_REQUIRED_EVENT, refresh)
+    return () => window.removeEventListener(TWO_FACTOR_REQUIRED_EVENT, refresh)
+  }, [queryClient])
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -232,7 +243,9 @@ export const Layout = () => {
               crash screen, while a tab or filter in the address (?tab=) must
               not rebuild the page and lose what was typed or chosen. */}
           <ErrorBoundary key={location.pathname}>
-            <Outlet />
+            {/* Two-step login is required and this user has none yet: its
+                setup stands in for every page until it is done. */}
+            {me?.two_factor_required && !me.two_factor_enabled ? <TwoFactorGate /> : <Outlet />}
           </ErrorBoundary>
         </main>
       </div>

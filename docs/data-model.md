@@ -157,3 +157,9 @@ Firewall dəyişiklik tarixçəsi. Hər tətbiq olunmuş dəyişiklikdən sonrak
 - `roles.scope_mode` TEXT NOT NULL DEFAULT `all`, CHECK `all|listed|own`; mövcud `network_ids` dolu rollar `listed` olur.
 - `roles.max_networks` INTEGER NOT NULL DEFAULT 0, CHECK 0–1000: `own` rolunda hər istifadəçinin yarada biləcəyi şəbəkə sayı.
 - Rollback: `migrations_rollback/026_network_owner.down.sql` (əvvəl `own` rolların icazələri sıfırlanır: sütunsuz boş `network_ids` "hamısı" deməkdir).
+
+## İki addımlı giriş (027, 2026-12-23)
+- **`users`** yeni sütunlar: `totp_secret_enc TEXT NULL` (möhürlənmiş sirr), `totp_pending_enc TEXT NULL` (göstərilmiş, hələ təsdiqlənməmiş sirr), `totp_enabled_at TIMESTAMPTZ NULL` (NULL = bağlı), `totp_last_step BIGINT NOT NULL DEFAULT 0` (qəbul olunmuş son 30 saniyəlik dövr).
+- **`user_recovery_codes`**: `user_id UUID` → `users(id) ON DELETE CASCADE`, `code_hash TEXT` (SHA-256), `used_at TIMESTAMPTZ NULL`; PK `(user_id, code_hash)`.
+- **`security_settings`**: tək sətir (`id = 1`), `require_two_factor BOOLEAN NOT NULL DEFAULT FALSE`, `updated_at`.
+- Rollback: `migrations_rollback/027_two_factor.down.sql` — hamı üçün ikinci addımı söndürür.

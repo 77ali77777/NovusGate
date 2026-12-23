@@ -53,6 +53,10 @@ var anyRoleRoutes = map[string]bool{
 	// the handler lets a non-admin end only its own sessions
 	"DELETE /api/v1/auth/sessions/{id}": true,
 	"POST /api/v1/auth/step-up":         true, // the caller's own password
+	// two-step login of the caller's own account (two_factor.go)
+	"POST /api/v1/auth/2fa/setup":   true,
+	"POST /api/v1/auth/2fa/enable":  true,
+	"POST /api/v1/auth/2fa/disable": true,
 }
 
 // sensitiveReads are GETs that hand out secrets, create tokens or dump the
@@ -186,6 +190,11 @@ type MeResponse struct {
 	ScopeMode     string `json:"scope_mode,omitempty"`
 	MaxNetworks   int    `json:"max_networks,omitempty"`
 	OwnedNetworks int    `json:"owned_networks,omitempty"`
+	// Two-step login (two_factor.go): whether this user has it, whether
+	// every user must, and how many recovery codes are left.
+	TwoFactor         bool `json:"two_factor_enabled"`
+	TwoFactorRequired bool `json:"two_factor_required"`
+	RecoveryCodesLeft int  `json:"recovery_codes_left"`
 }
 
 // SetUserRoleRequest changes a user's role: a built-in one, or custom with
@@ -207,7 +216,12 @@ func (s *Server) handleMe(w http.ResponseWriter, r *http.Request) {
 		errorWithCode(w, http.StatusUnauthorized, "invalid_token", "invalid token")
 		return
 	}
-	me := MeResponse{ID: user.ID, Username: user.Username, Role: user.Role, NetworkIDs: []string{}}
+	me := MeResponse{ID: user.ID, Username: user.Username, Role: user.Role, NetworkIDs: []string{},
+		TwoFactor: user.TwoFactor, TwoFactorRequired: s.twoFactorRequired(r.Context())}
+	if user.TwoFactor {
+		// Best effort: the count only tells the user when to make new codes.
+		me.RecoveryCodesLeft, _ = s.store.RecoveryCodesLeft(r.Context(), user.ID)
+	}
 	if a := accessFrom(r); a != nil {
 		me.RoleID, me.RoleName, me.Permissions, me.NetworkIDs = a.role.ID, a.role.Name, a.perms, a.role.NetworkIDs
 		me.ScopeMode = scopeMode(a.role)

@@ -1,10 +1,19 @@
-import { Shield, Trash2, User, UserPlus } from 'lucide-react'
+import { Shield, ShieldOff, Trash2, User, UserPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useCreateUser, useDeleteUser, useRoles, useSetUserRole, useUsers } from '@/api/client'
+import {
+  useCreateUser,
+  useDeleteUser,
+  useMe,
+  useResetUserTwoFactor,
+  useRoles,
+  useSetUserRole,
+  useUsers,
+} from '@/api/client'
 import { apiErrorMessage } from '@/api/errors'
 import { useConfirm } from '@/components/Confirm'
 import { HelpTip } from '@/components/HelpTip'
+import { Badge } from '@/components/ui'
 import { locale } from '@/i18n'
 import { useAppStore } from '@/store'
 import type { UserRole } from '@/types'
@@ -17,6 +26,9 @@ export const UserManagementCard: React.FC = () => {
   const { data: users, isLoading } = useUsers()
   const createUser = useCreateUser()
   const deleteUser = useDeleteUser()
+  // An admin can turn off another user's two-step login (lost phone).
+  const resetTwoFactor = useResetUserTwoFactor()
+  const { data: me } = useMe()
   const setRole = useSetUserRole()
   const customRoles = (useRoles().data?.roles ?? []).filter((r) => r !== null)
 
@@ -165,8 +177,13 @@ export const UserManagementCard: React.FC = () => {
                     <User className="w-4 h-4" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium text-gray-900 dark:text-white">
+                    <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-gray-900 dark:text-white">
                       {user.username}
+                      {user.two_factor_enabled && (
+                        <Badge variant="success" size="sm">
+                          {t('users.twoFactorOn')}
+                        </Badge>
+                      )}
                     </p>
                     <p className="text-xs text-gray-500 dark:text-gray-400">
                       {t('users.created', {
@@ -206,6 +223,24 @@ export const UserManagementCard: React.FC = () => {
                       </optgroup>
                     )}
                   </select>
+                  {user.two_factor_enabled && user.id !== me?.id && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (
+                          await ask(t('users.resetTwoFactorConfirm', { username: user.username }), {
+                            danger: true,
+                          })
+                        )
+                          resetTwoFactor.mutate(user.id)
+                      }}
+                      className="p-2 text-gray-500 hover:text-amber-600 dark:text-gray-400 dark:hover:text-amber-400"
+                      title={t('users.resetTwoFactor')}
+                      aria-label={t('users.resetTwoFactorFor', { username: user.username })}
+                    >
+                      <ShieldOff className="w-4 h-4" />
+                    </button>
+                  )}
                   {user.username !== 'admin' && ( // Hide delete for admin
                     <button
                       type="button"

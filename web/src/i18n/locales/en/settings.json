@@ -37,7 +37,11 @@
       "admin": "Everything, including users, backups and the host firewall.",
       "operator": "Networks, devices, groups and VPN rules; no users or host firewall.",
       "viewer": "Read-only; can change only their own password."
-    }
+    },
+    "twoFactorOn": "2-step",
+    "resetTwoFactor": "Turn off two-step login",
+    "resetTwoFactorFor": "Turn off two-step login for {{username}}",
+    "resetTwoFactorConfirm": "Turn two-step login off for \"{{username}}\"?\n\nFor someone who lost the phone and the recovery codes. Their sessions end, and the next login needs the password only."
   },
   "backups": {
     "title": "Backups",
@@ -171,5 +175,45 @@
     "account": "My account",
     "users": "Users and roles",
     "system": "System"
+  },
+  "twoFactor": {
+    "title": "Two-step login",
+    "description": "After the password the panel asks for a code from an authenticator app on your phone (Google Authenticator, Microsoft Authenticator, Authy and others). A stolen password alone then opens nothing.",
+    "on": "On",
+    "off": "Off",
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "continue": "Continue",
+    "confirm": "Turn on",
+    "done": "Done",
+    "password": "Your password",
+    "code": "Code from the app",
+    "codeOrRecovery": "Code from the app, or a recovery code",
+    "step1": "Install an authenticator app on your phone if you have none.",
+    "step2": "In the app choose \"add account\" and scan this QR code.",
+    "step3": "Type the six digits the app shows for NovusGate.",
+    "manual": "Cannot scan? Type this key into the app:",
+    "qrAlt": "QR code for the authenticator app",
+    "nowOn": "Two-step login is on. Your other sessions were signed out.",
+    "codesTitle": "Recovery codes",
+    "codesHint": "Each code works once in place of the code from the app, for when the phone is lost or broken. They are shown only now: save them somewhere safe, not on the same phone.",
+    "codesFile": "NovusGate recovery codes",
+    "savedCheck": "I have saved these codes",
+    "codesLeft_one": "{{count}} recovery code left.",
+    "codesLeft_other": "{{count}} recovery codes left.",
+    "codesLow": "Turn two-step login off and on again to get ten new ones.",
+    "turnOffHint": "After this the password alone signs you in again.",
+    "requiredNote": "An admin requires two-step login of every user. Turn it on to use the panel.",
+    "requiredOn": "Two-step login is required of every user, so it cannot be turned off here.",
+    "failed": "This did not work. Try again.",
+    "gateTitle": "Set up two-step login",
+    "gateText": "An admin requires it of every user. The panel opens as soon as it is on; it takes about a minute."
+  },
+  "security": {
+    "title": "Login security",
+    "description": "Rules for everyone who signs in to the panel.",
+    "require": "Require two-step login of every user",
+    "requireConfirm": "Require two-step login of every user?\n\nUsers who have not set it up will see only its setup the next time they use the panel, and can do nothing else until it is on.",
+    "ownFirst": "Turn two-step login on for your own account first (Settings → My account)."
   }
 }
