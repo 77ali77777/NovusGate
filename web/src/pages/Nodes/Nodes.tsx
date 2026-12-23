@@ -770,9 +770,13 @@ export const NodeDetailPage: React.FC = () => {
     <div className="max-w-7xl mx-auto space-y-6">
       {/* Header with Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white dark:bg-gray-800 p-6 rounded-xl shadow-sm border border-gray-200 dark:border-gray-700">
-        <div>
+        {/* The name keeps its width beside the buttons (they wrap instead);
+            a very long name may take up to half and breaks inside itself. */}
+        <div className="min-w-0 sm:max-w-[50%] sm:shrink-0">
           <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{node.name}</h1>
+            <h1 className="min-w-0 break-words text-2xl font-bold text-gray-900 dark:text-white">
+              {node.name}
+            </h1>
             <PageHelp k="node.page" title={node.name} />
             <StatusIndicator status={node.status} />
           </div>
