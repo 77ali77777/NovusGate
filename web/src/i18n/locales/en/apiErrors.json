@@ -10,5 +10,11 @@
   "cidr_overlap": "This range overlaps another network. Leave the field empty to get a free range automatically.",
   "invalid_cidr": "This range is too small or invalid. Use a /24 such as 10.12.0.0/24, or leave the field empty.",
   "invalid_dns": "Enter up to 3 IPv4 addresses separated by commas, for example 1.1.1.1, 8.8.8.8.",
-  "network_limit": "Your role allows no more networks of your own. Delete one of your networks to create another, or ask an admin to raise the limit."
+  "network_limit": "Your role allows no more networks of your own. Delete one of your networks to create another, or ask an admin to raise the limit.",
+  "network_name_taken": "A network with this name already exists. Choose another name.",
+  "node_name_taken": "A device with this name already exists in this network. Choose another name.",
+  "username_taken": "A user with this name already exists. Choose another name.",
+  "invalid_name": "Enter a name of 1 to 100 characters, without line breaks.",
+  "password_too_short": "The password must be at least 8 characters.",
+  "password_too_long": "The password is too long: at most 72 bytes can be stored."
 }

@@ -534,6 +534,11 @@ func (s *Server) handleUpdatePassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if code, message := passwordProblem(req.NewPassword); code != "" {
+		errorWithCode(w, http.StatusBadRequest, code, message)
+		return
+	}
+
 	// Hash new password
 	hashedPassword, err := bcrypt.GenerateFromPassword([]byte(req.NewPassword), bcrypt.DefaultCost)
 	if err != nil {
@@ -578,6 +583,16 @@ func (s *Server) handleCreateUser(w http.ResponseWriter, r *http.Request) {
 		errorResponse(w, http.StatusBadRequest, "username and password required")
 		return
 	}
+	username, ok := cleanName(req.Username)
+	if !ok {
+		nameError(w, "user")
+		return
+	}
+	req.Username = username
+	if code, message := passwordProblem(req.Password); code != "" {
+		errorWithCode(w, http.StatusBadRequest, code, message)
+		return
+	}
 	if req.Role == "" {
 		req.Role = "admin" // API clients from before roles
 	}
@@ -599,6 +614,10 @@ func (s *Server) handleCreateUser(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := s.store.CreateUser(r.Context(), user); err != nil {
+		if errors.Is(err, store.ErrUsernameTaken) {
+			errorWithCode(w, http.StatusConflict, "username_taken", err.Error())
+			return
+		}
 		errorResponse(w, http.StatusInternalServerError, "failed to create user")
 		return
 	}
@@ -647,6 +666,12 @@ func (s *Server) handleCreateNetwork(w http.ResponseWriter, r *http.Request) {
 		errorWithCode(w, http.StatusBadRequest, "invalid_request_body", "invalid request body")
 		return
 	}
+	name, ok := cleanName(network.Name)
+	if !ok {
+		nameError(w, "network")
+		return
+	}
+	network.Name = name
 
 	// Server-side routing (P1): configs route one pool, so a network lives
 	// inside it. Without a CIDR the server picks the next free /24.
@@ -715,6 +740,10 @@ func (s *Server) handleCreateNetwork(w http.ResponseWriter, r *http.Request) {
 
 	// Check for CIDR overlap with existing networks
 	for _, existingNet := range existing {
+		if existingNet.Name == network.Name {
+			errorWithCode(w, http.StatusConflict, "network_name_taken", store.ErrNetworkNameTaken.Error())
+			return
+		}
 		_, existingCIDR, err := net.ParseCIDR(existingNet.CIDR)
 		if err != nil {
 			continue // Skip invalid existing CIDRs
@@ -796,8 +825,13 @@ func (s *Server) handleCreateNetwork(w http.ResponseWriter, r *http.Request) {
 	} else {
 		err = s.store.CreateNetwork(r.Context(), &network)
 	}
+	if errors.Is(err, store.ErrNetworkNameTaken) { // two requests at once
+		errorWithCode(w, http.StatusConflict, "network_name_taken", err.Error())
+		return
+	}
 	if err != nil {
-		errorResponse(w, http.StatusInternalServerError, "failed to create network: "+err.Error())
+		slog.Error("create network", "error", err)
+		errorResponse(w, http.StatusInternalServerError, "failed to create network")
 		return
 	}
 
@@ -901,6 +935,16 @@ func (s *Server) handleDeleteNetwork(w http.ResponseWriter, r *http.Request) {
 // Node handlers
 func (s *Server) handleListNodes(w http.ResponseWriter, r *http.Request) {
 	networkID := mux.Vars(r)["networkId"]
+	// A network that is gone has no device list: 404, not an empty one.
+	network, err := s.store.GetNetwork(r.Context(), networkID)
+	if err != nil {
+		errorResponse(w, http.StatusInternalServerError, "failed to get network")
+		return
+	}
+	if network == nil {
+		errorResponse(w, http.StatusNotFound, "network not found")
+		return
+	}
 	nodes, err := s.store.ListNodes(r.Context(), networkID)
 	if err != nil {
 		errorResponse(w, http.StatusInternalServerError, "failed to list nodes")
@@ -1071,7 +1115,12 @@ func (s *Server) handleUpdateNode(w http.ResponseWriter, r *http.Request) {
 
 	// Update name if provided
 	if req.Name != nil && *req.Name != "" {
-		node.Name = *req.Name
+		name, ok := cleanName(*req.Name)
+		if !ok {
+			nameError(w, "device")
+			return
+		}
+		node.Name = name
 	}
 
 	// Update expires_at
@@ -1120,6 +1169,10 @@ func (s *Server) handleUpdateNode(w http.ResponseWriter, r *http.Request) {
 	}
 
 	if err := s.store.UpdateNode(r.Context(), node); err != nil {
+		if errors.Is(err, store.ErrNodeNameTaken) {
+			errorWithCode(w, http.StatusConflict, "node_name_taken", err.Error())
+			return
+		}
 		errorResponse(w, http.StatusInternalServerError, "failed to update node")
 		return
 	}

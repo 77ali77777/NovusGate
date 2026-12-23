@@ -10,5 +10,11 @@
   "cidr_overlap": "Bu aralıq başqa şəbəkə ilə üst-üstə düşür. Sahəni boş qoyun — boş aralıq avtomatik verilsin.",
   "invalid_cidr": "Bu aralıq çox kiçikdir və ya yanlışdır. 10.12.0.0/24 kimi /24 yazın və ya sahəni boş qoyun.",
   "invalid_dns": "Vergüllə ayrılmış ən çox 3 IPv4 ünvanı yazın, məsələn 1.1.1.1, 8.8.8.8.",
-  "network_limit": "Rolunuz daha çox öz şəbəkənizə icazə vermir. Yenisini yaratmaq üçün şəbəkələrinizdən birini silin və ya admindən limiti artırmasını istəyin."
+  "network_limit": "Rolunuz daha çox öz şəbəkənizə icazə vermir. Yenisini yaratmaq üçün şəbəkələrinizdən birini silin və ya admindən limiti artırmasını istəyin.",
+  "network_name_taken": "Bu adda şəbəkə artıq var. Başqa ad seçin.",
+  "node_name_taken": "Bu şəbəkədə bu adda cihaz artıq var. Başqa ad seçin.",
+  "username_taken": "Bu adda istifadəçi artıq var. Başqa ad seçin.",
+  "invalid_name": "1–100 simvolluq ad yazın, sətir keçidi olmadan.",
+  "password_too_short": "Parol ən azı 8 simvol olmalıdır.",
+  "password_too_long": "Parol çox uzundur: ən çoxu 72 bayt saxlanıla bilər."
 }

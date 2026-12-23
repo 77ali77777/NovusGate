@@ -13,7 +13,7 @@
     "new": {
       "what": "Bundan sonra daxil olacağınız parol.",
       "who": "Yeni parol istəyən hər istifadəçi, məsələn köhnəni paylaşdıqdan və ya unutduqdan sonra.",
-      "effect": "Server minimum uzunluq və ya simvol qaydası qoymur, ona görə güclü parol seçin; 72 baytdan uzun parol saxlanıla bilməz. Dəyişiklikdən sonra bütün digər sessiyalarınız bağlanır; bu sessiya qalır."
+      "effect": "Ən azı 8 simvol, ən çoxu 72 bayt; simvol qaydası yoxdur, ona görə güclü parol seçin. Dəyişiklikdən sonra bütün digər sessiyalarınız bağlanır; bu sessiya qalır."
     },
     "confirm": {
       "what": "Yeni parol ikinci dəfə yazılır.",
@@ -30,7 +30,7 @@
     "password": {
       "what": "Yeni istifadəçinin ilk parolu.",
       "who": "Hesabı yaradan adminlər; parolu həmin şəxsə təhlükəsiz yolla verin.",
-      "effect": "Server minimum uzunluq və ya simvol qaydası qoymur. Sonradan onu yalnız istifadəçinin özü \"Parolu dəyiş\" bölməsində dəyişə bilər; burada başqa istifadəçinin parolunu sıfırlamaq imkanı yoxdur."
+      "effect": "Ən azı 8 simvol, ən çoxu 72 bayt. Sonradan onu yalnız istifadəçinin özü \"Parolu dəyiş\" bölməsində dəyişə bilər; burada başqa istifadəçinin parolunu sıfırlamaq imkanı yoxdur."
     },
     "newRole": {
       "what": "Yeni istifadəçinin nə edə biləcəyi: Admin, Operator və ya İzləyici.",

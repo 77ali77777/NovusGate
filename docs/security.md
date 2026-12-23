@@ -8,6 +8,7 @@
   - istifadəçi silinəndə bütün sessiyaları da silinir (`ON DELETE CASCADE`);
   - parol dəyişəndə həmin istifadəçinin digər sessiyaları silinir.
 - **Vaxtı bitmiş sessiyalar** hər uğurlu login-də təmizlənir.
+- **Parol qaydası (2026-12-23):** istifadəçi yaratmada və parol dəyişmədə ən azı 8 simvol, ən çoxu 72 bayt (bcrypt həddi); əvvəl heç bir hədd yox idi (`123` qəbul olunurdu).
 - **Parol dəyişmə** yalnız sessiya istifadəçisinin parolunu dəyişir. Əvvəl body-dəki `username` istənilən hesabı seçə bilirdi.
 - **Login limiti:** IP üzrə 15 dəqiqədə 10 uğursuz cəhd, sonra 429. Sayğac yaddaşdadır. Panelin nginx-i arxasında IP `X-Real-IP`-dən götürülür, yalnız loopback-dən gələndə (P4b).
 - **Auth-suz yollar:** yalnız `/health` və `/api/v1/auth/login`, dəqiq uyğunluqla.

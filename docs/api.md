@@ -126,6 +126,11 @@ Forma:
 | `forbidden` | 403 | parol dəyişmə: body-dəki `username` sessiya istifadəçisi deyil |
 | `invalid_enrollment_token` | 401 | checkin: enrollment tokeni yanlışdır, işlənib, vaxtı bitib və ya başqa node-undur |
 | `cidr_overlap` | 409 | şəbəkə yaratma |
+| `network_name_taken` | 409 | şəbəkə yaratma: ad artıq var |
+| `node_name_taken` | 409 | cihaz yaratma və adını dəyişmə: həmin şəbəkədə ad artıq var |
+| `username_taken` | 409 | istifadəçi yaratma |
+| `invalid_name` | 400 | şəbəkə, cihaz, istifadəçi adı: boş, 100 simvoldan uzun və ya sətir keçidli |
+| `password_too_short` / `password_too_long` | 400 | istifadəçi yaratma və parol dəyişmə: 8 simvoldan az / 72 baytdan çox |
 | `admin_network_protected` | 403 | wg0-ın silinməsi |
 | `protected_rule` | 403 | Close Port / Delete: qorunan port və ya qayda |
 | `invalid_status` | 400 | `PUT /nodes/{id}`: status `pending`, `online`, `offline` və ya `expired` olmalıdır |
@@ -365,3 +370,10 @@ Manual backup-lar. Hər backup bir `.tar.gz` faylıdır: `db.sql` (`pg_dump`) v�
 - `POST /networks` cavabında `owner_user_id` (yaradan sessiya istifadəçisi; sorğu gövdəsindəki dəyər nəzərə alınmır).
 - `PUT /networks/{id}/owner` (admin) `{user_id: string|null}` → şəbəkə; 404 naməlum şəbəkə/istifadəçi.
 - `GET /auth/me` əlavə: `scope_mode`, `own` üçün `max_networks` və `owned_networks`.
+
+## Ad və parol yoxlaması (2026-12-23)
+- Şəbəkə, cihaz və istifadəçi adı serverdə kəsilir (trim) və yoxlanılır: 1–100 simvol, idarəedici simvol (sətir keçidi) yoxdur → əks halda 400 `invalid_name`.
+- Təkrar ad 500 əvəzinə 409 verir (`network_name_taken`, `node_name_taken`, `username_taken`); cavabda baza mesajı göstərilmir.
+- Parol (istifadəçi yaratma, `PUT /auth/password`): ən azı 8 simvol, ən çoxu 72 bayt.
+- UUID olmayan id heç nəyi adlandırmır: `GET /nodes/{id}`, `GET /networks/{id}` 500 əvəzinə 404 verir.
+- `GET /networks/{networkId}/nodes` və `POST /networks/{networkId}/servers` mövcud olmayan şəbəkə üçün 404 `not_found` verir (əvvəl boş siyahı / 500).

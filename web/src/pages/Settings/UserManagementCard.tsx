@@ -98,6 +98,7 @@ export const UserManagementCard: React.FC = () => {
                   type="password"
                   placeholder={t('users.passwordPlaceholder')}
                   value={newPassword}
+                  minLength={8}
                   onChange={(e) => setNewPassword(e.target.value)}
                   className="min-w-0 flex-1 px-3 py-2 text-sm border rounded-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white"
                   required

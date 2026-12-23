@@ -13,7 +13,7 @@
     "new": {
       "what": "The password you will sign in with from now on.",
       "who": "Every user who wants a new password, for example after sharing or forgetting the old one.",
-      "effect": "The server sets no minimum length or character rules, so choose a strong one; more than 72 bytes cannot be stored. After the change all your other sessions are signed out; this one stays."
+      "effect": "At least 8 characters and at most 72 bytes; there are no character rules, so choose a strong one. After the change all your other sessions are signed out; this one stays."
     },
     "confirm": {
       "what": "The new password typed a second time.",
@@ -30,7 +30,7 @@
     "password": {
       "what": "The first password of the new user.",
       "who": "Admins creating the account; give the password to the person in a safe way.",
-      "effect": "The server sets no minimum length or character rules. Only the user can change it later, under Change password; there is no reset for another user here."
+      "effect": "At least 8 characters and at most 72 bytes. Only the user can change it later, under Change password; there is no reset for another user here."
     },
     "newRole": {
       "what": "What the new user may do: Admin, Operator or Viewer.",
