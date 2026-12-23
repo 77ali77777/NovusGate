@@ -63,7 +63,13 @@ With `npm start` the Center packs `server/` and `web/` from the folder above it,
 
 The image contains a copy of the Center's own files, while `server/` and `web/` are read live from the mounted project folder. **After changing the Center itself, rebuild it.** `lib/selfcheck.js` compares the two copies, and the page warns when they differ.
 
-`PORT` (default `3017`) is the only environment variable.
+Environment variables:
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `PORT` | `3017` | the port |
+| `HOST` | `127.0.0.1` with `npm start`, `0.0.0.0` in a container | the address to listen on (`lib/listen.js`). The Center has no login, so with `npm start` only this computer reaches it. In Docker the published port decides: publish it as `127.0.0.1:3017:3017` in `docker-compose.yml` to keep it local |
+| `CENTER_HOSTS` | empty | extra host names the Center answers to, comma separated. Without it only `localhost`, `127.0.0.1` and `[::1]` are answered; any other `Host` gets 403 (a page of another site that points its name at this computer cannot use the Center) |
 
 ## API
 

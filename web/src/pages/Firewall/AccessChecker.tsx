@@ -165,6 +165,9 @@ interface AccessCheckerProps {
 // reason and the deciding rule.
 export const AccessChecker = ({ onCreateRule }: AccessCheckerProps) => {
   const { t } = useTranslation('firewall')
+  // matrixReason takes a plain (key, vars) function; i18next's t does not
+  // accept an explicit undefined for the variables.
+  const tr = (key: string, vars?: Record<string, string>) => t(key, vars ?? {})
   const { data: networks } = useNetworks()
   const [from, setFrom] = useState<CheckSide>({ type: 'network' })
   const [to, setTo] = useState<CheckSide>({ type: 'network' })
@@ -245,7 +248,7 @@ export const AccessChecker = ({ onCreateRule }: AccessCheckerProps) => {
                   >
                     {t(`matrix.${d.v.verdict}`, { defaultValue: d.v.verdict })}
                   </span>
-                  <span className="text-gray-600 dark:text-gray-300">{matrixReason(t, d.v)}</span>
+                  <span className="text-gray-600 dark:text-gray-300">{matrixReason(tr, d.v)}</span>
                 </li>
               ))}
             </ul>

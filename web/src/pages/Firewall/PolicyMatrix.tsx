@@ -29,6 +29,9 @@ interface PolicyMatrixProps {
 // Clicking a cell opens a new rule for that pair.
 export const PolicyMatrix = ({ onCreateRule }: PolicyMatrixProps) => {
   const { t } = useTranslation('firewall')
+  // matrixReason takes a plain (key, vars) function; i18next's t does not
+  // accept an explicit undefined for the variables.
+  const tr = (key: string, vars?: Record<string, string>) => t(key, vars ?? {})
   const { data: m, isLoading, isError } = useFirewallPolicyMatrix(true)
   const { data: allNets } = useNetworks()
   const cellLabel: Record<Verdict, string> = {
@@ -92,14 +95,14 @@ export const PolicyMatrix = ({ onCreateRule }: PolicyMatrixProps) => {
                 {networks.map((to) => {
                   const c = cells[from.id]?.[to.id]
                   if (!c) return <td key={to.id} />
-                  const title = `${t('matrix.cellTitle', { from: from.name, to: to.name, reason: matrixReason(t, c) })}${(c.rules ?? []).length ? `\n${t('matrix.cellRules', { rules: (c.rules ?? []).join(', ') })}` : ''}${c.limited ? `\n${t('matrix.cellLimited')}` : ''}`
+                  const title = `${t('matrix.cellTitle', { from: from.name, to: to.name, reason: matrixReason(tr, c) })}${(c.rules ?? []).length ? `\n${t('matrix.cellRules', { rules: (c.rules ?? []).join(', ') })}` : ''}${c.limited ? `\n${t('matrix.cellLimited')}` : ''}`
                   return (
                     <td key={to.id} className="p-1 align-top">
                       <button
                         type="button"
                         title={title}
                         aria-label={matrixCellLabel(
-                          t,
+                          tr,
                           from.name,
                           to.name,
                           c,
@@ -113,7 +116,7 @@ export const PolicyMatrix = ({ onCreateRule }: PolicyMatrixProps) => {
                           {c.limited && <Gauge className="ml-1 inline h-3 w-3" aria-hidden />}
                         </span>
                         <span className="mt-0.5 w-full truncate font-normal opacity-80">
-                          {matrixShortReason(t, c)}
+                          {matrixShortReason(tr, c)}
                         </span>
                       </button>
                     </td>

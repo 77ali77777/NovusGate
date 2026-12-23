@@ -85,7 +85,10 @@ export const AuditPage = () => {
       return next
     })
 
-  const tx = useCallback((key: string, params?: Record<string, string>) => t(key, params), [t])
+  const tx = useCallback(
+    (key: string, params?: Record<string, string>) => t(key, params ?? {}),
+    [t]
+  )
   const rows = useMemo(
     () =>
       (data?.pages.flatMap((p) => p.entries ?? []) ?? []).flatMap((e) => {

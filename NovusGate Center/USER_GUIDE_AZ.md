@@ -184,7 +184,7 @@ docker compose logs -f control-plane
 
 ## Təhlükəsizlik Siyahısı
 
-1. Center-i öz kompüterinizdə saxlayın və 3017 portunu xaricə açmayın.
+1. Center-i öz kompüterinizdə saxlayın və 3017 portunu xaricə açmayın. `npm start` ilə o yalnız bu kompüterdə dinləyir. Docker ilə `docker-compose.yml`-də portu `"127.0.0.1:3017:3017"` kimi yazın, əks halda şəbəkənizdəki başqa kompüterlər onu aça bilər. O yalnız `localhost` adına cavab verir; başqa ad `CENTER_HOSTS`-da göstərilməlidir.
 2. `NovusGate Center/data/` qovluğunu qoruyun: orada SSH məlumatları və iş logları var.
 3. `admin-vpn.conf` faylını təhlükəsiz saxlayın. O, panelə yol açır.
 4. Quraşdırmadan sonra admin parolunu paneldə dəyişin.

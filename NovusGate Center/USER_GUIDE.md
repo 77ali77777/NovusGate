@@ -182,7 +182,7 @@ docker compose logs -f control-plane
 
 ## Security Checklist
 
-1. Keep the Center on your own computer and do not publish port 3017.
+1. Keep the Center on your own computer and do not publish port 3017. Started with `npm start` it listens on this computer only. With Docker, write the port in `docker-compose.yml` as `"127.0.0.1:3017:3017"`, otherwise other computers in your network can open it. It answers only to `localhost`; another name must be listed in `CENTER_HOSTS`.
 2. Protect the `NovusGate Center/data/` folder: it holds SSH credentials and job logs.
 3. Keep `admin-vpn.conf` safe. It opens the way to the panel.
 4. Change the admin password in the panel after the installation.

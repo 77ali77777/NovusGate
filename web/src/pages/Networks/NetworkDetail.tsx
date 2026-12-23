@@ -162,6 +162,9 @@ const statusVariant = (s: string) =>
 
 export const NetworkDetailPage = () => {
   const { t } = useTranslation('networks')
+  // matrixReason takes a plain (key, vars) function; i18next's t does not
+  // accept an explicit undefined for the variables.
+  const tr = (key: string, vars?: Record<string, string>) => t(key, vars ?? {})
   const { id = '' } = useParams()
   const { data: network, isLoading } = useNetwork(id)
   const { data: nodes = [] } = useNodes(id)
@@ -497,7 +500,7 @@ export const NetworkDetailPage = () => {
                       </Link>
                       <span className="flex flex-wrap items-center gap-3">
                         {out && (
-                          <span title={matrixReason(t, out)}>
+                          <span title={matrixReason(tr, out)}>
                             {t('detail.toIt', { name: otherName })}{' '}
                             <Badge variant={verdictVariant[out.verdict]}>
                               {t(`verdict.${out.verdict}`, { defaultValue: out.verdict })}
@@ -505,7 +508,7 @@ export const NetworkDetailPage = () => {
                           </span>
                         )}
                         {into && (
-                          <span title={matrixReason(t, into)}>
+                          <span title={matrixReason(tr, into)}>
                             {t('detail.fromIt', { name: otherName })}{' '}
                             <Badge variant={verdictVariant[into.verdict]}>
                               {t(`verdict.${into.verdict}`, { defaultValue: into.verdict })}

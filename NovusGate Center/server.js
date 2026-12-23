@@ -1,6 +1,7 @@
 const express = require('express');
 const { Client } = require('ssh2');
 const { sameOrigin } = require('./lib/origin');
+const { listenHost, allowedHost } = require('./lib/listen');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
@@ -27,6 +28,13 @@ const { validateJoinScript, normalizeScript, joinCommand } = require('./lib/join
 const { centerStale } = require('./lib/selfcheck');
 
 const app = express();
+// The Center answers only to the names it is opened by (localhost, or the
+// ones in CENTER_HOSTS): another site that points its own name at this
+// computer must not reach the page, the API or the terminal.
+app.use((req, res, next) => {
+  if (!allowedHost(req)) return res.status(403).json({ error: 'This address is not allowed' });
+  next();
+});
 // Only the Center's own page may call the API: another site open in the
 // same browser must not drive installs or read job logs (no login here).
 app.use('/api', (req, res, next) => {
@@ -886,7 +894,7 @@ const server = http.createServer(app);
 // The SSH terminal is for the Center's own page only: a WebSocket is not
 // bound by CORS, so the origin is checked on every handshake.
 const io = new Server(server, {
-  allowRequest: (req, callback) => callback(null, sameOrigin(req)),
+  allowRequest: (req, callback) => callback(null, allowedHost(req) && sameOrigin(req)),
 });
 
 // Socket.IO SSH Terminal Logic
@@ -980,7 +988,11 @@ process.on('unhandledRejection', (reason) => {
 });
 
 const PORT = process.env.PORT || 3017;
-server.listen(PORT, () => {
+// No login here: only this computer reaches the Center, unless HOST says
+// otherwise (lib/listen.js). In Docker the published port decides.
+const HOST = listenHost();
+server.listen(PORT, HOST, () => {
   console.log(`NovusGate Center: http://localhost:${PORT}`);
+  if (HOST !== '127.0.0.1') console.log(`Listening on ${HOST}: keep port ${PORT} away from other computers.`);
   console.log(`Server data: ${SERVERS_FILE}`);
 });

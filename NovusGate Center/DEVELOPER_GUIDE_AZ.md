@@ -63,7 +63,13 @@ npm test
 
 Image-də Center-in öz fayllarının nüsxəsi var, `server/` və `web/` isə mount olunmuş layihə qovluğundan canlı oxunur. **Center-in özünü dəyişəndən sonra onu yenidən yığın.** `lib/selfcheck.js` iki nüsxəni müqayisə edir, fərq olanda səhifə xəbərdarlıq göstərir.
 
-Yeganə mühit dəyişəni `PORT`-dur (default `3017`).
+Mühit dəyişənləri:
+
+| Dəyişən | Default | Mənası |
+|---------|---------|--------|
+| `PORT` | `3017` | port |
+| `HOST` | `npm start` ilə `127.0.0.1`, konteynerdə `0.0.0.0` | dinlənilən ünvan (`lib/listen.js`). Center-in girişi yoxdur, ona görə `npm start` ilə ona yalnız bu kompüter çatır. Docker-də bunu dərc olunan port müəyyən edir: lokal saxlamaq üçün `docker-compose.yml`-də `127.0.0.1:3017:3017` yazın |
+| `CENTER_HOSTS` | boş | Center-in cavab verdiyi əlavə host adları, vergüllə. Onsuz yalnız `localhost`, `127.0.0.1` və `[::1]` qəbul olunur; başqa `Host` 403 alır (öz adını bu kompüterə yönəldən yad sayt Center-i işlədə bilmir) |
 
 ## API
 
