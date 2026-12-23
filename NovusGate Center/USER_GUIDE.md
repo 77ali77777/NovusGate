@@ -34,7 +34,21 @@ Open `http://localhost:3017`.
 
 Starting it with `node server.js` is meant for development. Install, Update and Reinstall do not work that way, because they read the project from the folder that Docker mounts.
 
-> **Keep port 3017 private.** The Center has no login of its own, and it stores the SSH credentials of your servers unencrypted in `NovusGate Center/data/servers.json`. Anyone who can open the page can control your servers.
+> **Keep port 3017 private.** The master password below locks the saved servers, but it is not a login: while the Center is unlocked, anyone who can open the page can control your servers.
+
+### Master password
+
+The Center keeps the SSH passwords and private keys of your servers in `NovusGate Center/data/servers.json`. They are stored encrypted, and the master password is their key.
+
+- **First start:** the page asks you to set a master password (at least 10 characters). Servers saved by an older Center are encrypted with it at that moment.
+- **Every later start:** the page asks for it. Until then nothing about the servers is shown and no connection is made. The key is kept in memory only, so a restart of the Center or of your computer locks it again.
+- **🔒 Lock** (bottom left) locks the Center without stopping it. Jobs that already run go on.
+- **🔑 Master password** (bottom left) changes it: the current password, then the new one twice.
+- **After 5 wrong passwords** you wait 30 seconds before the next try.
+
+**The master password cannot be recovered.** It is not saved anywhere. If you forget it, click **Forgot it?** on the lock screen and type `DELETE`: every saved server and its job logs are removed from the Center, you set a new master password and add the servers again. The servers themselves are not touched.
+
+What it protects: a copy of the `data` folder (a backup, a zip of the project, a stolen disk) does not give your servers' passwords away. What it does not protect: job logs in `data/jobs/` are kept as plain text, and passwords that the installer prints appear there.
 
 ## Adding a Server
 
@@ -178,6 +192,8 @@ Removes the server from the Center's list together with its job logs. Nothing ch
 |---------|------------|
 | Center cannot connect | check the address, SSH port, and the server's or provider's firewall |
 | Authentication failed | check the password or key. If root login is disabled, use a user with passwordless `sudo` |
+| The page asks for a master password | set one at the first start, enter it at every later start (see **Master password**) |
+| "Wrong master password", and you do not remember it | **Forgot it?** on the lock screen: the saved servers are removed and you start over. It cannot be recovered |
 | "The SSH host key of ... changed" | the server shows another key than the remembered one. After a reinstall of the server click **Forget host key**; otherwise do not connect (see **SSH host key** above) |
 | `sudo: a password is required` | the user needs `NOPASSWD` in sudoers |
 | Installation stops at the checks | the log lists what is missing (system version, memory, disk, busy ports). Nothing was changed |
@@ -199,11 +215,12 @@ docker compose logs -f control-plane
 ## Security Checklist
 
 1. Keep the Center on your own computer and do not publish port 3017. Started with `npm start` it listens on this computer only. With Docker, write the port in `docker-compose.yml` as `"127.0.0.1:3017:3017"`, otherwise other computers in your network can open it. It answers only to `localhost`; another name must be listed in `CENTER_HOSTS`.
-2. Protect the `NovusGate Center/data/` folder: it holds SSH credentials and job logs.
-3. After you add a server, compare the SSH host key on its page with `ssh-keygen -lf` on the server. Never click **Forget host key** for a server you did not reinstall.
-4. Keep `admin-vpn.conf` safe. It opens the way to the panel.
-5. Change the admin password in the panel after the installation.
-6. Download a backup in the panel (**Settings → System → Backups**) before large changes, and keep a copy of `.env` with it.
+2. Choose a master password that you do not use elsewhere, and click **🔒 Lock** when you leave the computer.
+3. Protect the `NovusGate Center/data/` folder: the SSH credentials in it are encrypted, the job logs are not.
+4. After you add a server, compare the SSH host key on its page with `ssh-keygen -lf` on the server. Never click **Forget host key** for a server you did not reinstall.
+5. Keep `admin-vpn.conf` safe. It opens the way to the panel.
+6. Change the admin password in the panel after the installation.
+7. Download a backup in the panel (**Settings → System → Backups**) before large changes, and keep a copy of `.env` with it.
 
 ## Support
 

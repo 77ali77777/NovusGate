@@ -1,30 +1,14 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const fs = require('node:fs');
-const net = require('node:net');
-const os = require('node:os');
-const path = require('node:path');
-const { spawn } = require('node:child_process');
 const { newHostKey, startSshd } = require('./sshd');
+const { needsDependencies, startCenterCopy } = require('./center');
 
 // Real SSH connections: ssh2's client against ssh2's server. The unit tests
 // in hostkey.test.js check the rule; these check that ssh2 really calls it
 // before it sends the password, and that the Center keeps the key in
 // servers.json and offers the way out.
 
-const ROOT = path.join(__dirname, '..');
-
-function hasDependencies() {
-  try {
-    require.resolve('express');
-    require.resolve('socket.io');
-    require.resolve('ssh2');
-    return true;
-  } catch {
-    return false;
-  }
-}
-const skip = hasDependencies() ? false : 'run npm install first';
+const skip = needsDependencies;
 
 const passwordsSeen = (sshd) => sshd.seen.logins.filter((l) => l.password === 'secret-password').length;
 
@@ -78,56 +62,9 @@ test('ssh2 refuses a changed host key before the password is sent', { skip }, as
   await sshd.close();
 });
 
-function freePort() {
-  return new Promise((resolve, reject) => {
-    const probe = net.createServer();
-    probe.on('error', reject);
-    probe.listen(0, '127.0.0.1', () => {
-      const { port } = probe.address();
-      probe.close(() => resolve(port));
-    });
-  });
-}
-
-// startCenterCopy runs the Center from a copy in a temp folder, so the test
-// has its own servers.json and never touches the real one. The packages come
-// from the real folder's node_modules.
-async function startCenterCopy(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ng-center-'));
-  for (const name of ['server.js', 'package.json', 'lib', 'modules', 'scripts', 'public']) {
-    fs.cpSync(path.join(ROOT, name), path.join(dir, name), { recursive: true });
-  }
-  const port = await freePort();
-  const env = { ...process.env, PORT: String(port), HOST: '127.0.0.1', NODE_PATH: path.join(ROOT, 'node_modules') };
-  const child = spawn(process.execPath, ['server.js'], { cwd: dir, env });
-  t.after(async () => {
-    child.kill();
-    await new Promise((done) => child.once('exit', done));
-    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
-  });
-  let err = '';
-  child.stderr.on('data', (d) => {
-    err += String(d);
-  });
-  await new Promise((resolve, reject) => {
-    child.stdout.on('data', (d) => String(d).includes('NovusGate Center:') && resolve());
-    child.on('exit', (code) => reject(new Error(`the Center stopped with code ${code}: ${err}`)));
-  });
-  const call = async (method, route, body) => {
-    const res = await fetch(`http://127.0.0.1:${port}${route}`, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(15000),
-    });
-    return { status: res.status, body: await res.json() };
-  };
-  const saved = () => JSON.parse(fs.readFileSync(path.join(dir, 'data', 'servers.json'), 'utf8')).servers;
-  return { call, saved };
-}
-
 test('the Center remembers a host key, refuses another one and can forget it', { skip }, async (t) => {
   const center = await startCenterCopy(t);
+  assert.strictEqual((await center.setup()).status, 200);
   const keyA = newHostKey();
   const keyB = newHostKey();
 

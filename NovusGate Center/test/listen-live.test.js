@@ -60,8 +60,8 @@ test('the Center answers only to its own names', { skip: hasDependencies() ? fal
 
   for (const [host, route, want] of [
     [`localhost:${port}`, '/', 200],
-    [`127.0.0.1:${port}`, '/api/servers', 200],
-    [`center.lan:${port}`, '/api/servers', 200],
+    [`127.0.0.1:${port}`, '/api/health', 200],
+    [`center.lan:${port}`, '/api/health', 200],
     [`evil.example:${port}`, '/', 403],
     [`evil.example:${port}`, '/api/servers', 403],
     [`192.168.1.5:${port}`, '/api/servers', 403],

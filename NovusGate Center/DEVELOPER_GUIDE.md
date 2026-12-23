@@ -30,8 +30,9 @@ NovusGate Center/
 │   ├── selfcheck.js       # is the running copy older than its folder?
 │   ├── sse.js             # SSE helpers
 │   ├── ssh.js             # connection config, host key check, sudo for non-root users
-│   ├── store.js           # data/servers.json
-│   └── validate.js        # install form, Docker and Fail2ban names
+│   ├── store.js           # data/servers.json; setup / locked / unlocked
+│   ├── validate.js        # install form, Docker and Fail2ban names
+│   └── vault.js           # master password: scrypt key, AES-256-GCM for SSH secrets
 ├── modules/
 │   ├── fail2ban.js        # Fail2ban routes
 │   └── log_service.js     # live container log
@@ -39,7 +40,7 @@ NovusGate Center/
 ├── public/index.html      # the whole page
 ├── test/                  # *.test.js
 ├── data/                  # created at run time, not in git
-│   ├── servers.json       # servers with SSH credentials (plain text) and host key fingerprints
+│   ├── servers.json       # the vault record, servers with encrypted SSH credentials and host key fingerprints
 │   └── jobs/<server>/     # job logs (unmasked)
 ├── Dockerfile
 └── docker-compose.yml     # mounts ../ as /project_root and ./data
@@ -80,6 +81,12 @@ Every `/api` request and the terminal's WebSocket handshake must come from the C
 |--------|------|---------|
 | GET | `/api/health` | Center's version and state |
 | GET | `/api/center/status` | is the running copy out of date |
+| GET | `/api/vault` | `state`: `setup` (no master password yet), `locked` or `unlocked`; `minLength` |
+| POST | `/api/vault/setup` | `{ password }`: the first master password; encrypts plain secrets of an older `servers.json` |
+| POST | `/api/vault/unlock` | `{ password }`; 401 `wrong_password`, 429 `too_many_attempts` after 5 wrong ones (30 s) |
+| POST | `/api/vault/lock` | forget the key |
+| POST | `/api/vault/password` | `{ current, next }`: change it; every secret is encrypted again |
+| POST | `/api/vault/reset` | `{ confirm: "DELETE" }`, only while locked: removes every server and its job logs |
 | GET, POST | `/api/servers` | list, add |
 | DELETE | `/api/servers/:id` | remove from the list, with its job logs |
 | DELETE | `/api/servers/:id/hostkey` | forget the remembered SSH host key; the next connection remembers the key shown then |
@@ -160,9 +167,26 @@ Every connection (routes, the log stream, the terminal) takes its settings from 
 
 A server has no edit route: host and port stay as added, so a remembered key always belongs to the same address. `test/hostkey-live.test.js` runs the whole path against ssh2's own server (`test/sshd.js`) from a copy of the Center with its own `data/`.
 
+## Vault
+
+`lib/vault.js` and `lib/store.js`. The master password is never stored; the key is `scrypt(password, salt)` (N=32768, r=8, p=1) and lives only in the store's memory. `servers.json`:
+
+```json
+{
+  "vault": { "v": 1, "kdf": "scrypt", "N": 32768, "r": 8, "p": 1, "salt": "...", "check": { "enc": "v1", "data": "..." } },
+  "servers": [{ "id": "...", "host": "...", "password": { "enc": "v1", "data": "..." } }]
+}
+```
+
+- A secret (`password`, `privateKey`, `passphrase`) is AES-256-GCM with a random nonce; `data` is base64 of nonce, tag and ciphertext. It is bound to `server:<id>:<field>`, so a value copied to another server or field does not open. `check` is a sealed known text that tells a right password from a wrong one.
+- A sealed secret is an object, a plain one a string, so a password that looks like ciphertext is still a password.
+- `store.load()` returns readable secrets when unlocked and throws when locked. `update` and `updateServer` work on the file as it is (sealed), so a job that ends after a lock still records its result. A plain secret is never written: without the key the write is refused.
+- While not unlocked, every `/api/servers...` route answers 423 (`setup_required` or `locked`) and the terminal refuses to start. `/api/health`, `/api/center/status` and `/api/vault...` stay open.
+- Tests that start the real Center use `test/center.js`: a copy in a temp folder with its own `data/`, never the real one.
+
 ## Security Notes
 
-1. `data/servers.json` keeps passwords and private keys in plain text, and job logs are not masked. The files are created with mode 0600. Never commit `data/`.
+1. `data/servers.json` keeps passwords, private keys and key passphrases encrypted (see **Vault**). Job logs are not masked and not encrypted. The files are created with mode 0600. Never commit `data/`.
 2. The server listens on every interface of the computer it runs on. Do not expose the port.
 3. New input that reaches a shell must be validated in `lib/validate.js` or quoted with `shellQuote`.
 4. Secrets are generated on the server (`openssl rand`), not in the Center.

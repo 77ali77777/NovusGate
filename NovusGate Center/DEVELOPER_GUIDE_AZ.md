@@ -30,8 +30,9 @@ NovusGate Center/
 │   ├── selfcheck.js       # işləyən nüsxə öz qovluğundan köhnədirmi?
 │   ├── sse.js             # SSE köməkçiləri
 │   ├── ssh.js             # qoşulma konfiqi, host açarı yoxlaması, root olmayan istifadəçi üçün sudo
-│   ├── store.js           # data/servers.json
-│   └── validate.js        # quraşdırma forması, Docker və Fail2ban adları
+│   ├── store.js           # data/servers.json; setup / locked / unlocked halları
+│   ├── validate.js        # quraşdırma forması, Docker və Fail2ban adları
+│   └── vault.js           # master parol: scrypt açar, SSH sirləri üçün AES-256-GCM
 ├── modules/
 │   ├── fail2ban.js        # Fail2ban marşrutları
 │   └── log_service.js     # konteynerin canlı logu
@@ -39,7 +40,7 @@ NovusGate Center/
 ├── public/index.html      # bütün səhifə
 ├── test/                  # *.test.js
 ├── data/                  # işləyərkən yaranır, git-də yoxdur
-│   ├── servers.json       # serverlər SSH məlumatları (açıq mətn) və host açarı barmaq izləri ilə
+│   ├── servers.json       # vault qeydi, şifrələnmiş SSH məlumatları və host açarı barmaq izləri ilə serverlər
 │   └── jobs/<server>/     # iş logları (maskasız)
 ├── Dockerfile
 └── docker-compose.yml     # ../-i /project_root kimi və ./data-nı mount edir
@@ -80,6 +81,12 @@ Bütün `/api` sorğuları və terminalın WebSocket handshake-i Center-in öz o
 |-------|-----|--------|
 | GET | `/api/health` | Center-in versiyası və vəziyyəti |
 | GET | `/api/center/status` | işləyən nüsxə köhnədirmi |
+| GET | `/api/vault` | `state`: `setup` (hələ master parol yoxdur), `locked` və ya `unlocked`; `minLength` |
+| POST | `/api/vault/setup` | `{ password }`: ilk master parol; köhnə `servers.json`-dakı açıq sirləri şifrələyir |
+| POST | `/api/vault/unlock` | `{ password }`; 401 `wrong_password`, 5 səhvdən sonra 429 `too_many_attempts` (30 s) |
+| POST | `/api/vault/lock` | açarı unutmaq |
+| POST | `/api/vault/password` | `{ current, next }`: dəyişmək; hər sirr yenidən şifrələnir |
+| POST | `/api/vault/reset` | `{ confirm: "DELETE" }`, yalnız kilidli halda: bütün serverləri və iş loglarını silir |
 | GET, POST | `/api/servers` | siyahı, əlavə etmə |
 | DELETE | `/api/servers/:id` | iş logları ilə birlikdə siyahıdan çıxarma |
 | DELETE | `/api/servers/:id/hostkey` | yadda saxlanılmış SSH host açarını unutmaq; növbəti qoşulma o vaxt göstərilən açarı yadda saxlayır |
@@ -160,9 +167,26 @@ Hər qoşulma (marşrutlar, log axını, terminal) parametrlərini `sshConfig(se
 
 Serverin redaktə marşrutu yoxdur: host və port əlavə edildiyi kimi qalır, ona görə yadda saxlanılmış açar həmişə eyni ünvana aiddir. `test/hostkey-live.test.js` bütün yolu ssh2-nin öz serverinə (`test/sshd.js`) qarşı, Center-in ayrıca `data/`-sı olan surətindən yoxlayır.
 
+## Vault
+
+`lib/vault.js` və `lib/store.js`. Master parol heç vaxt saxlanılmır; açar `scrypt(parol, salt)`-dır (N=32768, r=8, p=1) və yalnız store-un yaddaşında yaşayır. `servers.json`:
+
+```json
+{
+  "vault": { "v": 1, "kdf": "scrypt", "N": 32768, "r": 8, "p": 1, "salt": "...", "check": { "enc": "v1", "data": "..." } },
+  "servers": [{ "id": "...", "host": "...", "password": { "enc": "v1", "data": "..." } }]
+}
+```
+
+- Sirr (`password`, `privateKey`, `passphrase`) təsadüfi nonce ilə AES-256-GCM-dir; `data` nonce, tag və şifrəli mətnin base64-üdür. O, `server:<id>:<sahə>`-yə bağlıdır, ona görə başqa serverə və ya sahəyə köçürülmüş dəyər açılmır. `check` düzgün parolu səhvdən ayıran, şifrələnmiş məlum mətndir.
+- Şifrələnmiş sirr obyektdir, açıq sirr sətirdir, ona görə şifrəli mətnə oxşayan parol yenə də paroldur.
+- `store.load()` açıq halda oxuna bilən sirləri qaytarır, kilidli halda xəta atır. `update` və `updateServer` faylla olduğu kimi (şifrəli) işləyir, ona görə kiliddən sonra bitən iş nəticəsini yenə yazır. Açıq sirr heç vaxt yazılmır: açar yoxdursa yazma rədd edilir.
+- Açıq olmayan halda hər `/api/servers...` marşrutu 423 qaytarır (`setup_required` və ya `locked`), terminal isə başlamır. `/api/health`, `/api/center/status` və `/api/vault...` açıq qalır.
+- Real Center-i işə salan testlər `test/center.js`-dən istifadə edir: müvəqqəti qovluqda, öz `data/`-sı olan surət; əsl qovluğa toxunulmur.
+
 ## Təhlükəsizlik Qeydləri
 
-1. `data/servers.json` parolları və özəl açarları açıq mətnlə saxlayır, iş logları isə maskalanmır. Fayllar 0600 icazəsi ilə yaradılır. `data/`-nı heç vaxt commit etməyin.
+1. `data/servers.json` parolları, özəl açarları və açar passphrase-lərini şifrələnmiş saxlayır (bax: **Vault**). İş logları maskalanmır və şifrələnmir. Fayllar 0600 icazəsi ilə yaradılır. `data/`-nı heç vaxt commit etməyin.
 2. Server işlədiyi kompüterin bütün interfeyslərində dinləyir. Portu xaricə açmayın.
 3. Shell-ə çatan hər yeni giriş `lib/validate.js`-də yoxlanmalı və ya `shellQuote` ilə dırnağa alınmalıdır.
 4. Sirlər Center-də yox, serverdə yaradılır (`openssl rand`).

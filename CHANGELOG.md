@@ -9,6 +9,7 @@ One release number covers the control plane, the web panel and NovusGate Center 
 Changes since 0.7.0, made in October 2026.
 
 ### Upgrade notes
+- **NovusGate Center asks for a master password at its first start** (at least 10 characters) and at every start after that. Servers you saved before are encrypted with it. The old file held the SSH passwords as plain text: if it may have been copied (backups, a shared project folder), change those passwords on the servers.
 - **Networks are now isolated in iptables mode too.** Traffic between networks passes only where a VPN rule allows it. Check your rules before you update.
 - **Download device configs once more.** Older configs route single networks; new ones route the whole address pool. The panel marks affected devices with "Config outdated".
 - WireGuard interfaces are now systemd units on the host (`wg-quick@wgN`). Existing interfaces are taken over.
@@ -56,6 +57,7 @@ Changes since 0.7.0, made in October 2026.
 - NovusGate Center: the question before **Prune** says that every unused image on the whole server is deleted. A failed image or volume deletion is now reported.
 
 ### Security
+- NovusGate Center encrypts the SSH passwords, private keys and key passphrases it saves (`data/servers.json`) with a **master password**. The password is asked when the Center starts and is kept nowhere; until it is entered the Center shows no servers and makes no connection. **Lock** and **Master password** (change) are at the bottom left. A forgotten master password cannot be recovered: **Forgot it?** removes the saved servers so you can start over.
 - NovusGate Center checks the SSH host key of a server: it remembers the key's fingerprint at the first connection and shows it on the server page, and when a later connection shows another key it stops before the password or the private key is sent. **Forget host key** accepts the new key after a reinstall of the server. Before, the Center connected to whatever answered at the address.
 - NovusGate Center started with `npm start` listens on this computer only (`HOST` changes it), and it answers only to `localhost` or the names in `CENTER_HOSTS`: a page of another site that points its name at your computer can no longer use it. With Docker, publish the port as `127.0.0.1:3017:3017`.
 - Dependencies with known vulnerabilities are updated in the panel and the Center (`npm audit`: 0); React Router 7, i18next 27, Vite 8.

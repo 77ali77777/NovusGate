@@ -36,7 +36,21 @@ docker compose up -d --build
 
 `node server.js` ilə işə salmaq inkişaf üçündür. Bu halda Install, Update və Reinstall işləmir, çünki onlar layihəni Docker-in mount etdiyi qovluqdan oxuyur.
 
-> **3017 portunu başqalarına açmayın.** Center-in öz girişi yoxdur və serverlərinizin SSH məlumatlarını `NovusGate Center/data/servers.json` faylında şifrələnməmiş saxlayır. Səhifəni aça bilən hər kəs serverlərinizi idarə edə bilər.
+> **3017 portunu başqalarına açmayın.** Aşağıdakı master parol yadda saxlanılmış serverləri kilidləyir, amma giriş deyil: Center açıq olduğu müddətdə səhifəni aça bilən hər kəs serverlərinizi idarə edə bilər.
+
+### Master parol
+
+Center serverlərinizin SSH parollarını və özəl açarlarını `NovusGate Center/data/servers.json` faylında saxlayır. Onlar şifrələnmiş saxlanılır, master parol isə onların açarıdır.
+
+- **İlk başlanğıc:** səhifə master parol qoymağı istəyir (ən azı 10 simvol). Köhnə Center-in saxladığı serverlər həmin anda bu parolla şifrələnir.
+- **Sonrakı hər başlanğıc:** səhifə onu soruşur. O vaxta qədər serverlər haqqında heç nə göstərilmir və heç bir qoşulma edilmir. Açar yalnız yaddaşda saxlanılır, ona görə Center-in və ya kompüterin yenidən başlaması onu yenidən kilidləyir.
+- **🔒 Lock** (aşağıda solda) Center-i dayandırmadan kilidləyir. Artıq gedən işlər davam edir.
+- **🔑 Master password** (aşağıda solda) parolu dəyişir: cari parol, sonra iki dəfə yenisi.
+- **5 səhv paroldan sonra** növbəti cəhddən əvvəl 30 saniyə gözləyirsiniz.
+
+**Master parol bərpa edilə bilməz.** O heç yerdə saxlanılmır. Unutsanız, kilid ekranında **Forgot it?** basın və `DELETE` yazın: yadda saxlanılmış bütün serverlər və onların iş logları Center-dən silinir, yeni master parol qoyursunuz və serverləri yenidən əlavə edirsiniz. Serverlərin özünə toxunulmur.
+
+Nəyi qoruyur: `data` qovluğunun surəti (ehtiyat nüsxə, layihənin zip-i, oğurlanmış disk) serverlərinizin parollarını vermir. Nəyi qorumur: `data/jobs/` altındakı iş logları açıq mətnlə saxlanılır və quraşdırıcının çap etdiyi parollar orada görünür.
 
 ## Server Əlavə Etmək
 
@@ -180,6 +194,8 @@ Serveri iş logları ilə birlikdə Center-in siyahısından çıxarır. Serveri
 |---------|-----------|
 | Center qoşula bilmir | ünvanı, SSH portunu, serverin və ya provayderin firewall-unu yoxlayın |
 | Autentifikasiya alınmır | parolu və ya açarı yoxlayın. Root girişi bağlıdırsa, parolsuz `sudo`-su olan istifadəçi işlədin |
+| Səhifə master parol soruşur | ilk başlanğıcda parol qoyun, sonrakı hər başlanğıcda onu daxil edin (bax: **Master parol**) |
+| "Wrong master password" və parolu xatırlamırsınız | kilid ekranında **Forgot it?**: yadda saxlanılmış serverlər silinir və yenidən başlayırsınız. Parol bərpa edilə bilməz |
 | "The SSH host key of ... changed" | server yadda saxlanılandan başqa açar göstərir. Serveri yenidən quraşdırmısınızsa **Forget host key** basın; əks halda qoşulmayın (yuxarıda **SSH host açarı**) |
 | `sudo: a password is required` | istifadəçiyə sudoers-də `NOPASSWD` lazımdır |
 | Quraşdırma yoxlamalarda dayanır | log nəyin çatmadığını göstərir (sistem versiyası, yaddaş, disk, tutulmuş portlar). Heç nə dəyişdirilməyib |
@@ -201,11 +217,12 @@ docker compose logs -f control-plane
 ## Təhlükəsizlik Siyahısı
 
 1. Center-i öz kompüterinizdə saxlayın və 3017 portunu xaricə açmayın. `npm start` ilə o yalnız bu kompüterdə dinləyir. Docker ilə `docker-compose.yml`-də portu `"127.0.0.1:3017:3017"` kimi yazın, əks halda şəbəkənizdəki başqa kompüterlər onu aça bilər. O yalnız `localhost` adına cavab verir; başqa ad `CENTER_HOSTS`-da göstərilməlidir.
-2. `NovusGate Center/data/` qovluğunu qoruyun: orada SSH məlumatları və iş logları var.
-3. Server əlavə etdikdən sonra onun səhifəsindəki SSH host açarını serverdəki `ssh-keygen -lf` nəticəsi ilə müqayisə edin. Yenidən quraşdırmadığınız server üçün **Forget host key** düyməsini heç vaxt basmayın.
-4. `admin-vpn.conf` faylını təhlükəsiz saxlayın. O, panelə yol açır.
-5. Quraşdırmadan sonra admin parolunu paneldə dəyişin.
-6. Böyük dəyişikliklərdən əvvəl paneldən ehtiyat nüsxə yükləyin (**Parametrlər → Sistem → Ehtiyat nüsxələr**) və `.env`-in nüsxəsini də onunla saxlayın.
+2. Başqa yerdə işlətmədiyiniz master parol seçin və kompüterdən uzaqlaşanda **🔒 Lock** basın.
+3. `NovusGate Center/data/` qovluğunu qoruyun: oradakı SSH məlumatları şifrələnib, iş logları isə yox.
+4. Server əlavə etdikdən sonra onun səhifəsindəki SSH host açarını serverdəki `ssh-keygen -lf` nəticəsi ilə müqayisə edin. Yenidən quraşdırmadığınız server üçün **Forget host key** düyməsini heç vaxt basmayın.
+5. `admin-vpn.conf` faylını təhlükəsiz saxlayın. O, panelə yol açır.
+6. Quraşdırmadan sonra admin parolunu paneldə dəyişin.
+7. Böyük dəyişikliklərdən əvvəl paneldən ehtiyat nüsxə yükləyin (**Parametrlər → Sistem → Ehtiyat nüsxələr**) və `.env`-in nüsxəsini də onunla saxlayın.
 
 ## Dəstək
 

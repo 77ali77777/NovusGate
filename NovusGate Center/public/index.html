@@ -483,6 +483,11 @@
     .form-group input::placeholder {
       color: var(--text-muted);
     }
+    .vault-text { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5; }
+    .vault-text b { color: var(--text); }
+    .vault-error { color: var(--danger); font-size: 0.85rem; min-height: 1.2em; }
+    .vault-tools { display: none; gap: 8px; justify-content: center; margin-bottom: 12px; }
+    .vault-tools .btn { padding: 4px 10px; font-size: 0.75rem; }
     .modal-actions {
       display: flex;
       justify-content: flex-end;
@@ -779,6 +784,10 @@
       <button class="add-server-btn" onclick="showAddServerModal()">+ New Server</button>
       
       <div class="footer">
+        <div class="vault-tools" id="vaultTools">
+          <button type="button" class="btn" onclick="lockCenter()" title="Lock the Center: the master password is asked again">🔒 Lock</button>
+          <button type="button" class="btn" onclick="showChangeMasterPassword()" title="Change the master password that protects the saved SSH passwords and keys">🔑 Master password</button>
+        </div>
         <p>NovusGate Center <span id="appVersion"></span></p>
         <p>Developed by <a href="https://github.com/Ali7Zeynalli" target="_blank">Ali Zeynalli</a></p>
         <div style="margin-top: 8px; display: flex; gap: 12px; justify-content: center;">
@@ -882,12 +891,12 @@
         </div>
 
         <div class="form-group" id="authPassGroup">
-          <label for="serverPassword">Password <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> The SSH password of the user above.</span><span><b>Who needs it:</b> Servers that allow password login.</span><span><b>If you change it:</b> It is saved, unencrypted, in Center&#x27;s data/servers.json on this computer and never sent back to the browser. A wrong password makes the connection fail.</span></span></label>
+          <label for="serverPassword">Password <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> The SSH password of the user above.</span><span><b>Who needs it:</b> Servers that allow password login.</span><span><b>If you change it:</b> It is saved in Center&#x27;s data/servers.json on this computer, encrypted with the master password, and never sent back to the browser. A wrong password makes the connection fail.</span></span></label>
           <input type="password" id="serverPassword" placeholder="••••••••" autocomplete="current-password">
         </div>
 
         <div class="form-group" id="authKeyGroup" style="display: none;">
-            <label for="serverPrivateKey">Private Key (PEM Format) <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> The full text of the private key file whose public key is in the user&#x27;s authorized_keys on the server.</span><span><b>Who needs it:</b> Servers that use SSH key login.</span><span><b>If you change it:</b> It is saved, unencrypted, in Center&#x27;s data/servers.json on this computer. When a key is set, Center logs in with it instead of a password.</span></span></label>
+            <label for="serverPrivateKey">Private Key (PEM Format) <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> The full text of the private key file whose public key is in the user&#x27;s authorized_keys on the server.</span><span><b>Who needs it:</b> Servers that use SSH key login.</span><span><b>If you change it:</b> It is saved in Center&#x27;s data/servers.json on this computer, encrypted with the master password. When a key is set, Center logs in with it instead of a password.</span></span></label>
             <textarea id="serverPrivateKey" rows="5" placeholder="-----BEGIN RSA PRIVATE KEY-----..." style="font-family: monospace; font-size: 0.8rem;"></textarea>
             <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 4px;">Paste your private key content here.</div>
 
@@ -1120,6 +1129,86 @@
 
   </div>
 
+  <!-- Change the master password -->
+  <div class="modal" id="masterPasswordModal">
+    <div class="modal-content">
+      <h2 class="modal-title">🔑 Change the master password</h2>
+      <form id="masterPasswordForm">
+        <div class="form-group">
+          <label for="masterCurrent">Current master password <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> The master password you use now.</span><span><b>Who needs it:</b> You, to prove the change is yours.</span><span><b>If you change it:</b> A wrong one changes nothing.</span></span></label>
+          <input type="password" id="masterCurrent" required autocomplete="current-password">
+        </div>
+        <div class="form-group">
+          <label for="masterNext">New master password <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> The new master password, at least 10 characters.</span><span><b>Who needs it:</b> Change it when someone else may know the current one.</span><span><b>If you change it:</b> All saved SSH passwords and keys are encrypted again with it. From then on only the new password opens the Center.</span></span></label>
+          <input type="password" id="masterNext" required autocomplete="new-password">
+        </div>
+        <div class="form-group">
+          <label for="masterNextRepeat">Repeat the new password <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> The new master password once more.</span><span><b>Who needs it:</b> You, now: it protects you from a typing mistake.</span><span><b>If you change it:</b> Both fields must be the same before the password changes.</span></span></label>
+          <input type="password" id="masterNextRepeat" required autocomplete="new-password">
+        </div>
+        <div class="vault-error" id="masterPasswordError" role="alert"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn" onclick="closeModal('masterPasswordModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="masterPasswordSubmit">Change password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- The vault: master password. The last modal, so it lies above the
+       others; it cannot be closed without the password. -->
+  <div class="modal" id="vaultModal">
+    <div class="modal-content">
+      <!-- No master password yet -->
+      <form id="vaultSetupForm" hidden>
+        <h2 class="modal-title">🔐 Set a master password</h2>
+        <p class="vault-text">NovusGate Center keeps the SSH passwords and keys of your servers. They are stored encrypted, and the master password is their key. It is asked every time the Center starts.</p>
+        <p class="vault-text"><b>It cannot be recovered.</b> If you forget it, the saved servers must be added again. Servers saved before are encrypted with it now.</p>
+        <div class="form-group">
+          <label for="vaultNew">Master password <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> The one password that protects the SSH passwords and keys of all servers saved here. They are stored encrypted, and this password is their key.</span><span><b>Who needs it:</b> Everyone who uses this Center: it is asked every time the Center starts.</span><span><b>If you change it:</b> It is not saved anywhere and cannot be recovered. If you forget it, the saved servers must be removed and added again.</span></span></label>
+          <input type="password" id="vaultNew" required autocomplete="new-password">
+        </div>
+        <div class="form-group">
+          <label for="vaultNewRepeat">Repeat it <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> The same master password once more.</span><span><b>Who needs it:</b> You, now: a typing mistake here would lock you out of the saved servers.</span><span><b>If you change it:</b> Both fields must be the same before the password is set.</span></span></label>
+          <input type="password" id="vaultNewRepeat" required autocomplete="new-password">
+        </div>
+        <div class="vault-error" id="vaultSetupError" role="alert"></div>
+        <div class="modal-actions">
+          <button type="submit" class="btn btn-primary" id="vaultSetupSubmit">Set master password</button>
+        </div>
+      </form>
+
+      <!-- Locked -->
+      <div id="vaultLocked" hidden>
+        <form id="vaultUnlockForm">
+          <h2 class="modal-title">🔒 NovusGate Center is locked</h2>
+          <p class="vault-text">Enter the master password to open the saved servers.</p>
+          <div class="form-group">
+            <label for="vaultPassword">Master password <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> The master password you set for this Center.</span><span><b>Who needs it:</b> Everyone, after every start of the Center and after Lock.</span><span><b>If you change it:</b> A right password opens the saved servers until the Center stops or you lock it. After 5 wrong passwords you wait 30 seconds before the next try.</span></span></label>
+            <input type="password" id="vaultPassword" required autocomplete="current-password">
+          </div>
+          <div class="vault-error" id="vaultUnlockError" role="alert"></div>
+          <div class="modal-actions" style="justify-content: space-between;">
+            <button type="button" class="btn" id="vaultForgotToggle" onclick="toggleVaultForgot()">Forgot it?</button>
+            <button type="submit" class="btn btn-primary" id="vaultUnlockSubmit">Unlock</button>
+          </div>
+        </form>
+        <form id="vaultResetForm" hidden style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border);">
+          <p class="vault-text"><b>The master password cannot be recovered</b>, and without it the saved SSH passwords and keys cannot be read.</p>
+          <p class="vault-text">You can start over: every saved server and its job logs are removed from this Center, then you set a new master password and add the servers again. The servers themselves are not touched.</p>
+          <div class="form-group">
+            <label for="vaultResetConfirm">Type DELETE to start over <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> A safety check: the word DELETE in capital letters.</span><span><b>Who needs it:</b> Only someone who forgot the master password.</span><span><b>If you change it:</b> Every saved server and its job logs are removed from this Center and you set a new master password. The servers themselves are not touched: NovusGate keeps running on them.</span></span></label>
+            <input type="text" id="vaultResetConfirm" autocomplete="off" placeholder="DELETE">
+          </div>
+          <div class="vault-error" id="vaultResetError" role="alert"></div>
+          <div class="modal-actions">
+            <button type="submit" class="btn btn-danger" id="vaultResetSubmit">Remove all servers and start over</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script>
     // ... existing variables ...
     
@@ -1298,6 +1387,8 @@
     async function loadServers() {
       try {
         const res = await fetch('/api/servers');
+        // Locked (423): the vault form is shown instead of the list.
+        if (!res.ok) return;
         servers = await res.json();
         renderServerList();
       } catch (err) {
@@ -2854,8 +2945,158 @@
         .catch(() => { el.textContent = ''; });
     }
 
-    // Initialize
-    loadServers();
+
+    // ---- The vault: the master password that protects the saved SSH
+    // passwords and keys (lib/vault.js on the server). The page asks the
+    // Center what it needs ("setup", "locked" or "unlocked") and shows the
+    // matching form above everything else until the Center is unlocked.
+    let vaultState = null;
+    let masterPasswordMin = 10;
+
+    // A request refused with 423 while the page thinks the Center is open:
+    // it was locked or restarted meanwhile. Ask again.
+    const plainFetch = window.fetch.bind(window);
+    window.fetch = async (...args) => {
+      const res = await plainFetch(...args);
+      if (res.status === 423 && vaultState === 'unlocked') checkVault();
+      return res;
+    };
+
+    const postJSON = (url, body) =>
+      fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+
+    async function checkVault() {
+      let info;
+      try {
+        info = await (await fetch('/api/vault')).json();
+      } catch (err) {
+        console.error('Vault state not read:', err);
+        return;
+      }
+      vaultState = info.state;
+      if (info.minLength) masterPasswordMin = info.minLength;
+      document.getElementById('vaultTools').style.display = vaultState === 'unlocked' ? 'flex' : 'none';
+      if (vaultState === 'unlocked') {
+        document.getElementById('vaultModal').classList.remove('active');
+        await loadServers();
+        return;
+      }
+      // Locked: nothing about the servers stays on the screen.
+      if (pollingInterval) clearInterval(pollingInterval);
+      if (document.getElementById('terminalModal').classList.contains('active')) closeTerminal();
+      closeModal('masterPasswordModal');
+      closeModal('addServerModal');
+      selectedServer = null;
+      servers = [];
+      renderServerList();
+      document.getElementById('mainContent').innerHTML = '<div class="empty-state"><div class="empty-state-icon">🔒</div><h2>Locked</h2><p>Enter the master password to see your servers</p></div>';
+      document.getElementById('serverTitle').textContent = 'Select Server';
+      document.getElementById('refreshBtn').style.display = 'none';
+      showVaultForm();
+    }
+
+    function showVaultForm() {
+      const setup = vaultState === 'setup';
+      document.getElementById('vaultSetupForm').hidden = !setup;
+      document.getElementById('vaultLocked').hidden = setup;
+      document.getElementById('vaultResetForm').hidden = true;
+      for (const id of ['vaultNew', 'vaultNewRepeat', 'vaultPassword', 'vaultResetConfirm']) document.getElementById(id).value = '';
+      for (const id of ['vaultSetupError', 'vaultUnlockError', 'vaultResetError']) document.getElementById(id).textContent = '';
+      document.getElementById('vaultModal').classList.add('active');
+      document.getElementById(setup ? 'vaultNew' : 'vaultPassword').focus();
+    }
+
+    // newPasswordProblem checks a new master password before it is sent.
+    function newPasswordProblem(password, repeat) {
+      if (password.length < masterPasswordMin) return `The master password needs at least ${masterPasswordMin} characters.`;
+      if (password !== repeat) return 'The two passwords are not the same.';
+      return '';
+    }
+
+    // sendVault posts to a vault route; the answer's error goes under the form.
+    async function sendVault(url, body, errorId, buttonId) {
+      const error = document.getElementById(errorId);
+      const button = document.getElementById(buttonId);
+      error.textContent = '';
+      button.disabled = true;
+      try {
+        const res = await postJSON(url, body);
+        if (res.ok) return true;
+        const answer = await res.json().catch(() => ({}));
+        error.textContent = answer.error || 'It did not work.';
+        return false;
+      } catch (err) {
+        error.textContent = 'NovusGate Center does not answer.';
+        return false;
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    document.getElementById('vaultSetupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const password = document.getElementById('vaultNew').value;
+      const problem = newPasswordProblem(password, document.getElementById('vaultNewRepeat').value);
+      if (problem) {
+        document.getElementById('vaultSetupError').textContent = problem;
+        return;
+      }
+      if (await sendVault('/api/vault/setup', { password }, 'vaultSetupError', 'vaultSetupSubmit')) await checkVault();
+    });
+
+    document.getElementById('vaultUnlockForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const password = document.getElementById('vaultPassword').value;
+      if (await sendVault('/api/vault/unlock', { password }, 'vaultUnlockError', 'vaultUnlockSubmit')) await checkVault();
+      else document.getElementById('vaultPassword').select();
+    });
+
+    function toggleVaultForgot() {
+      const form = document.getElementById('vaultResetForm');
+      form.hidden = !form.hidden;
+      if (!form.hidden) document.getElementById('vaultResetConfirm').focus();
+    }
+
+    document.getElementById('vaultResetForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const confirmText = document.getElementById('vaultResetConfirm').value.trim();
+      if (confirmText !== 'DELETE') {
+        document.getElementById('vaultResetError').textContent = 'Type DELETE in capital letters to confirm.';
+        return;
+      }
+      if (await sendVault('/api/vault/reset', { confirm: confirmText }, 'vaultResetError', 'vaultResetSubmit')) await checkVault();
+    });
+
+    // lockCenter: the Center forgets the key; the password is asked again.
+    async function lockCenter() {
+      await postJSON('/api/vault/lock', {});
+      await checkVault();
+    }
+
+    function showChangeMasterPassword() {
+      for (const id of ['masterCurrent', 'masterNext', 'masterNextRepeat']) document.getElementById(id).value = '';
+      document.getElementById('masterPasswordError').textContent = '';
+      document.getElementById('masterPasswordModal').classList.add('active');
+      document.getElementById('masterCurrent').focus();
+    }
+
+    document.getElementById('masterPasswordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const next = document.getElementById('masterNext').value;
+      const problem = newPasswordProblem(next, document.getElementById('masterNextRepeat').value);
+      if (problem) {
+        document.getElementById('masterPasswordError').textContent = problem;
+        return;
+      }
+      const current = document.getElementById('masterCurrent').value;
+      if (await sendVault('/api/vault/password', { current, next }, 'masterPasswordError', 'masterPasswordSubmit')) {
+        closeModal('masterPasswordModal');
+        alert('The master password was changed.');
+      }
+    });
+
+    // Initialize: the vault decides whether the servers may be loaded.
+    checkVault();
     checkCenterStatus();
     showVersion();
   </script>

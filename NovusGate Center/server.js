@@ -26,6 +26,7 @@ const { resolveProjectRoot } = require('./lib/projectRoot');
 const { connect: connectSSH, sshConfig, sshError, setHostKeyStore, ptyWindow, uploadText } = require('./lib/ssh');
 const { validateJoinScript, normalizeScript, joinCommand } = require('./lib/join');
 const { centerStale } = require('./lib/selfcheck');
+const { createAttemptLimiter, MIN_LENGTH: MASTER_PASSWORD_MIN } = require('./lib/vault');
 
 const app = express();
 // The Center answers only to the names it is opened by (localhost, or the
@@ -59,7 +60,8 @@ if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
 }
 
-// servers.json: every change re-reads the file and writes it atomically, so a
+// servers.json: the SSH secrets in it are encrypted with the master password
+// (lib/vault.js); every change re-reads the file and writes it atomically, so a
 // long job that records its result at the end keeps changes made meanwhile.
 const store = createStore(SERVERS_FILE);
 // Full output of every long operation, kept unmasked and unlimited (lib/joblog.js).
@@ -130,6 +132,112 @@ function execSSH(conn, command) {
 }
 
 // ============ API ENDPOINTS ============
+
+// ---- The vault: the master password that protects the saved SSH secrets.
+// vaultState: "setup" (no master password yet), "locked" or "unlocked".
+const vaultState = () => store.state();
+const unlockAttempts = createAttemptLimiter();
+
+// vaultFail answers for an error of the vault routes: the store's own
+// refusals keep their message and code, anything else is a server error.
+function vaultFail(res, err) {
+  const status = { weak_password: 400, already_set: 409, setup_required: 409, changed: 409 }[err.code];
+  if (status) return res.status(status).json({ error: err.message, code: err.code });
+  console.error('Vault error:', err.message);
+  res.status(500).json({ error: 'The vault could not be used: ' + err.message });
+}
+
+// tooManyAttempts answers 429 while wrong master passwords are being slowed.
+function tooManyAttempts(res) {
+  const wait = Math.ceil(unlockAttempts.blockedFor() / 1000);
+  if (wait <= 0) return false;
+  res.status(429).json({ error: `Too many wrong passwords. Try again in ${wait} seconds.`, code: 'too_many_attempts', retryAfter: wait });
+  return true;
+}
+
+// GET /api/vault - what the page must ask for
+app.get('/api/vault', (req, res) => {
+  res.json({ state: vaultState(), minLength: MASTER_PASSWORD_MIN });
+});
+
+// POST /api/vault/setup - the first master password; encrypts the secrets
+// that a servers.json from before the vault holds as plain text.
+app.post('/api/vault/setup', async (req, res) => {
+  try {
+    await store.setup(req.body && req.body.password);
+    res.json({ state: vaultState() });
+  } catch (err) {
+    vaultFail(res, err);
+  }
+});
+
+// POST /api/vault/unlock - the master password after a start or a lock
+app.post('/api/vault/unlock', async (req, res) => {
+  if (tooManyAttempts(res)) return;
+  try {
+    if (await store.unlock(req.body && req.body.password)) {
+      unlockAttempts.reset();
+      return res.json({ state: vaultState() });
+    }
+    unlockAttempts.fail();
+    res.status(401).json({ error: 'Wrong master password', code: 'wrong_password' });
+  } catch (err) {
+    vaultFail(res, err);
+  }
+});
+
+// POST /api/vault/lock - forget the key; the page asks for the password again.
+// Jobs that run go on: they hold their connection already.
+app.post('/api/vault/lock', (req, res) => {
+  if (vaultState() === 'setup') return res.status(409).json({ error: 'No master password is set yet', code: 'setup_required' });
+  store.lock();
+  res.json({ state: vaultState() });
+});
+
+// POST /api/vault/password - change the master password (unlocked only)
+app.post('/api/vault/password', async (req, res) => {
+  if (vaultState() !== 'unlocked') return res.status(423).json({ error: 'Unlock the Center first', code: 'locked' });
+  if (tooManyAttempts(res)) return;
+  const { current, next } = req.body || {};
+  try {
+    if (await store.changePassword(current, next)) {
+      unlockAttempts.reset();
+      return res.json({ state: vaultState() });
+    }
+    unlockAttempts.fail();
+    res.status(401).json({ error: 'The current master password is wrong', code: 'wrong_password' });
+  } catch (err) {
+    vaultFail(res, err);
+  }
+});
+
+// POST /api/vault/reset - a forgotten master password: the secrets cannot
+// be read anymore, so every saved server and its job logs are removed and
+// the Center starts over. Only while locked: unlocked, servers are removed
+// one by one and the password is changed.
+app.post('/api/vault/reset', (req, res) => {
+  if (vaultState() !== 'locked') return res.status(409).json({ error: 'Start over is only for a locked Center', code: 'not_locked' });
+  if (!req.body || req.body.confirm !== 'DELETE') return res.status(400).json({ error: 'Type DELETE to confirm', code: 'not_confirmed' });
+  for (const id of store.reset()) {
+    // Job logs may hold passwords: they go with their server.
+    try {
+      jobLogs.remove(id);
+    } catch (err) {
+      console.error(`[joblog] logs of ${id} not removed: ${err.message}`);
+    }
+  }
+  unlockAttempts.reset();
+  res.json({ state: vaultState() });
+});
+
+// Everything about the saved servers (their SSH secrets, job logs, the
+// routes that connect to them) waits for the master password.
+app.use('/api/servers', (req, res, next) => {
+  const state = vaultState();
+  if (state === 'unlocked') return next();
+  if (state === 'setup') return res.status(423).json({ error: 'Set a master password first', code: 'setup_required' });
+  res.status(423).json({ error: 'The Center is locked: enter the master password', code: 'locked' });
+});
 
 // GET /api/servers - List all servers
 // GET /api/center/status - is this running Center older than its folder?
@@ -937,6 +1045,10 @@ io.on('connection', (socket) => {
 
   socket.on('start-session', async (serverId) => {
     try {
+      if (vaultState() !== 'unlocked') {
+        socket.emit('output', '\r\nThe Center is locked. Enter the master password in the page first.\r\n');
+        return;
+      }
       const data = loadServers();
       const serverConfig = data.servers.find(s => s.id === serverId);
       
@@ -1028,4 +1140,7 @@ server.listen(PORT, HOST, () => {
   console.log(`NovusGate Center: http://localhost:${PORT}`);
   if (HOST !== '127.0.0.1') console.log(`Listening on ${HOST}: keep port ${PORT} away from other computers.`);
   console.log(`Server data: ${SERVERS_FILE}`);
+  const state = vaultState();
+  if (state === 'setup') console.log('No master password yet: open the page and set one.');
+  else console.log('Locked: open the page and enter the master password.');
 });

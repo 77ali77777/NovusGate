@@ -7,6 +7,14 @@
 - **2026-10-14 sessiyalarının qalanı** (minor-lar, hand-off, P5, P3c, P7) `docs/archive/active-context-2026-10-14.md` faylına köçürülüb (2026-10-17).
 - **2026-10-15…2026-10-20 sessiyaları** (P8, P9a–c, P10a, Center, VLAN, marşrut, öz şəbəkələri olan rol) və həmin dövrün "Son Dəyişikliklər" sətirləri `docs/archive/active-context-2026-10-15.md` faylına köçürülüb (2026-12-22). Oradakı açıq işlər: P4 (NETMAP) dizayn seçimi istifadəçidə; real serverdə yoxlama.
 
+### 2026-12-23: Center SSH sirlərini master parolla şifrələyir
+- **Qərar (istifadəçi):** açar mənbəyi — master parol (açar faylı yox). Hər başlanğıcda səhifə parolu soruşur.
+- **Kök səbəb:** `lib/store.js` `servers.json`-u olduğu kimi yazırdı — `password`/`privateKey`/`passphrase` açıq mətn idi (yalnız 0600 icazəsi).
+- **Nəticə:** yeni `lib/vault.js` (scrypt açar, AES-256-GCM, sirr `server:<id>:<sahə>`-yə bağlı, cəhd məhdudlaşdırıcı); `lib/store.js` üç hal (`setup`/`locked`/`unlocked`), açıq sirri heç vaxt yazmır, kilidli halda tarixçə/host açarı yazıla bilir; `server.js` — `/api/vault` (setup, unlock, lock, password, reset) + `/api/servers...` üçün 423 qapısı + terminal yoxlaması; səhifə — parol qoyma/açma/unutma pəncərəsi, aşağıda **Lock** və **Master password**, hər sahədə "?"; 423 gələndə pəncərə özü çıxır.
+- **Yoxlanılıb:** Center testləri node:22-də 170/170 (20 yeni + 3 mövcud canlı test surətə keçirildi — əsl `data/`-ya toxunmur). Mutasiya: şifrələmə söndürüləndə 7, qapı açılanda 2, istənilən parol qəbul ediləndə 4 test düşür. Brauzerdə real Center + saxta SSH serveri: parol qoyma (qısa/uyğunsuz rədd), server əlavə → diskdə nə SSH, nə master parol var; Lock → siyahı təmizlənir, terminal imtina edir; səhv parol; Center yenidən başlayanda səhifə 10 saniyə ərzində özü kilid pəncərəsini göstərir; parol dəyişmə (köhnə işləmir); Forgot → `delete` rədd, `DELETE` ilə hər şey silinir; 390px-də pəncərə sığır.
+- **Yoxlanılmayıb:** istifadəçinin real mövcud `servers.json`-u ilə keçid (yalnız test faylı ilə); Docker compose ilə işə salınmış Center (konteynerdə `node server.js` ilə sınanıb); real OpenSSH serveri.
+- **Açıq:** iş logları şifrələnmir (əvvəlki qərar); avtomatik kilidlənmə yoxdur; master parol giriş deyil.
+
 ### 2026-12-23: Center SSH host açarını yoxlayır
 - **Kök səbəb:** `lib/ssh.js` `sshConfig`-də `hostVerifier` yox idi — ssh2 istənilən açarı qəbul edirdi, yəni Center serverin ünvanında cavab verən hər kəsə root parolunu/açarı göndərirdi; `modules/log_service.js` isə ayrıca, passphrase-siz öz konfiqini qururdu.
 - **Nəticə:** yeni `lib/hostkey.js` (barmaq izi `SHA256:...` — `ssh-keygen -lf` formatı; `createHostKeyCheck`; `HostKeyError` `host_key_changed`). İlk qoşulmada barmaq izi `servers.json`-da `hostKey` kimi yadda saxlanılır, sonra eyni açar tələb olunur; bütün qoşulmalar (marşrutlar, log axını, terminal) yalnız `sshConfig`-dən keçir. Status 409 + hər iki barmaq izi; `DELETE /api/servers/:id/hostkey`; səhifədə Resources-də barmaq izi + "?" + **Forget**, dəyişmiş açarda xəbərdarlıq kartı (10 saniyəlik səssiz yeniləmədə də çıxır).
@@ -109,6 +117,7 @@
 ## Son Dəyişikliklər
 | Tarix | Dəyişiklik | Fayllar | Səbəb |
 |---|---|---|---|
+| 2026-12-23 | Center SSH sirlərini master parolla şifrələyir; kilid ekranı, Lock, parol dəyişmə, Forgot | NovusGate Center/{lib/vault.js,lib/store.js,server.js,public/index.html,test/vault*.test.js,test/center.js,test/{hostkey-live,name-routes,listen-live}.test.js}, Center bələdçiləri, docs/security.md, CHANGELOG.md | servers.json SSH parollarını açıq mətnlə saxlayırdı |
 | 2026-12-23 | Center SSH host açarını yadda saxlayır və yoxlayır (TOFU), Forget host key | NovusGate Center/{lib/hostkey.js,lib/ssh.js,modules/log_service.js,server.js,public/index.html,test/hostkey*.test.js,test/sshd.js}, Center bələdçiləri, docs/security.md, CHANGELOG.md | Center serverin kimliyini yoxlamadan root parolunu göndərirdi |
 | 2026-12-23 | README panel şəkilləri yeni menyu ilə (0–15) + 16, 17; imkanlar siyahısı və menyu yolları | web/public/photo/web/*.png, README(_AZ).md, */USER_GUIDE(_AZ).md | Köhnə şəkillər yan paneldə şəbəkə seçimini və düz menyunu göstərirdi |
 | 2026-12-23 | Hər səhifə və hər tab üçün "?" izahı (4 hissə, en+az) | web/src/components/PageHelp.tsx, web/src/i18n/locales/*/helpPages.json, web/src/pages/**, web/tests/pageHelp.test.mjs | İstifadəçi istəyi: bölmənin nə üçün olduğu, qaydaları və necə işlədildiyi paneldə görünsün |
