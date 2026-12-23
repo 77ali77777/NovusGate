@@ -346,6 +346,70 @@ func TestLegacyVPNRulesStayUntilTheEngineApplies(t *testing.T) {
 	}
 }
 
+// The panel asks the legacy endpoints for the confirm step, so opening a
+// port on the Server protection tab behaves like opening a service on the
+// Advanced tab: applied, pending, stored only after confirmation. Without
+// the parameter a legacy call still applies at once.
+func TestLegacyEndpointsWaitForConfirmationWhenAsked(t *testing.T) {
+	s, r := newEngineServer(t, firewall.ModeNft)
+	pendingID := func() string {
+		var st struct {
+			Pending *struct{ ID string } `json:"pending"`
+		}
+		rec := call(t, s, "GET", "/api/v1/firewall/v2/state", "")
+		if err := json.Unmarshal(rec.Body.Bytes(), &st); err != nil {
+			t.Fatal(err)
+		}
+		if st.Pending == nil {
+			return ""
+		}
+		return st.Pending.ID
+	}
+
+	if rec := call(t, s, "POST", "/api/v1/firewall/host/port/open", `{"port":8081,"protocol":"tcp"}`); rec.Code != 200 {
+		t.Fatalf("open = %d %s", rec.Code, rec.Body)
+	}
+	if id := pendingID(); id != "" {
+		t.Fatalf("a legacy call without the parameter applies at once, pending %s", id)
+	}
+
+	if rec := call(t, s, "POST", "/api/v1/firewall/host/port/open?confirm=true", `{"port":9443,"protocol":"tcp"}`); rec.Code != 200 {
+		t.Fatalf("open with confirm = %d %s", rec.Code, rec.Body)
+	}
+	id := pendingID()
+	if id == "" {
+		t.Fatal("with ?confirm=true the change must wait for confirmation")
+	}
+	if !strings.Contains(r.last(), "tcp dport 9443 accept") {
+		t.Fatal("the change must be live while it waits")
+	}
+	if rec := call(t, s, "GET", "/api/v1/firewall/v2/state", ""); strings.Contains(rec.Body.String(), `"port_from":9443`) {
+		t.Fatalf("nothing may be stored before confirmation: %s", rec.Body)
+	}
+	if rec := call(t, s, "POST", "/api/v1/firewall/v2/confirm/"+id, ""); rec.Code != 200 {
+		t.Fatalf("confirm = %d %s", rec.Code, rec.Body)
+	}
+	if rec := call(t, s, "GET", "/api/v1/firewall/v2/state", ""); !strings.Contains(rec.Body.String(), `"port_from":9443`) {
+		t.Fatalf("the confirmed port must be stored: %s", rec.Body)
+	}
+
+	for _, c := range []struct{ path, body string }{
+		{"/api/v1/firewall/host/ip/block?confirm=true", `{"ip":"203.0.113.9"}`},
+		{"/api/v1/firewall/host/port/close?confirm=true", `{"port":9443,"protocol":"tcp"}`},
+	} {
+		if rec := call(t, s, "POST", c.path, c.body); rec.Code != 200 {
+			t.Fatalf("%s = %d %s", c.path, rec.Code, rec.Body)
+		}
+		id := pendingID()
+		if id == "" {
+			t.Fatalf("%s must wait for confirmation", c.path)
+		}
+		if rec := call(t, s, "POST", "/api/v1/firewall/v2/confirm/"+id, ""); rec.Code != 200 {
+			t.Fatalf("confirm after %s = %d %s", c.path, rec.Code, rec.Body)
+		}
+	}
+}
+
 func TestStartFirewallRefusesUnreadyHost(t *testing.T) {
 	s, r := newEngineServer(t, firewall.ModeNft)
 	old := s.firewall

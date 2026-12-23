@@ -60,6 +60,13 @@ import type {
   VPNSettings,
 } from '@/types'
 
+// The old host firewall calls ask for the confirm step, as the v2 calls do by
+// default: the change is applied and waits for "Confirm change" (the bar on
+// every page), else it is rolled back. So a port opened on the Server
+// protection tab behaves like one opened on the Advanced tab. The iptables
+// engine has no such step and ignores the parameter.
+const WITH_CONFIRM = { params: { confirm: 'true' } }
+
 // Audit log page size (GET /audit allows up to 500).
 const AUDIT_PAGE = 100
 
@@ -449,25 +456,41 @@ class ApiClient {
 
   // Open a port in the firewall
   async openPort(request: OpenPortRequest): Promise<OpenPortResponse> {
-    const { data } = await this.client.post<OpenPortResponse>('/firewall/host/port/open', request)
+    const { data } = await this.client.post<OpenPortResponse>(
+      '/firewall/host/port/open',
+      request,
+      WITH_CONFIRM
+    )
     return data
   }
 
   // Close a port in the firewall
   async closePort(request: ClosePortRequest): Promise<ClosePortResponse> {
-    const { data } = await this.client.post<ClosePortResponse>('/firewall/host/port/close', request)
+    const { data } = await this.client.post<ClosePortResponse>(
+      '/firewall/host/port/close',
+      request,
+      WITH_CONFIRM
+    )
     return data
   }
 
   // Block an IP address
   async blockIP(request: BlockIPRequest): Promise<IPRuleResponse> {
-    const { data } = await this.client.post<IPRuleResponse>('/firewall/host/ip/block', request)
+    const { data } = await this.client.post<IPRuleResponse>(
+      '/firewall/host/ip/block',
+      request,
+      WITH_CONFIRM
+    )
     return data
   }
 
   // Allow an IP address
   async allowIP(request: AllowIPRequest): Promise<IPRuleResponse> {
-    const { data } = await this.client.post<IPRuleResponse>('/firewall/host/ip/allow', request)
+    const { data } = await this.client.post<IPRuleResponse>(
+      '/firewall/host/ip/allow',
+      request,
+      WITH_CONFIRM
+    )
     return data
   }
 
@@ -475,7 +498,8 @@ class ApiClient {
   async deleteFirewallRule(request: DeleteRuleRequest): Promise<DeleteRuleResponse> {
     const { data } = await this.client.post<DeleteRuleResponse>(
       '/firewall/host/rules/delete',
-      request
+      request,
+      WITH_CONFIRM
     )
     return data
   }
@@ -496,7 +520,11 @@ class ApiClient {
 
   // Reset firewall to default NovusGate configuration
   async resetFirewall(): Promise<StatusMessage> {
-    const { data } = await this.client.post<StatusMessage>('/firewall/host/reset')
+    const { data } = await this.client.post<StatusMessage>(
+      '/firewall/host/reset',
+      undefined,
+      WITH_CONFIRM
+    )
     return data
   }
 
@@ -1285,6 +1313,7 @@ export function useOpenPort() {
     mutationFn: (request: OpenPortRequest) => api.openPort(request),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['firewall', 'host'] })
+      queryClient.invalidateQueries({ queryKey: ['firewall', 'v2', 'state'] })
     },
   })
 }
@@ -1296,6 +1325,7 @@ export function useClosePort() {
     mutationFn: (request: ClosePortRequest) => api.closePort(request),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['firewall', 'host'] })
+      queryClient.invalidateQueries({ queryKey: ['firewall', 'v2', 'state'] })
     },
   })
 }
@@ -1307,6 +1337,7 @@ export function useBlockIP() {
     mutationFn: (request: BlockIPRequest) => api.blockIP(request),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['firewall', 'host'] })
+      queryClient.invalidateQueries({ queryKey: ['firewall', 'v2', 'state'] })
     },
   })
 }
@@ -1318,6 +1349,7 @@ export function useAllowIP() {
     mutationFn: (request: AllowIPRequest) => api.allowIP(request),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['firewall', 'host'] })
+      queryClient.invalidateQueries({ queryKey: ['firewall', 'v2', 'state'] })
     },
   })
 }
@@ -1329,6 +1361,7 @@ export function useDeleteFirewallRule() {
     mutationFn: (request: DeleteRuleRequest) => api.deleteFirewallRule(request),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['firewall', 'host'] })
+      queryClient.invalidateQueries({ queryKey: ['firewall', 'v2', 'state'] })
     },
   })
 }
@@ -1351,6 +1384,7 @@ export function useResetFirewall() {
     mutationFn: () => api.resetFirewall(),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['firewall', 'host'] })
+      queryClient.invalidateQueries({ queryKey: ['firewall', 'v2', 'state'] })
     },
   })
 }

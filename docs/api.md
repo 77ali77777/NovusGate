@@ -56,6 +56,10 @@ Allow qaydası admin (3007, 5432) və API (8080, 8443) portlarını heç vaxt a�
   - iptables rejimində `setup-firewall.sh` mangle `PREROUTING`-də `NOVUSGATE-ADMIN` zəncirini qurur (IPv4 və IPv6).
 - Bu dəyişiklikdən əvvəl yaradılmış allow qaydaları silinmir, sadəcə admin portlarına təsir etmir.
 
+### Təsdiq addımı köhnə endpoint-lərdə (2026-12-23)
+- nft rejimində `POST /firewall/host/port/open|close`, `/host/ip/block|allow`, `/host/rules/delete`, `/host/reset` sorğuya `?confirm=true` əlavə olunanda v2 kimi işləyir: dəyişiklik tətbiq olunur və `POST /firewall/v2/confirm/{id}` gözləyir, əks halda geri qaytarılır (id `GET /firewall/v2/state` → `pending`-dədir).
+- Parametrsiz çağırış əvvəlki kimi dərhal tətbiq olunur (başqa API klientləri üçün davranış dəyişmir). Panel həmişə `?confirm=true` göndərir. Fail2Ban daimi banları dərhal tətbiq olunur. iptables rejimi parametri nəzərə almır.
+
 ## Köhnə firewall endpoint-ləri `FIREWALL_ENGINE=iptables` rejimində
 - Close Port və Delete aşkarlanan bütün SSH portlarını (`sshd -T`, `ss`) qoruyur və `force` olmadan **403** qaytarır. Əvvəllər yalnız 22 qorunurdu.
 - Panel qaydanı `POST /firewall/host/rules/delete` ilə silir. Əvvəllər panel qeydiyyatdan keçməmiş `DELETE /firewall/host/rules` route-unu çağırırdı.
