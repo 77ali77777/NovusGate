@@ -335,6 +335,7 @@ func (s *Server) setupRoutes() {
 	api.HandleFunc("/system/fail2ban/reload", s.handleFail2BanReload).Methods("POST")
 	api.HandleFunc("/system/fail2ban/ping", s.handleFail2BanPing).Methods("GET")
 	api.HandleFunc("/system/fail2ban/ban-history", s.handleFail2BanHistory).Methods("GET")
+	api.HandleFunc("/system/fail2ban/checks", s.handleFail2BanChecks).Methods("GET")
 
 	// All Networks Stats (for dashboard)
 	api.HandleFunc("/stats/overview", s.handleStatsOverview).Methods("GET")
@@ -1748,6 +1749,10 @@ func (s *Server) handleFail2BanUnban(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if !validJailName(w, req.Jail) {
+		return
+	}
+
 	// Execute unban
 	_, err := execHostCommand("fail2ban-client", "set", req.Jail, "unbanip", req.IP)
 	if err != nil {
@@ -1988,6 +1993,17 @@ func (s *Server) handleFail2BanManualBan(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
+	if !validJailName(w, req.Jail) {
+		return
+	}
+	// A ban of the server, the admin VPN or the admin's own address would
+	// lock the panel out; the nftables engine refuses it too, this covers
+	// the iptables mode and the jail bans.
+	if reason := s.banRefused(r, req.IP); reason != "" {
+		errorWithCode(w, http.StatusConflict, "ban_refused", reason)
+		return
+	}
+
 	if req.Permanent {
 		if s.engineEnforces() {
 			s.handleFail2BanPermanentBanNft(w, r, req.IP)
@@ -2018,98 +2034,14 @@ func (s *Server) handleFail2BanManualBan(w http.ResponseWriter, r *http.Request)
 		Message: fmt.Sprintf("IP %s banned in jail %s", req.IP, req.Jail), Type: "temporary"})
 }
 
-// Fail2Ban Get Jail Settings - Get current jail configuration
-func (s *Server) handleFail2BanGetJailSettings(w http.ResponseWriter, r *http.Request) {
-	jail := r.URL.Query().Get("jail")
-	if jail == "" {
-		jail = "sshd"
-	}
-
-	settings := Fail2BanJailSettingsResponse{Jail: jail}
-	trimmed := func(out string) *string {
-		v := strings.TrimSpace(out)
-		return &v
-	}
-
-	// Get bantime
-	if out, err := execHostCommand("fail2ban-client", "get", jail, "bantime"); err == nil {
-		settings.Bantime = trimmed(out)
-	}
-
-	// Get maxretry
-	if out, err := execHostCommand("fail2ban-client", "get", jail, "maxretry"); err == nil {
-		settings.Maxretry = trimmed(out)
-	}
-
-	// Get findtime
-	if out, err := execHostCommand("fail2ban-client", "get", jail, "findtime"); err == nil {
-		settings.Findtime = trimmed(out)
-	}
-
-	// Get ignoreip (whitelist)
-	if out, err := execHostCommand("fail2ban-client", "get", jail, "ignoreip"); err == nil {
-		settings.IgnoreIP = trimmed(out)
-	}
-
-	jsonResponse(w, http.StatusOK, settings)
-}
-
-// Fail2Ban Update Jail Settings - Update jail configuration
-func (s *Server) handleFail2BanUpdateJailSettings(w http.ResponseWriter, r *http.Request) {
-	var req Fail2BanJailSettingsRequest
-
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		errorWithCode(w, http.StatusBadRequest, "invalid_request_body", "invalid request body")
-		return
-	}
-
-	if req.Jail == "" {
-		req.Jail = "sshd"
-	}
-
-	updated := []string{}
-	errors := []string{}
-
-	// Update bantime
-	if req.Bantime != "" {
-		if _, err := execHostCommand("fail2ban-client", "set", req.Jail, "bantime", req.Bantime); err != nil {
-			errors = append(errors, "bantime: "+err.Error())
-		} else {
-			updated = append(updated, "bantime")
-		}
-	}
-
-	// Update maxretry
-	if req.Maxretry != "" {
-		if _, err := execHostCommand("fail2ban-client", "set", req.Jail, "maxretry", req.Maxretry); err != nil {
-			errors = append(errors, "maxretry: "+err.Error())
-		} else {
-			updated = append(updated, "maxretry")
-		}
-	}
-
-	// Update findtime
-	if req.Findtime != "" {
-		if _, err := execHostCommand("fail2ban-client", "set", req.Jail, "findtime", req.Findtime); err != nil {
-			errors = append(errors, "findtime: "+err.Error())
-		} else {
-			updated = append(updated, "findtime")
-		}
-	}
-
-	if len(errors) > 0 {
-		jsonResponse(w, http.StatusPartialContent, Fail2BanUpdateSettingsResponse{Status: "partial", Updated: updated, Errors: errors})
-		return
-	}
-
-	jsonResponse(w, http.StatusOK, Fail2BanUpdateSettingsResponse{Status: "success", Updated: updated})
-}
-
 // Fail2Ban Get Whitelist - Get whitelisted IPs
 func (s *Server) handleFail2BanGetWhitelist(w http.ResponseWriter, r *http.Request) {
 	jail := r.URL.Query().Get("jail")
 	if jail == "" {
 		jail = "sshd"
+	}
+	if !validJailName(w, jail) {
+		return
 	}
 
 	out, err := execHostCommand("fail2ban-client", "get", jail, "ignoreip")
@@ -2121,54 +2053,6 @@ func (s *Server) handleFail2BanGetWhitelist(w http.ResponseWriter, r *http.Reque
 	ips := parseIgnoreIPList(out)
 
 	jsonResponse(w, http.StatusOK, Fail2BanWhitelistResponse{Jail: jail, Whitelist: ips})
-}
-
-// Fail2Ban Update Whitelist - Add or remove IPs from whitelist
-func (s *Server) handleFail2BanUpdateWhitelist(w http.ResponseWriter, r *http.Request) {
-	var req Fail2BanWhitelistRequest
-
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		errorWithCode(w, http.StatusBadRequest, "invalid_request_body", "invalid request body")
-		return
-	}
-
-	if req.Jail == "" {
-		req.Jail = "sshd"
-	}
-
-	if req.Action == "" || req.IP == "" {
-		errorResponse(w, http.StatusBadRequest, "action and ip are required")
-		return
-	}
-
-	// Validate IP/CIDR format
-	if net.ParseIP(req.IP) == nil {
-		// Try parsing as CIDR
-		if _, _, err := net.ParseCIDR(req.IP); err != nil {
-			errorResponse(w, http.StatusBadRequest, "invalid IP address or CIDR")
-			return
-		}
-	}
-
-	var cmd string
-	switch req.Action {
-	case "add":
-		cmd = "addignoreip"
-	case "remove":
-		cmd = "delignoreip"
-	default:
-		errorResponse(w, http.StatusBadRequest, "action must be 'add' or 'remove'")
-		return
-	}
-
-	_, err := execHostCommand("fail2ban-client", "set", req.Jail, cmd, req.IP)
-	if err != nil {
-		errorResponse(w, http.StatusInternalServerError, "failed to update whitelist: "+err.Error())
-		return
-	}
-
-	jsonResponse(w, http.StatusOK, StatusMessageResponse{Status: "success",
-		Message: fmt.Sprintf("IP %s %sed in jail %s whitelist", req.IP, req.Action, req.Jail)})
 }
 
 // Fail2Ban Get Permanent Bans - Get list of permanently banned IPs via iptables
@@ -2274,6 +2158,10 @@ func (s *Server) handleFail2BanJailControl(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
+	if !validJailName(w, req.Jail) {
+		return
+	}
+
 	_, err := execHostCommand("fail2ban-client", cmd, req.Jail)
 	if err != nil {
 		errorResponse(w, http.StatusInternalServerError, fmt.Sprintf("failed to %s jail: %s", cmd, err.Error()))
@@ -2290,6 +2178,9 @@ func (s *Server) handleFail2BanReload(w http.ResponseWriter, r *http.Request) {
 	var out string
 	var err error
 
+	if jail != "" && !validJailName(w, jail) {
+		return
+	}
 	if jail != "" {
 		// Reload specific jail
 		out, err = execHostCommand("fail2ban-client", "reload", jail)
@@ -2323,6 +2214,9 @@ func (s *Server) handleFail2BanPing(w http.ResponseWriter, r *http.Request) {
 // Fail2Ban History - Get ban history from logs
 func (s *Server) handleFail2BanHistory(w http.ResponseWriter, r *http.Request) {
 	jail := r.URL.Query().Get("jail")
+	if jail != "" && !validJailName(w, jail) {
+		return
+	}
 	limitStr := r.URL.Query().Get("limit")
 	limit := 100
 	if limitStr != "" {

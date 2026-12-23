@@ -163,7 +163,7 @@
   },
   "fail2ban": {
     "page": {
-      "purpose": "Fail2Ban bans addresses that keep failing to log in, for example on SSH or on the panel.",
+      "purpose": "Fail2Ban bans addresses that keep failing to log in over SSH.",
       "does": "Shows whether Fail2Ban runs, its jails (one per protected service), who is banned now, and lets you ban, unban and change the settings.",
       "rules": "The Jail field chooses which service the tabs show. A ban ends by itself after the ban time; a permanent ban does not. Changes are for admins.",
       "how": "Choose the jail at the top.\nUse Ban IP for an address you want out now.\nUse the ? beside the tabs to read about each tab."
@@ -171,9 +171,9 @@
     "tabs": {
       "overview": {
         "purpose": "The numbers of the chosen jail and a list of all jails.",
-        "does": "Shows how many addresses are banned now, the failed attempts, the total bans, the permanent bans, the jail's ban time, tries and time window, and every jail with its counts.",
+        "does": "Starts with the protection check: what, if anything, keeps Fail2Ban from protecting the server. Then how many addresses are banned now, the failed attempts, the total bans, the permanent bans, the jail's first ban, attempts and counting time, and every jail with its counts.",
         "rules": "Read only.",
-        "how": "Click a jail in the list to look at it."
+        "how": "Read the protection check first: a red line is a gap in the protection, with what to do.\nClick a jail in the list to look at it."
       },
       "banned": {
         "purpose": "The addresses the chosen jail bans right now.",
@@ -184,14 +184,14 @@
       "whitelist": {
         "purpose": "Addresses that are never banned.",
         "does": "Lists them and lets you add or remove one.",
-        "rules": "Add only addresses you trust fully, such as your office. An address here is not protected against password guessing.",
+        "rules": "The list is for every jail and is saved on the server. Add only addresses you trust fully, such as your office: an address here is not protected against password guessing. The admin VPN network is on it from the start.",
         "how": "Type an address or range and click Add.\nClick the bin to remove one."
       },
       "settings": {
         "purpose": "How strict the chosen jail is.",
-        "does": "Sets the ban time, how many failed tries lead to a ban, and the time window in which they are counted.",
-        "rules": "Shorter windows and fewer tries ban sooner, also people who mistype. The change applies to new bans.",
-        "how": "Change the values and click Save Settings."
+        "does": "Sets how many failed attempts lead to a ban, the time in which they are counted, the first ban, and whether every further ban of an address is longer. Below it, Repeat offenders bans an address that keeps coming back for much longer, on every port.",
+        "rules": "Everything here is saved on the server and stays after a reboot. Fail2Ban tests a change first; a change it refuses is undone and the old settings stay. Fewer attempts and shorter counting times ban sooner, also people who mistype. Bans that already run keep their length.",
+        "how": "Change the values, read the sentence under the form (it says what they do) and click Save Settings.\nUse Switch on / Switch off for Repeat offenders."
       },
       "permanent": {
         "purpose": "Addresses that stay out until you let them in.",

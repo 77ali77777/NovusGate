@@ -526,6 +526,21 @@
         ],
         "type": "object"
       },
+      "Fail2BanChecksResponse": {
+        "properties": {
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/Fail2BanProblem"
+            },
+            "nullable": true,
+            "type": "array"
+          }
+        },
+        "required": [
+          "problems"
+        ],
+        "type": "object"
+      },
       "Fail2BanHistoryEntry": {
         "properties": {
           "action": {
@@ -647,13 +662,24 @@
           "bantime": {
             "type": "string"
           },
+          "enabled": {
+            "nullable": true,
+            "type": "boolean"
+          },
           "findtime": {
             "type": "string"
+          },
+          "increment": {
+            "nullable": true,
+            "type": "boolean"
           },
           "jail": {
             "type": "string"
           },
           "maxretry": {
+            "type": "string"
+          },
+          "maxtime": {
             "type": "string"
           }
         },
@@ -661,9 +687,20 @@
       },
       "Fail2BanJailSettingsResponse": {
         "properties": {
+          "ban_sequence": {
+            "items": {
+              "type": "integer"
+            },
+            "nullable": true,
+            "type": "array"
+          },
           "bantime": {
             "nullable": true,
             "type": "string"
+          },
+          "enabled": {
+            "nullable": true,
+            "type": "boolean"
           },
           "findtime": {
             "nullable": true,
@@ -673,16 +710,28 @@
             "nullable": true,
             "type": "string"
           },
+          "increment": {
+            "nullable": true,
+            "type": "boolean"
+          },
           "jail": {
             "type": "string"
           },
           "maxretry": {
             "nullable": true,
             "type": "string"
+          },
+          "maxtime": {
+            "nullable": true,
+            "type": "string"
+          },
+          "saved": {
+            "type": "boolean"
           }
         },
         "required": [
-          "jail"
+          "jail",
+          "saved"
         ],
         "type": "object"
       },
@@ -741,6 +790,28 @@
         "required": [
           "alive",
           "message"
+        ],
+        "type": "object"
+      },
+      "Fail2BanProblem": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string"
+          },
+          "params": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "code",
+          "level"
         ],
         "type": "object"
       },
@@ -7990,6 +8061,37 @@
         ]
       }
     },
+    "/api/v1/system/fail2ban/checks": {
+      "get": {
+        "operationId": "get_system_fail2ban_checks",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Fail2BanChecksResponse"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "summary": "What keeps fail2ban from protecting the server",
+        "tags": [
+          "fail2ban"
+        ]
+      }
+    },
     "/api/v1/system/fail2ban/jail/control": {
       "post": {
         "operationId": "post_system_fail2ban_jail_control",
@@ -8095,16 +8197,6 @@
             },
             "description": "OK"
           },
-          "206": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Fail2BanUpdateSettingsResponse"
-                }
-              }
-            },
-            "description": "Partial Content"
-          },
           "default": {
             "content": {
               "application/json": {
@@ -8116,7 +8208,7 @@
             "description": "Error"
           }
         },
-        "summary": "Update jail settings; 206 when only some were applied",
+        "summary": "Save jail settings: written to NovusGate's fail2ban file, tested and reloaded; refused as a whole (409 fail2ban_rejected) when fail2ban does not take them",
         "tags": [
           "fail2ban"
         ]
@@ -8454,7 +8546,7 @@
             "description": "Error"
           }
         },
-        "summary": "Add or remove an ignored IP",
+        "summary": "Add or remove an address that is never banned (every jail); saved like the jail settings",
         "tags": [
           "fail2ban"
         ]

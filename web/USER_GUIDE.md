@@ -172,7 +172,14 @@ The open ports and addresses of Server protection and the **Services** and **IP 
 
 ## Fail2Ban
 
-Shows the addresses banned after failed logins to the server. You can ban and unban addresses, keep a whitelist, change the ban settings, and read the history and the log. Changes are for admins.
+Shows the addresses banned after failed SSH logins to the server. You can ban and unban addresses, keep a whitelist, change the ban settings, and read the history and the log. Changes are for admins.
+
+- **Overview** starts with the **Protection check**: it says when something keeps Fail2Ban from protecting the server (it does not run, the SSH jail bans on another port than SSH listens on, another Fail2Ban file on the server replaces your whitelist or your values, Repeat offenders cannot act). A red line is a gap in the protection.
+- **Settings** are saved on the server and stay after a reboot: failed attempts, the time they are counted in, the first ban, and **Longer ban each time** (every further ban of an address is twice as long, up to the longest ban). Times are seconds or `10m`, `1h`, `1d`, `1w`. Fail2Ban tests a change before it loads it; a change it refuses is undone. The sentence under the form says what the values do.
+- **Repeat offenders** (on the Settings tab) bans an address that was banned 3 times within a day for a week, on every port. It is on from the start.
+- The **Whitelist** is for every jail and is saved too. The admin VPN network is on it from the start, so an admin cannot be banned from SSH over the VPN.
+- **Ban IP** refuses the server's own address, the admin VPN network and the address you are connected from.
+- Unbanning an address by hand makes Fail2Ban forget its earlier bans: its next ban is the first ban again.
 
 ## Audit Log
 

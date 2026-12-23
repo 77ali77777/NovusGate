@@ -142,6 +142,7 @@ test('uninstall removes every NovusGate host artifact', () => {
     'novusgate-fw-rollback.timer',
     'rm -rf /etc/novusgate /var/lib/novusgate',
     'rm -f /etc/fail2ban/jail.d/novusgate.local',
+    'rm -f /etc/fail2ban/jail.d/novusgate-settings.local',
     'rm -f /etc/fail2ban/fail2ban.d/novusgate.local',
     'rm -f /etc/logrotate.d/novusgate-fail2ban',
     'fail2ban-client set logtarget /var/log/fail2ban.log',
@@ -283,6 +284,18 @@ test('every script file is used and fully rendered', () => {
   }
 });
 
+// The panel's fail2ban settings make recidive read the log under
+// /var/log/novusgate. fail2ban refuses to start with a jail whose log file
+// is missing (measured: "Have not found any log file for recidive jail"),
+// so uninstall must take the settings away before it removes that log.
+test('uninstall removes the fail2ban settings before the log they name', () => {
+  const s = scripts.UNINSTALL_SCRIPT;
+  const settings = s.indexOf('rm -f /etc/fail2ban/jail.d/novusgate-settings.local');
+  const reload = s.indexOf('systemctl reload fail2ban', settings);
+  const log = s.indexOf('rm -rf /var/log/novusgate');
+  assert.ok(settings >= 0 && reload > settings && log > reload, `order: settings ${settings}, reload ${reload}, log ${log}`);
+});
+
 // A rolled-back version that mounts /var/log/fail2ban.log (not the
 // /var/log/novusgate directory) needs fail2ban logging there again.
 test('rollback moves the fail2ban log back for an older version', () => {
@@ -292,6 +305,7 @@ test('rollback moves the fail2ban log back for an older version', () => {
     'grep -q /var/log/novusgate "$INSTALL_DIR/server/deployments/docker/docker-compose.yml"',
     'rm -f /etc/fail2ban/fail2ban.d/novusgate.local',
     'rm -f /etc/logrotate.d/novusgate-fail2ban',
+    'rm -f /etc/fail2ban/jail.d/novusgate-settings.local',
     'fail2ban-client set logtarget /var/log/fail2ban.log',
   ]) {
     assert.ok(body.includes(piece), `rollback is missing: ${piece}`);

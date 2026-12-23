@@ -102,6 +102,10 @@ export type Fail2BanJailSettings = S['Fail2BanJailSettingsResponse']
 
 export type Fail2BanUpdateSettings = S['Fail2BanUpdateSettingsResponse']
 
+export type Fail2BanChecks = S['Fail2BanChecksResponse']
+
+export type Fail2BanProblem = S['Fail2BanProblem']
+
 export type Fail2BanWhitelist = S['Fail2BanWhitelistResponse']
 
 export type PermanentBans = S['PermanentBansResponse']

@@ -163,7 +163,7 @@
   },
   "fail2ban": {
     "page": {
-      "purpose": "Fail2Ban daxil olmağa dəfələrlə uğursuz cəhd edən ünvanları ban edir, məsələn SSH-da və ya paneldə.",
+      "purpose": "Fail2Ban SSH ilə daxil olmağa dəfələrlə uğursuz cəhd edən ünvanları ban edir.",
       "does": "Fail2Ban-ın işlədiyini, jail-lərini (hər qorunan servis üçün biri), indi kimin ban olunduğunu göstərir; ban etməyə, bandan çıxarmağa və ayarları dəyişməyə imkan verir.",
       "rules": "«Jail» sahəsi tabların hansı servisi göstərəcəyini seçir. Ban müddəti bitəndə özü götürülür; daimi ban götürülmür. Dəyişikliklər adminlər üçündür.",
       "how": "Yuxarıda jail-i seçin.\nİndi kənarda qalmasını istədiyiniz ünvan üçün «IP-ni ban et» işlədin.\nHər tab haqqında oxumaq üçün tabların yanındakı ?-i basın."
@@ -171,9 +171,9 @@
     "tabs": {
       "overview": {
         "purpose": "Seçilmiş jail-in rəqəmləri və bütün jail-lərin siyahısı.",
-        "does": "İndi neçə ünvanın ban olunduğunu, uğursuz cəhdləri, ümumi banları, daimi banları, jail-in ban müddətini, cəhd sayını və vaxt pəncərəsini, hər jail-i öz sayları ilə göstərir.",
+        "does": "Qoruma yoxlaması ilə başlayır: Fail2Ban-ın serveri qorumasına nəyin mane olduğunu (əgər varsa) göstərir. Sonra indi neçə ünvanın ban olunduğunu, uğursuz cəhdləri, ümumi banları, daimi banları, jail-in ilk ban-ını, cəhd sayını və sayma müddətini, hər jail-i öz sayları ilə göstərir.",
         "rules": "Yalnız oxumaq üçündür.",
-        "how": "Baxmaq üçün siyahıda jail-i basın."
+        "how": "Əvvəlcə qoruma yoxlamasını oxuyun: qırmızı sətir qorumada boşluqdur və nə etmək lazım olduğunu deyir.\nBaxmaq üçün siyahıdan jail seçin."
       },
       "banned": {
         "purpose": "Seçilmiş jail-in indi ban etdiyi ünvanlar.",
@@ -184,14 +184,14 @@
       "whitelist": {
         "purpose": "Heç vaxt ban olunmayan ünvanlar.",
         "does": "Onları göstərir və ünvan əlavə etməyə və ya silməyə imkan verir.",
-        "rules": "Yalnız tam etibar etdiyiniz ünvanları əlavə edin, məsələn ofisinizi. Buradakı ünvan parol təxmininə qarşı qorunmur.",
+        "rules": "Siyahı bütün jail-lərə aiddir və serverdə yadda saxlanılır. Yalnız tam etibar etdiyiniz ünvanları əlavə edin, məsələn ofisinizi: buradakı ünvan parol təxmininə qarşı qorunmur. Admin VPN şəbəkəsi əvvəldən siyahıdadır.",
         "how": "Ünvan və ya aralıq yazıb «Əlavə et» basın.\nSilmək üçün səbət düyməsini basın."
       },
       "settings": {
         "purpose": "Seçilmiş jail-in nə qədər sərt olduğu.",
-        "does": "Ban müddətini, neçə uğursuz cəhdin bana gətirdiyini və onların sayıldığı vaxt pəncərəsini təyin edir.",
-        "rules": "Daha qısa pəncərə və daha az cəhd daha tez ban edir, səhv yazan adamları da. Dəyişiklik yeni banlara aiddir.",
-        "how": "Dəyərləri dəyişib «Parametrləri yadda saxla» basın."
+        "does": "Neçə uğursuz cəhdin bana gətirdiyini, onların sayıldığı müddəti, ilk ban-ı və ünvanın hər növbəti ban-ının daha uzun olub-olmadığını təyin edir. Aşağıda «Təkrar hücum edənlər» yenə qayıdan ünvanı bütün portlarda daha uzun müddətə ban edir.",
+        "rules": "Buradakı hər şey serverdə yadda saxlanılır və yenidən başlamadan sonra qalır. Fail2Ban dəyişikliyi əvvəlcə sınayır; rədd etdiyi dəyişiklik geri qaytarılır və köhnə parametrlər qalır. Daha az cəhd və daha qısa sayma müddəti daha tez ban edir, səhv yazan adamları da. Artıq gedən banlar öz müddətini saxlayır.",
+        "how": "Dəyərləri dəyişin, formanın altındakı cümləni oxuyun (nə etdiklərini deyir) və «Parametrləri yadda saxla» basın.\n«Təkrar hücum edənlər» üçün «Aktiv et» / «Söndür» düymələrini işlədin."
       },
       "permanent": {
         "purpose": "Siz buraxana qədər kənarda qalan ünvanlar.",

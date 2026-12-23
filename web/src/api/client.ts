@@ -14,6 +14,7 @@ import type {
   DeleteRuleRequest,
   DeleteRuleResponse,
   Fail2BanBanResponse,
+  Fail2BanChecks,
   Fail2BanHistory,
   Fail2BanJailSettings,
   Fail2BanLogs,
@@ -403,12 +404,25 @@ class ApiClient {
 
   async updateJailSettings(
     jail: string,
-    settings: { bantime?: string; maxretry?: string; findtime?: string }
+    settings: {
+      bantime?: string
+      maxretry?: string
+      findtime?: string
+      increment?: boolean
+      maxtime?: string
+      enabled?: boolean
+    }
   ): Promise<Fail2BanUpdateSettings> {
     const { data } = await this.client.put<Fail2BanUpdateSettings>(
       '/system/fail2ban/jail/settings',
       { jail, ...settings }
     )
+    return data
+  }
+
+  // Fail2Ban - what keeps it from protecting the server
+  async getFail2banChecks(): Promise<Fail2BanChecks> {
+    const { data } = await this.client.get<Fail2BanChecks>('/system/fail2ban/checks')
     return data
   }
 

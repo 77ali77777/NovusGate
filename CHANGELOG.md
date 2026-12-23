@@ -9,6 +9,7 @@ One release number covers the control plane, the web panel and NovusGate Center 
 Changes since 0.7.0, made in October 2026.
 
 ### Upgrade notes
+- **Fail2Ban is stricter after the update.** The control plane writes `/etc/fail2ban/jail.d/novusgate-settings.local` at its first start: bans of the same address grow (1 h, 2 h, 4 h ... up to a week) and Repeat offenders is on. Your first ban, attempts and counting time stay as they are. Change or switch them off under **Fail2Ban → Settings**. An API client that relied on `206 partial` from `PUT /system/fail2ban/jail/settings` now gets 200, or 400/409 with nothing changed.
 - **NovusGate Center asks for a master password at its first start** (at least 10 characters) and at every start after that. Servers you saved before are encrypted with it. The old file held the SSH passwords as plain text: if it may have been copied (backups, a shared project folder), change those passwords on the servers.
 - **Networks are now isolated in iptables mode too.** Traffic between networks passes only where a VPN rule allows it. Check your rules before you update.
 - **Download device configs once more.** Older configs route single networks; new ones route the whole address pool. The panel marks affected devices with "Config outdated".
@@ -57,6 +58,11 @@ Changes since 0.7.0, made in October 2026.
 - NovusGate Center: the question before **Prune** says that every unused image on the whole server is deleted. A failed image or volume deletion is now reported.
 
 ### Security
+- **Fail2Ban settings last.** Ban time, attempts, the counting time and the whitelist are saved on the server and stay after a Fail2Ban reload and a reboot; before, they changed the running jail only. Fail2Ban tests a change first, and a change it refuses is undone.
+- **Longer ban each time** and **Repeat offenders**: every further ban of an address is twice as long (up to a week), and an address banned 3 times within a day is banned for a week on every port. Both are on after the update.
+- **Protection check** on the Fail2Ban page: it says when Fail2Ban does not run, the SSH jail bans on another port than SSH listens on, another file on the server replaces your whitelist or values, or Repeat offenders cannot act.
+- The admin VPN network is on the Fail2Ban whitelist from the start, and **Ban IP** refuses the server's own address, the admin VPN network and your own address, in every firewall mode.
+- NovusGate Center stops its automatic refresh when a server refuses the SSH login: a wrong password repeated every 10 seconds got your own computer banned.
 - NovusGate Center has a login: the master password. Only the browser in which it was entered can use the Center; another browser or a program on the same computer sees a locked Center, even while yours is open. Lock, the auto-lock and a restart sign every browser out. Before, an unlocked Center could be used by anything that reached its port.
 - NovusGate Center encrypts the SSH passwords, private keys and key passphrases it saves (`data/servers.json`) with a **master password**. The password is asked when the Center starts and is kept nowhere; until it is entered the Center shows no servers and makes no connection. **Lock** and **Master password** (change) are at the bottom left. The Center also locks itself after 15 minutes without activity (**Auto-lock**: 5, 15, 30 minutes, 1 hour or never); a lock closes open terminals, running jobs go on. A forgotten master password cannot be recovered: **Forgot it?** removes the saved servers so you can start over.
 - NovusGate Center checks the SSH host key of a server: it remembers the key's fingerprint at the first connection and shows it on the server page, and when a later connection shows another key it stops before the password or the private key is sent. **Forget host key** accepts the new key after a reinstall of the server. Before, the Center connected to whatever answered at the address.

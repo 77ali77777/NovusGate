@@ -172,7 +172,14 @@ Server qorunmasındakı açıq portlar və ünvanlar ilə Təkmil tabındakı **
 
 ## Fail2Ban
 
-Serverə uğursuz girişlərdən sonra ban edilmiş ünvanları göstərir. Ünvanı ban edə və ban-ı götürə, ağ siyahı saxlaya, ban parametrlərini dəyişə, tarixçəni və logu oxuya bilərsiniz. Dəyişiklikləri admin edir.
+Serverə uğursuz SSH girişlərindən sonra ban edilmiş ünvanları göstərir. Ünvanı ban edə və ban-ı götürə, ağ siyahı saxlaya, ban parametrlərini dəyişə, tarixçəni və logu oxuya bilərsiniz. Dəyişiklikləri admin edir.
+
+- **İcmal** **Qoruma yoxlaması** ilə başlayır: Fail2Ban-ın serveri qorumasına nəsə mane olanda bunu deyir (işləmir, SSH jail-i SSH-in dinlədiyindən başqa portda ban edir, serverdəki başqa Fail2Ban faylı ağ siyahınızı və ya dəyərlərinizi əvəz edir, «Təkrar hücum edənlər» işə düşə bilmir). Qırmızı sətir qorumada boşluqdur.
+- **Parametrlər** serverdə yadda saxlanılır və yenidən başlamadan sonra qalır: uğursuz cəhdlər, onların sayıldığı müddət, ilk ban və **Hər dəfə daha uzun ban** (ünvanın hər növbəti ban-ı ən uzun ban-a qədər iki dəfə uzanır). Müddətlər saniyə və ya `10m`, `1h`, `1d`, `1w` kimi yazılır. Fail2Ban dəyişikliyi yükləməzdən əvvəl sınayır; rədd etdiyi dəyişiklik geri qaytarılır. Formanın altındakı cümlə dəyərlərin nə etdiyini deyir.
+- **Təkrar hücum edənlər** (Parametrlər tabında) bir gün ərzində 3 dəfə ban edilmiş ünvanı bütün portlarda bir həftəlik ban edir. Əvvəldən aktivdir.
+- **Ağ siyahı** bütün jail-lərə aiddir və o da yadda saxlanılır. Admin VPN şəbəkəsi əvvəldən siyahıdadır, yəni admin VPN üzərindən SSH-dən ban edilə bilməz.
+- **IP ban et** serverin öz ünvanını, admin VPN şəbəkəsini və qoşulduğunuz ünvanı rədd edir.
+- Ünvanı əl ilə ban-dan çıxarmaq Fail2Ban-a onun əvvəlki ban-larını unutdurur: növbəti ban-ı yenə ilk ban olur.
 
 ## Audit Jurnalı
 

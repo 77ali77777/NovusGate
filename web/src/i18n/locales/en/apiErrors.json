@@ -25,5 +25,13 @@
   "two_factor_needed_first": "Turn two-step login on for your own account first.",
   "two_factor_setup_required": "Two-step login is required. Set it up to use the panel.",
   "invalid_password": "The password is not correct.",
-  "too_many_attempts": "Too many wrong attempts. Wait a few minutes and try again."
+  "too_many_attempts": "Too many wrong attempts. Wait a few minutes and try again.",
+  "invalid_jail": "That is not a jail name. Choose a jail from the list.",
+  "invalid_value": "One of the values is not accepted. Times are seconds or units such as 10m, 1h, 1d, 1w, from one minute to one year (-1 for a permanent ban); failed attempts are 1 to 100; the longest ban cannot be shorter than the first.",
+  "fail2ban_rejected": "Fail2Ban refused these settings, so nothing was changed: the previous settings are back and still in effect.",
+  "fail2ban_not_installed": "Fail2Ban is not installed on the server, so there is nothing to change.",
+  "fail2ban_failed": "The settings could not be saved on the server. Nothing was changed; the server log has the reason.",
+  "recidive_no_log": "Repeat offenders cannot be switched on: Fail2Ban writes no log file on this server, and that file is where repeated bans are counted. Run the firewall setup on the server again (Center → Update).",
+  "whitelist_not_managed": "This address is set in another Fail2Ban file on the server, not here, so the panel cannot remove it.",
+  "ban_refused": "This ban would lock you out: the address is the server itself, in the admin VPN network, or the one you are connected from."
 }

@@ -25,5 +25,13 @@
   "two_factor_needed_first": "Əvvəlcə öz hesabınız üçün iki addımlı girişi açın.",
   "two_factor_setup_required": "İki addımlı giriş tələb olunur. Paneli işlətmək üçün onu qurun.",
   "invalid_password": "Parol düzgün deyil.",
-  "too_many_attempts": "Çox sayda yanlış cəhd. Bir neçə dəqiqə gözləyib yenidən cəhd edin."
+  "too_many_attempts": "Çox sayda yanlış cəhd. Bir neçə dəqiqə gözləyib yenidən cəhd edin.",
+  "invalid_jail": "Bu, jail adı deyil. Siyahıdan jail seçin.",
+  "invalid_value": "Dəyərlərdən biri qəbul edilmir. Müddətlər saniyə və ya 10m, 1h, 1d, 1w kimi vahidlərlə, bir dəqiqədən bir ilə qədər yazılır (daimi ban üçün -1); uğursuz cəhdlər 1–100; ən uzun ban ilk ban-dan qısa ola bilməz.",
+  "fail2ban_rejected": "Fail2Ban bu parametrləri rədd etdi, ona görə heç nə dəyişmədi: əvvəlki parametrlər geri qaytarılıb və qüvvədədir.",
+  "fail2ban_not_installed": "Fail2Ban serverdə quraşdırılmayıb, dəyişmək üçün heç nə yoxdur.",
+  "fail2ban_failed": "Parametrləri serverdə yadda saxlamaq olmadı. Heç nə dəyişmədi; səbəb server logundadır.",
+  "recidive_no_log": "Təkrar hücum edənləri aktiv etmək olmur: Fail2Ban bu serverdə log faylı yazmır, təkrar ban-lar isə həmin faylda sayılır. Serverdə firewall quraşdırmasını yenidən işə salın (Center → Update).",
+  "whitelist_not_managed": "Bu ünvan burada yox, serverdəki başqa Fail2Ban faylında yazılıb, ona görə panel onu çıxara bilmir.",
+  "ban_refused": "Bu ban sizi kənarda qoyardı: ünvan serverin özüdür, admin VPN şəbəkəsindədir və ya qoşulduğunuz ünvandır."
 }

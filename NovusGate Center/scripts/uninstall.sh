@@ -75,10 +75,14 @@ if command -v ip6tables &> /dev/null; then
     ip6tables -t mangle -F NOVUSGATE-ADMIN 2>/dev/null || true
     ip6tables -t mangle -X NOVUSGATE-ADMIN 2>/dev/null || true
 fi
+# The panel's fail2ban settings name the log under /var/log/novusgate for
+# recidive. That log is removed below, and fail2ban does not start with a
+# jail whose log file is missing: the file must go first.
+rm -f /etc/fail2ban/jail.d/novusgate-settings.local
 if [ -f /etc/fail2ban/jail.d/novusgate.local ]; then
   rm -f /etc/fail2ban/jail.d/novusgate.local
-  systemctl reload fail2ban 2>/dev/null || true
 fi
+systemctl reload fail2ban 2>/dev/null || true
 # setup-firewall.sh moved fail2ban's log to /var/log/novusgate; put it back
 rm -f /etc/fail2ban/fail2ban.d/novusgate.local
 rm -f /etc/logrotate.d/novusgate-fail2ban

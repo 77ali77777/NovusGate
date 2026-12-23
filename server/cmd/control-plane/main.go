@@ -304,6 +304,8 @@ func runServer(cmd *cobra.Command, args []string) error {
 			slog.Info(fmt.Sprintf("[Firewall] removed %d DOCKER-USER rules of the nftables engine", n))
 		}
 	}
+	// fail2ban: protection defaults once, and a log line for what is wrong.
+	go apiServer.StartFail2ban()
 	if fwMode != firewall.ModeIptables {
 		fw := firewall.NewHostEngine(fwMode, db)
 		fw.History = db // P3c History: every applied change is recorded

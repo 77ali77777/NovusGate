@@ -105,6 +105,7 @@ var viewerReads = map[string]bool{
 	"GET /api/v1/openapi.json":                   true,
 	"GET /api/v1/stats/overview":                 true,
 	"GET /api/v1/system/fail2ban/ban-history":    true,
+	"GET /api/v1/system/fail2ban/checks":         true,
 	"GET /api/v1/system/fail2ban/jail/settings":  true,
 	"GET /api/v1/system/fail2ban/logs":           true,
 	"GET /api/v1/system/fail2ban/permanent-bans": true,

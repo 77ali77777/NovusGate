@@ -268,6 +268,15 @@ compose -f server/deployments/docker/docker-compose.yml up -d --build
 log_info "Waiting 30 seconds..."
 sleep 30
 
+# Say whether failed SSH logins are really banned: an installer that only
+# installs fail2ban does not know. The control plane wrote its protection
+# settings when it started (jail.d/novusgate-settings.local).
+if fail2ban-client status sshd > /dev/null 2>&1; then
+  log_info "Fail2Ban: the SSH jail runs ✓ (settings and checks: panel > Fail2Ban)"
+else
+  log_warn "Fail2Ban: the SSH jail does not run. Open panel > Fail2Ban: the protection check says why."
+fi
+
 # Initialize
 log_info "Skipping default network creation (Admin Network is auto-created)..."
 # We DO NOT run init anymore, because we only want the Admin Network initially.

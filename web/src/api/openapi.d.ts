@@ -1486,6 +1486,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/system/fail2ban/checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What keeps fail2ban from protecting the server */
+        get: operations["get_system_fail2ban_checks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/system/fail2ban/jail/control": {
         parameters: {
             query?: never;
@@ -1512,7 +1529,7 @@ export interface paths {
         };
         /** Jail settings */
         get: operations["get_system_fail2ban_jail_settings"];
-        /** Update jail settings; 206 when only some were applied */
+        /** Save jail settings: written to NovusGate's fail2ban file, tested and reloaded; refused as a whole (409 fail2ban_rejected) when fail2ban does not take them */
         put: operations["put_system_fail2ban_jail_settings"];
         post?: never;
         delete?: never;
@@ -1633,7 +1650,7 @@ export interface paths {
         };
         /** Ignored IPs of a jail */
         get: operations["get_system_fail2ban_whitelist"];
-        /** Add or remove an ignored IP */
+        /** Add or remove an address that is never banned (every jail); saved like the jail settings */
         put: operations["put_system_fail2ban_whitelist"];
         post?: never;
         delete?: never;
@@ -1892,6 +1909,9 @@ export interface components {
             status: string;
             type: string;
         };
+        Fail2BanChecksResponse: {
+            problems: components["schemas"]["Fail2BanProblem"][] | null;
+        };
         Fail2BanHistoryEntry: {
             action: string;
             ip?: string;
@@ -1926,16 +1946,24 @@ export interface components {
         };
         Fail2BanJailSettingsRequest: {
             bantime?: string;
+            enabled?: boolean | null;
             findtime?: string;
+            increment?: boolean | null;
             jail?: string;
             maxretry?: string;
+            maxtime?: string;
         };
         Fail2BanJailSettingsResponse: {
+            ban_sequence?: number[] | null;
             bantime?: string | null;
+            enabled?: boolean | null;
             findtime?: string | null;
             ignoreip?: string | null;
+            increment?: boolean | null;
             jail: string;
             maxretry?: string | null;
+            maxtime?: string | null;
+            saved: boolean;
         };
         Fail2BanLogEntry: {
             action?: string;
@@ -1951,6 +1979,13 @@ export interface components {
             alive: boolean;
             error?: string;
             message: string;
+        };
+        Fail2BanProblem: {
+            code: string;
+            level: string;
+            params?: {
+                [key: string]: string;
+            } | null;
         };
         Fail2BanReloadResponse: {
             message: string;
@@ -6118,6 +6153,35 @@ export interface operations {
             };
         };
     };
+    get_system_fail2ban_checks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Fail2BanChecksResponse"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     post_system_fail2ban_jail_control: {
         parameters: {
             query?: never;
@@ -6198,15 +6262,6 @@ export interface operations {
         responses: {
             /** @description OK */
             200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Fail2BanUpdateSettingsResponse"];
-                };
-            };
-            /** @description Partial Content */
-            206: {
                 headers: {
                     [name: string]: unknown;
                 };
