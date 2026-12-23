@@ -19,9 +19,9 @@ import {
   Trash2,
 } from 'lucide-react'
 import type React from 'react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   api,
   useAllowed,
@@ -36,6 +36,7 @@ import {
   useRotateNodeKey,
   useUpdateNode,
 } from '@/api/client'
+import { useConfirm } from '@/components/Confirm'
 import { CreateNodeModal } from '@/components/CreateNodeModal'
 import { EditNodeModal } from '@/components/EditNodeModal'
 import { HelpTip } from '@/components/HelpTip'
@@ -45,11 +46,12 @@ import { TrafficHistoryCard } from '@/components/TrafficHistoryCard'
 import { NodeTunnel, TunnelBadge } from '@/components/Tunnel'
 import { Badge, Button, Card, EmptyState, Modal, StatusIndicator, Table } from '@/components/ui'
 import { dateFnsLocale, formatDateTime } from '@/i18n'
-import { detailActions, rowActions } from '@/lib/deviceActions'
+import { defaultNetworkId, detailActions, rowActions } from '@/lib/deviceActions'
 import { groupsByNode } from '@/lib/groups'
+import { networkLabel } from '@/lib/networkDisplay'
 import { formatBytes as formatQuotaBytes, type QuotaUsage, quotaFor } from '@/lib/quota'
 import { effectiveTunnel } from '@/lib/tunnelMode'
-import { useCurrentNetworkId } from '@/store'
+import { useAppStore, useCurrentNetworkId } from '@/store'
 import type { Node } from '@/types'
 
 // Muted grey text in a device row. A hovered row is gray-100 in light mode,
@@ -100,8 +102,24 @@ const QuotaBar = ({ usage, enforcing }: { usage: QuotaUsage; enforcing: boolean 
 export const NodesPage: React.FC = () => {
   const { t } = useTranslation('nodes')
   const navigate = useNavigate()
-  const networkId = useCurrentNetworkId()
-  const { data: allNodes, isLoading } = useNodes(networkId || '')
+  // The network whose devices are listed is chosen on this page: a link can
+  // name it (?network=), else it is the one chosen last. When that network
+  // is gone (deleted, another server), the first one takes its place.
+  const storedNetworkId = useCurrentNetworkId()
+  const setCurrentNetworkId = useAppStore((state) => state.setCurrentNetworkId)
+  const { data: networks, isLoading: networksLoading } = useNetworks()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const linked = searchParams.get('network')
+  const wanted = linked && networks?.some((n) => n.id === linked) ? linked : storedNetworkId
+  const networkId = networks ? defaultNetworkId(wanted, networks) : ''
+  const hasParams = searchParams.toString() !== ''
+  useEffect(() => {
+    if (!networkId) return
+    if (networkId !== storedNetworkId) setCurrentNetworkId(networkId)
+    // The link's choice is kept now: the address goes back to /nodes.
+    else if (hasParams) setSearchParams({}, { replace: true })
+  }, [networkId, storedNetworkId, setCurrentNetworkId, hasParams, setSearchParams])
+  const { data: allNodes, isLoading } = useNodes(networkId)
   // Changes need the devices permission, downloads the configs one (roles).
   const canEdit = useAllowed('devices', 'edit')
   const canConfig = useAllowed('configs', 'view')
@@ -116,7 +134,6 @@ export const NodesPage: React.FC = () => {
   const deleteNode = useDeleteNode()
   const createServer = useCreateServerWithConfig()
   const updateNode = useUpdateNode()
-  const { data: networks } = useNetworks()
   const currentNetwork = networks?.find((n) => n.id === networkId)
   const isAdminNetwork =
     currentNetwork?.interface_name === 'wg0' || currentNetwork?.name === 'Admin Management Network'
@@ -124,15 +141,20 @@ export const NodesPage: React.FC = () => {
   const [selectedNode, setSelectedNode] = useState<Node | null>(null)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [showConfigModal, setShowConfigModal] = useState(false)
-  const [showCreateModal, setShowCreateModal] = useState(false)
+  // A network's page links here with ?create=1 to add a device to it.
+  const [showCreateModal, setShowCreateModal] = useState(searchParams.get('create') === '1')
   const [showEditModal, setShowEditModal] = useState(false)
 
+  if (networksLoading) {
+    return <p className="text-sm text-gray-500 dark:text-gray-400">{t('common:state.loading')}</p>
+  }
   if (!networkId) {
     return (
       <EmptyState
         icon={<Server className="w-12 h-12" />}
         title={t('list.noNetwork.title')}
         description={t('list.noNetwork.description')}
+        action={{ label: t('list.noNetwork.action'), onClick: () => navigate('/networks') }}
       />
     )
   }
@@ -466,28 +488,49 @@ export const NodesPage: React.FC = () => {
         </Card>
       </div>
 
-      {groupOptions.length > 0 && (
-        <div className="mb-4 flex items-center gap-2">
-          <label htmlFor="node-group-filter" className="text-sm text-gray-600 dark:text-gray-400">
-            {t('list.groupFilter')}
-            <HelpTip k="helpNodes:list.groupFilter" />
+      <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2">
+        <div className="flex items-center gap-2">
+          <label htmlFor="node-network-filter" className="text-sm text-gray-600 dark:text-gray-400">
+            {t('list.networkFilter')}
+            <HelpTip k="helpNodes:list.networkFilter" />
           </label>
           <select
-            data-help="helpNodes:list.groupFilter"
-            id="node-group-filter"
-            value={groupFilter}
-            onChange={(e) => setGroupFilter(e.target.value)}
-            className="px-3 py-1.5 text-sm border rounded-lg dark:bg-gray-700 dark:border-gray-600"
+            data-help="helpNodes:list.networkFilter"
+            id="node-network-filter"
+            value={networkId}
+            onChange={(e) => setCurrentNetworkId(e.target.value)}
+            className="max-w-full px-3 py-1.5 text-sm border rounded-lg dark:bg-gray-700 dark:border-gray-600"
           >
-            <option value="">{t('list.allGroups')}</option>
-            {groupOptions.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.name}
+            {(networks ?? []).map((n) => (
+              <option key={n.id} value={n.id}>
+                {networkLabel(n, t).name} ({n.cidr})
               </option>
             ))}
           </select>
         </div>
-      )}
+        {groupOptions.length > 0 && (
+          <div className="flex items-center gap-2">
+            <label htmlFor="node-group-filter" className="text-sm text-gray-600 dark:text-gray-400">
+              {t('list.groupFilter')}
+              <HelpTip k="helpNodes:list.groupFilter" />
+            </label>
+            <select
+              data-help="helpNodes:list.groupFilter"
+              id="node-group-filter"
+              value={groupFilter}
+              onChange={(e) => setGroupFilter(e.target.value)}
+              className="px-3 py-1.5 text-sm border rounded-lg dark:bg-gray-700 dark:border-gray-600"
+            >
+              <option value="">{t('list.allGroups')}</option>
+              {groupOptions.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      </div>
 
       {/* Nodes table */}
       <Card padding="none">
@@ -583,6 +626,7 @@ export const NodesPage: React.FC = () => {
 // Node detail page
 export const NodeDetailPage: React.FC = () => {
   const { t } = useTranslation('nodes')
+  const ask = useConfirm()
   const canEdit = useAllowed('devices', 'edit')
   const canConfig = useAllowed('configs', 'view')
   const navigate = useNavigate()
@@ -605,6 +649,15 @@ export const NodeDetailPage: React.FC = () => {
   // Config, QR code and Linux script (C3): the same modal the list opens,
   // started on the tab the button names; null while it is closed.
   const [configTab, setConfigTab] = useState<ConfigTab | null>(null)
+  // The page says which network the device is in, and Back returns to where
+  // the person came from (a network's page or the device list).
+  const { data: networks } = useNetworks()
+  const deleteNode = useDeleteNode()
+  const goBack = () => {
+    const cameFromPanel = (window.history.state as { idx?: number } | null)?.idx
+    if (cameFromPanel) navigate(-1)
+    else navigate(node ? `/nodes?network=${node.network_id}` : '/nodes')
+  }
   const downloadConfig = useMutation({
     meta: { errorTitle: 'nodes:detail.downloadFailed' },
     mutationFn: async (target: { id: string; name: string }) => ({
@@ -680,6 +733,7 @@ export const NodeDetailPage: React.FC = () => {
   }
 
   const actions = detailActions(node, canEdit, canConfig)
+  const network = networks?.find((n) => n.id === node.network_id)
 
   const copyToClipboard = async (text: string) => {
     try {
@@ -719,10 +773,22 @@ export const NodeDetailPage: React.FC = () => {
             <h1 className="text-2xl font-bold text-gray-900 dark:text-white">{node.name}</h1>
             <StatusIndicator status={node.status} />
           </div>
+          {network && (
+            <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
+              {t('detail.inNetwork')}{' '}
+              <Link
+                to={`/networks/${network.id}`}
+                className="font-medium text-blue-600 hover:underline dark:text-blue-400"
+              >
+                {networkLabel(network, t).name}
+              </Link>{' '}
+              <span className="text-gray-500 dark:text-gray-400">({network.cidr})</span>
+            </p>
+          )}
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400 font-mono">ID: {node.id}</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          <Button variant="secondary" onClick={() => navigate('/nodes')}>
+          <Button variant="secondary" onClick={goBack}>
             {t('common:actions.back')}
           </Button>
           {actions.includes('download') && (
@@ -761,8 +827,9 @@ export const NodeDetailPage: React.FC = () => {
               variant="secondary"
               loading={rotateKey.isPending}
               title={t('rotate.hint')}
-              onClick={() => {
-                if (confirm(t('rotate.confirm', { name: node.name }))) rotateKey.mutate(node.id)
+              onClick={async () => {
+                if (await ask(t('rotate.confirm', { name: node.name }), { danger: true }))
+                  rotateKey.mutate(node.id)
               }}
               className="flex items-center gap-2"
             >
@@ -774,6 +841,22 @@ export const NodeDetailPage: React.FC = () => {
             <Button onClick={() => setShowEditModal(true)} className="flex items-center gap-2">
               <Pencil className="w-4 h-4" />
               {t('detail.editNode')}
+            </Button>
+          )}
+          {canEdit && (
+            <Button
+              variant="danger"
+              loading={deleteNode.isPending}
+              onClick={async () => {
+                if (!(await ask(t('detail.deleteConfirm', { name: node.name }), { danger: true })))
+                  return
+                await deleteNode.mutateAsync(node.id)
+                navigate(`/nodes?network=${node.network_id}`)
+              }}
+              className="flex items-center gap-2"
+            >
+              <Trash2 className="w-4 h-4" />
+              {t('common:actions.delete')}
             </Button>
           )}
         </div>
@@ -970,8 +1053,9 @@ export const NodeDetailPage: React.FC = () => {
                       variant="secondary"
                       size="sm"
                       loading={resetQuota.isPending}
-                      onClick={() => {
-                        if (confirm(t('quota.resetConfirm'))) resetQuota.mutate(id || '')
+                      onClick={async () => {
+                        if (await ask(t('quota.resetConfirm'), { danger: true }))
+                          resetQuota.mutate(id || '')
                       }}
                     >
                       {t('quota.reset')}

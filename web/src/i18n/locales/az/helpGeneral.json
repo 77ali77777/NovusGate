@@ -12,15 +12,17 @@
     }
   },
   "layout": {
-    "network": {
-      "what": "Cihazlar səhifəsinin və firewall-un tam tunel bölməsinin hansı VPN şəbəkəsinin cihazlarını göstərəcəyini seçir.",
-      "who": "Birdən çox şəbəkəsi olan operatorlar.",
-      "effect": "Yeni cihazlar seçilmiş şəbəkədə yaradılır. Seçim yalnız bu brauzerdə saxlanır; serverdə heç nə dəyişmir."
-    },
     "language": {
       "what": "Panelin dili: Azərbaycanca və ya English.",
       "who": "Hər istifadəçi.",
       "effect": "Yalnız panelin mətnlərini dəyişir. Seçim bu brauzerdə saxlanır; digər istifadəçilərə və serverə təsir etmir."
+    }
+  },
+  "confirmDialog": {
+    "typed": {
+      "what": "Silinəcək şeyin adı, göstərildiyi kimi dəqiq yazılır.",
+      "who": "Geri qaytarılmayan bir şeyi silən hər kəs, məsələn bütün cihazları ilə birlikdə şəbəkəni.",
+      "effect": "Düymə yalnız mətn uyğun gələndə işləyir. Adı yazmaq düzgün şeyin silindiyini göstərir; düymə basılana qədər heç nə baş vermir."
     }
   }
 }

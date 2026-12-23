@@ -13,14 +13,12 @@ import {
   useDeleteFirewallV2Service,
   useFirewallV2Preview,
   useFirewallV2State,
-  useNodes,
-  useSetFirewallV2Egress,
 } from '@/api/client'
+import { useConfirm } from '@/components/Confirm'
 import { Badge, Button, Card, Input, Select, Table } from '@/components/ui'
 import { formatDateTime } from '@/i18n'
 import { formatPorts, parseList, secondsLeft, toRFC3339 } from '@/lib/firewallV2'
 import { present } from '@/lib/present'
-import { useCurrentNetworkId } from '@/store'
 import type {
   FirewallV2Forward,
   FirewallV2IPRule,
@@ -81,6 +79,7 @@ const ServicesSection = ({
   disabled: boolean
 }) => {
   const { t } = useTranslation('firewallv2')
+  const ask = useConfirm()
   const create = useCreateFirewallV2Service()
   const remove = useDeleteFirewallV2Service()
   const [form, setForm] = useState({
@@ -109,7 +108,8 @@ const ServicesSection = ({
   return (
     <Card>
       <h3 className="mb-1 font-semibold">{t('services.title')}</h3>
-      <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">{t('services.intro')}</p>
+      <p className="text-sm text-gray-500 dark:text-gray-400">{t('services.intro')}</p>
+      <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">{t('services.sameList')}</p>
       <form onSubmit={submit} className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-6">
         <Select
           help="helpFirewall:services.protocol"
@@ -202,9 +202,9 @@ const ServicesSection = ({
                 size="sm"
                 aria-label={t('services.removeAria')}
                 disabled={disabled}
-                onClick={() => {
+                onClick={async () => {
                   if (
-                    confirm(
+                    await ask(
                       t('services.confirmRemove', {
                         protocol: s.protocol,
                         ports: formatPorts(s.port_from, s.port_to),
@@ -226,6 +226,7 @@ const ServicesSection = ({
 
 const IPRulesSection = ({ rules, disabled }: { rules: FirewallV2IPRule[]; disabled: boolean }) => {
   const { t } = useTranslation('firewallv2')
+  const ask = useConfirm()
   const create = useCreateFirewallV2IPRule()
   const remove = useDeleteFirewallV2IPRule()
   const [form, setForm] = useState({
@@ -253,7 +254,8 @@ const IPRulesSection = ({ rules, disabled }: { rules: FirewallV2IPRule[]; disabl
   return (
     <Card>
       <h3 className="mb-1 font-semibold">{t('ipRules.title')}</h3>
-      <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">{t('ipRules.intro')}</p>
+      <p className="text-sm text-gray-500 dark:text-gray-400">{t('ipRules.intro')}</p>
+      <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">{t('ipRules.sameList')}</p>
       <form onSubmit={submit} className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-6">
         <Select
           help="helpFirewall:ipRules.action"
@@ -352,12 +354,13 @@ const IPRulesSection = ({ rules, disabled }: { rules: FirewallV2IPRule[]; disabl
                 size="sm"
                 aria-label={t('ipRules.removeAria')}
                 disabled={disabled}
-                onClick={() => {
+                onClick={async () => {
                   const question =
                     r.action === 'block'
                       ? 'ipRules.confirmRemoveBlock'
                       : 'ipRules.confirmRemoveAllow'
-                  if (confirm(t(question, { prefix: r.prefix }))) remove.mutate(r.id)
+                  if (await ask(t(question, { prefix: r.prefix }), { danger: true }))
+                    remove.mutate(r.id)
                 }}
               >
                 <Trash2 className="h-4 w-4 text-red-600" />
@@ -378,6 +381,7 @@ const ForwardsSection = ({
   disabled: boolean
 }) => {
   const { t } = useTranslation('firewallv2')
+  const ask = useConfirm()
   const create = useCreateFirewallV2Forward()
   const remove = useDeleteFirewallV2Forward()
   const [form, setForm] = useState({
@@ -485,9 +489,9 @@ const ForwardsSection = ({
                 size="sm"
                 aria-label={t('forwards.removeAria')}
                 disabled={disabled}
-                onClick={() => {
+                onClick={async () => {
                   if (
-                    confirm(
+                    await ask(
                       t('forwards.confirmRemove', { protocol: f.protocol, port: f.public_port })
                     )
                   )
@@ -505,47 +509,6 @@ const ForwardsSection = ({
 }
 
 // Full tunnel: a node may send its internet traffic out through the server.
-const EgressSection = ({ egressIds, disabled }: { egressIds: string[]; disabled: boolean }) => {
-  const { t } = useTranslation('firewallv2')
-  const networkId = useCurrentNetworkId()
-  const { data: nodes = [] } = useNodes(networkId || '')
-  const setEgress = useSetFirewallV2Egress()
-  return (
-    <Card>
-      <h3 className="mb-1 font-semibold">{t('egress.title')}</h3>
-      <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">{t('egress.intro')}</p>
-      {nodes.length === 0 ? (
-        <p className="text-sm text-gray-500 dark:text-gray-400">{t('egress.noNodes')}</p>
-      ) : (
-        <div className="divide-y divide-gray-100 dark:divide-gray-700">
-          {nodes.map((n) => {
-            const on = egressIds.includes(n.id)
-            return (
-              <div key={n.id} className="flex items-center justify-between py-2">
-                <div>
-                  <span className="font-medium">{n.name}</span>
-                  <span className="ml-2 font-mono text-xs text-gray-500 dark:text-gray-400">
-                    {n.virtual_ip}
-                  </span>
-                </div>
-                <Button
-                  size="sm"
-                  variant={on ? 'secondary' : 'primary'}
-                  disabled={disabled}
-                  loading={setEgress.isPending && setEgress.variables?.nodeId === n.id}
-                  onClick={() => setEgress.mutate({ nodeId: n.id, enabled: !on })}
-                >
-                  {on ? t('common:actions.disable') : t('common:actions.enable')}
-                </Button>
-              </div>
-            )
-          })}
-        </div>
-      )}
-    </Card>
-  )
-}
-
 const PreviewSection = () => {
   const { t } = useTranslation('firewallv2')
   const [show, setShow] = useState(false)
@@ -633,7 +596,6 @@ export const AdvancedTab = () => {
       <ServicesSection services={present(state.services)} disabled={locked} />
       <IPRulesSection rules={present(state.ip_rules)} disabled={locked} />
       <ForwardsSection forwards={present(state.forwards)} disabled={locked} />
-      <EgressSection egressIds={state.egress_node_ids ?? []} disabled={locked} />
       <PreviewSection />
     </div>
   )

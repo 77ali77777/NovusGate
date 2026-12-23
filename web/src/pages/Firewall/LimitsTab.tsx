@@ -12,6 +12,7 @@ import {
   useSetLimitBindings,
   useUpdateLimit,
 } from '@/api/client'
+import { useConfirm } from '@/components/Confirm'
 import { HelpTip } from '@/components/HelpTip'
 import { Badge, Button, Card, EmptyState, Input, Modal } from '@/components/ui'
 import { formatRate, kbpsToMbps, mbpsToKbps, scheduleSummary } from '@/lib/limits'
@@ -29,6 +30,7 @@ function dayNames(t: (k: string) => string): string[] {
 // limits, bound to nodes or groups. Only the nftables engine enforces them.
 export const LimitsTab = () => {
   const { t } = useTranslation('limits')
+  const ask = useConfirm()
   const { data, isLoading, isError } = useLimits()
   const { data: groupData } = useGroups()
   const canEdit = useAllowed('limits', 'edit')
@@ -133,8 +135,9 @@ export const LimitsTab = () => {
                       size="sm"
                       title={t('common:actions.delete')}
                       loading={deleteLimit.isPending && deleteLimit.variables === p.id}
-                      onClick={() => {
-                        if (confirm(t('deleteConfirm', { name: p.name }))) deleteLimit.mutate(p.id)
+                      onClick={async () => {
+                        if (await ask(t('deleteConfirm', { name: p.name }), { danger: true }))
+                          deleteLimit.mutate(p.id)
                       }}
                     >
                       <Trash2 className="h-4 w-4 text-red-500" />

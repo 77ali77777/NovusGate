@@ -21,8 +21,9 @@
     "description": "Manage the devices that connect to your VPN networks",
     "createPeer": "Create device",
     "noNetwork": {
-      "title": "No network selected",
-      "description": "Select a network from the sidebar to view its devices"
+      "title": "No networks yet",
+      "description": "Devices join a VPN network. Create a network first, then add devices to it.",
+      "action": "Go to Networks"
     },
     "adminWarning": {
       "title": "Admin Network Security Warning",
@@ -49,7 +50,8 @@
     },
     "groupFilter": "Group",
     "allGroups": "All groups",
-    "adminInstallConfig": "The admin-vpn.conf from the installation only reaches the Admin VPN. To reach the other networks too, create a device for yourself here and use its config: it routes every network and tells you when a new network makes it outdated. What it may reach is decided by the rules under Firewall → Between networks (networks are apart until a rule allows it)."
+    "adminInstallConfig": "The admin-vpn.conf from the installation only reaches the Admin VPN. To reach the other networks too, create a device for yourself here and use its config: it routes every network and tells you when a new network makes it outdated. What it may reach is decided by the rules under Firewall → Between networks (networks are apart until a rule allows it).",
+    "networkFilter": "Network"
   },
   "detail": {
     "notFound": {
@@ -82,7 +84,9 @@
     "downloadFailed": "Could not download the config",
     "syncFailed": "Could not restore the connection",
     "synced": "Connections checked",
-    "syncResult": "Added back: {{added}}; not added (expired, disabled or already connected): {{skipped}}."
+    "syncResult": "Added back: {{added}}; not added (expired, disabled or already connected): {{skipped}}.",
+    "inNetwork": "Network:",
+    "deleteConfirm": "Delete device \"{{name}}\"? It is disconnected at once and its config stops working. This cannot be undone."
   },
   "create": {
     "title": "Create new device",

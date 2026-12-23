@@ -3,6 +3,7 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { apiErrorMessage, errorBodyMessage } from './api/errors'
+import { ConfirmProvider } from './components/Confirm'
 import { HelpTip } from './components/HelpTip'
 import { Layout } from './components/Layout'
 import i18n from './i18n'
@@ -175,32 +176,34 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route
-            path="/"
-            element={
-              <PrivateRoute>
-                <Layout />
-              </PrivateRoute>
-            }
-          >
-            <Route index element={<Navigate to="/dashboard" replace />} />
-            <Route path="dashboard" element={<DashboardPage />} />
-            <Route path="networks" element={<Networks />} />
-            <Route path="networks/:id" element={<NetworkDetailPage />} />
-            <Route path="topology" element={<TopologyPage />} />
-            <Route path="groups" element={<GroupsPage />} />
-            <Route path="nodes" element={<NodesPage />} />
-            <Route path="nodes/:id" element={<NodeDetailPage />} />
-            <Route path="firewall" element={<Firewall />} />
-            <Route path="fail2ban" element={<Fail2BanPage />} />
-            <Route path="audit" element={<AuditPage />} />
-            <Route path="server" element={<ServerPage />} />
-            <Route path="settings" element={<SettingsPage />} />
-            <Route path="*" element={<NotFoundPage />} />
-          </Route>
-        </Routes>
+        <ConfirmProvider>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route
+              path="/"
+              element={
+                <PrivateRoute>
+                  <Layout />
+                </PrivateRoute>
+              }
+            >
+              <Route index element={<Navigate to="/dashboard" replace />} />
+              <Route path="dashboard" element={<DashboardPage />} />
+              <Route path="networks" element={<Networks />} />
+              <Route path="networks/:id" element={<NetworkDetailPage />} />
+              <Route path="topology" element={<TopologyPage />} />
+              <Route path="groups" element={<GroupsPage />} />
+              <Route path="nodes" element={<NodesPage />} />
+              <Route path="nodes/:id" element={<NodeDetailPage />} />
+              <Route path="firewall" element={<Firewall />} />
+              <Route path="fail2ban" element={<Fail2BanPage />} />
+              <Route path="audit" element={<AuditPage />} />
+              <Route path="server" element={<ServerPage />} />
+              <Route path="settings" element={<SettingsPage />} />
+              <Route path="*" element={<NotFoundPage />} />
+            </Route>
+          </Routes>
+        </ConfirmProvider>
       </BrowserRouter>
     </QueryClientProvider>
   )

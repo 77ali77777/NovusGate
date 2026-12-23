@@ -79,5 +79,9 @@
     "title": "Səhifə tapılmadı",
     "description": "Paneldə bu ünvanda səhifə yoxdur. Keçid səhv yazılmış və ya başqa versiyadan ola bilər.",
     "back": "İcmala qayıt"
+  },
+  "confirmDialog": {
+    "title": "Təsdiq edin",
+    "typeToConfirm": "Təsdiq üçün {{word}} yazın"
   }
 }

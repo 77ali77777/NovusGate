@@ -2,6 +2,7 @@ import { KeyRound, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCreateRole, useDeleteRole, useNetworks, useRoles, useUpdateRole } from '@/api/client'
+import { useConfirm } from '@/components/Confirm'
 import { HelpTip } from '@/components/HelpTip'
 import { Button, Card, Modal } from '@/components/ui'
 import { networkLabel } from '@/lib/networkDisplay'
@@ -305,6 +306,7 @@ const RoleEditor = ({
 // limited to; users get one under Users.
 export const RolesCard = () => {
   const { t } = useTranslation('settings')
+  const ask = useConfirm()
   const { data } = useRoles()
   const remove = useDeleteRole()
   const { data: networks = [] } = useNetworks()
@@ -368,8 +370,9 @@ export const RolesCard = () => {
                   size="sm"
                   title={t('roles.delete')}
                   disabled={r.users > 0}
-                  onClick={() => {
-                    if (confirm(t('roles.deleteConfirm', { name: r.name }))) remove.mutate(r.id)
+                  onClick={async () => {
+                    if (await ask(t('roles.deleteConfirm', { name: r.name }), { danger: true }))
+                      remove.mutate(r.id)
                   }}
                 >
                   <Trash2 className="h-4 w-4" />

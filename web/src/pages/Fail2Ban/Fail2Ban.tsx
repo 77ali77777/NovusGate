@@ -21,11 +21,14 @@ import {
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, useCan, useFail2BanLogs, useFail2BanStatus, useUnbanIP } from '@/api/client'
+import { useConfirm } from '@/components/Confirm'
 import { HelpTip } from '@/components/HelpTip'
 import { PageHeader } from '@/components/Layout'
 import { Badge, Button, Card } from '@/components/ui'
+import { useTabParam } from '@/components/useTabParam'
 import i18n from '@/i18n'
 import { jailSaveResult } from '@/lib/fail2ban'
+import { TabBar, type TabItem } from '@/pages/Firewall/TabBar'
 import { useAppStore } from '@/store'
 import { formatBantime } from './formatBantime'
 
@@ -139,18 +142,21 @@ function withKeys<T>(items: T[], id: (item: T) => string): { key: string; item: 
   })
 }
 
-type ActiveTabProps =
-  | 'overview'
-  | 'banned'
-  | 'whitelist'
-  | 'settings'
-  | 'permanent'
-  | 'history'
-  | 'logs'
+const TABS = [
+  'overview',
+  'banned',
+  'whitelist',
+  'settings',
+  'permanent',
+  'history',
+  'logs',
+] as const
+type ActiveTabProps = (typeof TABS)[number]
 
 export const Fail2BanPage = () => {
   const { t } = useTranslation('fail2ban')
-  const [activeTab, setActiveTab] = useState<ActiveTabProps>('overview')
+  const ask = useConfirm()
+  const [activeTab, setActiveTab] = useTabParam(TABS, 'overview')
   const [selectedJail, setSelectedJail] = useState<string>('sshd')
   const [showBanModal, setShowBanModal] = useState(false)
   const [banForm, setBanForm] = useState({ ip: '', permanent: false })
@@ -229,15 +235,25 @@ export const Fail2BanPage = () => {
       </div>
     )
 
-  const tabs = [
-    { id: 'overview', label: t('tabs.overview'), icon: Shield, count: undefined },
-    { id: 'banned', label: t('tabs.banned'), icon: Ban, count: currentJail?.banned_count },
-    { id: 'whitelist', label: t('tabs.whitelist'), icon: CheckCircle, count: undefined },
-    { id: 'settings', label: t('tabs.settings'), icon: Settings, count: undefined },
-    { id: 'permanent', label: t('tabs.permanent'), icon: Ban, count: permanentBans?.count },
-    { id: 'history', label: t('tabs.history'), icon: History, count: undefined },
-    { id: 'logs', label: t('tabs.logs'), icon: List, count: undefined },
-  ] as const
+  const tabs: TabItem<ActiveTabProps>[] = [
+    { id: 'overview', label: t('tabs.overview'), icon: Shield },
+    {
+      id: 'banned',
+      label: t('tabs.banned'),
+      icon: Ban,
+      count: currentJail?.banned_count ?? undefined,
+    },
+    { id: 'whitelist', label: t('tabs.whitelist'), icon: CheckCircle },
+    { id: 'settings', label: t('tabs.settings'), icon: Settings },
+    {
+      id: 'permanent',
+      label: t('tabs.permanent'),
+      icon: Ban,
+      count: permanentBans?.count ?? undefined,
+    },
+    { id: 'history', label: t('tabs.history'), icon: History },
+    { id: 'logs', label: t('tabs.logs'), icon: List },
+  ]
 
   return (
     <div className="space-y-6">
@@ -308,28 +324,13 @@ export const Fail2BanPage = () => {
       </Card>
 
       {/* Tab Navigation */}
-      <div className="flex gap-1 p-1 bg-gray-100 dark:bg-gray-800 rounded-lg overflow-x-auto">
-        {tabs.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActiveTab(tab.id)}
-            className={`flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md whitespace-nowrap transition-colors ${
-              activeTab === tab.id
-                ? 'bg-white dark:bg-gray-700 text-blue-600 dark:text-blue-400 shadow-sm'
-                : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
-            }`}
-          >
-            <tab.icon className="w-4 h-4" />
-            {tab.label}
-            {(tab.count ?? 0) > 0 && (
-              <span className="px-1.5 py-0.5 text-xs bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400 rounded-full">
-                {tab.count}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
+      <TabBar
+        tabs={tabs}
+        active={activeTab}
+        onChange={setActiveTab}
+        label={t('title')}
+        idPrefix="fail2ban"
+      />
 
       {/* Overview Tab */}
       {activeTab === 'overview' && (
@@ -472,8 +473,8 @@ export const Fail2BanPage = () => {
                       <Button
                         variant="secondary"
                         size="sm"
-                        onClick={() => {
-                          if (confirm(t('banned.confirmUnban', { ip })))
+                        onClick={async () => {
+                          if (await ask(t('banned.confirmUnban', { ip }), { danger: true }))
                             unbanMutation.mutate({ jail: selectedJail, ip })
                         }}
                         loading={unbanMutation.isPending}
@@ -548,8 +549,8 @@ export const Fail2BanPage = () => {
                       <Button
                         variant="ghost"
                         size="sm"
-                        onClick={() => {
-                          if (confirm(t('whitelist.confirmRemove', { ip })))
+                        onClick={async () => {
+                          if (await ask(t('whitelist.confirmRemove', { ip }), { danger: true }))
                             updateWhitelistMutation.mutate({
                               jail: selectedJail,
                               action: 'remove',
@@ -686,8 +687,12 @@ export const Fail2BanPage = () => {
                       <Button
                         variant="danger"
                         size="sm"
-                        onClick={() => {
-                          if (confirm(t('permanent.confirmRemove', { ip: ban.ip })))
+                        onClick={async () => {
+                          if (
+                            await ask(t('permanent.confirmRemove', { ip: ban.ip }), {
+                              danger: true,
+                            })
+                          )
                             removePermanentBanMutation.mutate(ban.ip)
                         }}
                         loading={removePermanentBanMutation.isPending}

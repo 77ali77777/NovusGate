@@ -6,6 +6,7 @@ import {
   useFirewallV2State,
   useRestoreFirewallV2History,
 } from '@/api/client'
+import { useConfirm } from '@/components/Confirm'
 import { Badge, Button, Card } from '@/components/ui'
 import { formatDateTime } from '@/i18n'
 import { EngineOff } from './EngineOff'
@@ -14,6 +15,7 @@ import { EngineOff } from './EngineOff'
 // Restore is a normal change: it must be confirmed or it rolls back.
 export const HistoryTab = () => {
   const { t } = useTranslation('firewallv2')
+  const ask = useConfirm()
   const isAdmin = useCan('admin')
   const { data, isLoading, error } = useFirewallV2History()
   const { data: state } = useFirewallV2State()
@@ -56,8 +58,9 @@ export const HistoryTab = () => {
                       size="sm"
                       disabled={!enforcing || !!state?.pending || !isAdmin}
                       loading={restore.isPending && restore.variables === e.id}
-                      onClick={() => {
-                        if (confirm(t('history.confirmRestore'))) restore.mutate(e.id)
+                      onClick={async () => {
+                        if (await ask(t('history.confirmRestore'), { danger: true }))
+                          restore.mutate(e.id)
                       }}
                     >
                       <RotateCcw className="mr-1 h-4 w-4" />

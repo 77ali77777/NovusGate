@@ -4,13 +4,15 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { api, useMe } from '@/api/client'
 import { roleLabelKey } from '@/lib/userMenu'
+import { useConfirm } from './Confirm'
 
 // useLogout asks for confirmation, revokes the session on the server and
 // leaves locally even if that fails.
 export const useLogout = () => {
   const { t } = useTranslation('layout')
-  return useCallback(() => {
-    if (!confirm(t('logoutConfirm'))) return
+  const ask = useConfirm()
+  return useCallback(async () => {
+    if (!(await ask(t('logoutConfirm')))) return
     api
       .logout()
       .catch(() => undefined)
@@ -19,7 +21,7 @@ export const useLogout = () => {
         localStorage.removeItem('auth_username')
         window.location.href = '/login'
       })
-  }, [t])
+  }, [t, ask])
 }
 
 // UserMenu: the signed-in user's name and role in the top bar, with

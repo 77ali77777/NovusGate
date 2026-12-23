@@ -111,7 +111,7 @@ Xətanı forma özü göstərirsə, `meta.inlineError: true` verin. Mətn üçü
 
 ## Vəziyyət
 
-Zustand store seçilmiş şəbəkəni, mobil menyunu və toast-ları saxlayır. `localStorage`-də (`novusgate-storage`) yalnız seçilmiş şəbəkə və theme sahəsi qalır. Server məlumatlarının yeri store yox, React Query-dir. Serverdə WebSocket marşrutu yoxdur; siyahıları React Query yeniləyir.
+Zustand store Cihazlar səhifəsinin göstərdiyi şəbəkəni (o səhifədə seçilir, yan paneldə yox), mobil menyunu və toast-ları saxlayır. `localStorage`-də (`novusgate-storage`) yalnız seçilmiş şəbəkə və theme sahəsi qalır. Server məlumatlarının yeri store yox, React Query-dir. Serverdə WebSocket marşrutu yoxdur; siyahıları React Query yeniləyir.
 
 ## Rollar
 

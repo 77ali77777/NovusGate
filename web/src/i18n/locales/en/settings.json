@@ -165,5 +165,11 @@
     },
     "maxNetworks": "Networks each user may create",
     "ownNetworks": "own networks, up to {{max}} each"
+  },
+  "tabs": {
+    "label": "Settings sections",
+    "account": "My account",
+    "users": "Users and roles",
+    "system": "System"
   }
 }

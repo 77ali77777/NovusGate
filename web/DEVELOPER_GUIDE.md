@@ -111,7 +111,7 @@ Set `meta.inlineError: true` when the form shows the error itself. Use `apiError
 
 ## State
 
-The Zustand store keeps the selected network, the mobile menu and the toasts. Only the selected network and the theme field are saved in `localStorage` (`novusgate-storage`). Server data belongs in React Query, not in the store. The server has no WebSocket route; React Query refreshes the lists.
+The Zustand store keeps the network the Devices page shows (chosen on that page, not in the sidebar), the mobile menu and the toasts. Only the selected network and the theme field are saved in `localStorage` (`novusgate-storage`). Server data belongs in React Query, not in the store. The server has no WebSocket route; React Query refreshes the lists.
 
 ## Roles
 

@@ -11,9 +11,6 @@
     "groups": "Groups",
     "server": "Server"
   },
-  "network": "Network",
-  "selectNetwork": "Select network...",
-  "cidr": "CIDR: {{cidr}}",
   "language": "Language",
   "logout": "Log Out",
   "logoutConfirm": "Are you sure you want to log out?",
@@ -47,5 +44,10 @@
     "developedBy": "Developed by",
     "github": "GitHub Config",
     "linkedin": "LinkedIn Profile"
+  },
+  "navGroup": {
+    "vpn": "VPN",
+    "security": "Security",
+    "system": "System"
   }
 }

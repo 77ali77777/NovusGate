@@ -79,5 +79,9 @@
     "title": "Page not found",
     "description": "The panel has no page at this address. The link may be mistyped or from another version.",
     "back": "Go to the overview"
+  },
+  "confirmDialog": {
+    "title": "Please confirm",
+    "typeToConfirm": "Type {{word}} to confirm"
   }
 }

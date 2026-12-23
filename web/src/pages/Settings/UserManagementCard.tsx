@@ -3,14 +3,17 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useCreateUser, useDeleteUser, useRoles, useSetUserRole, useUsers } from '@/api/client'
 import { apiErrorMessage } from '@/api/errors'
+import { useConfirm } from '@/components/Confirm'
 import { HelpTip } from '@/components/HelpTip'
 import { locale } from '@/i18n'
+import { useAppStore } from '@/store'
 import type { UserRole } from '@/types'
 
 const roles: UserRole[] = ['admin', 'operator', 'viewer']
 
 export const UserManagementCard: React.FC = () => {
   const { t } = useTranslation('settings')
+  const ask = useConfirm()
   const { data: users, isLoading } = useUsers()
   const createUser = useCreateUser()
   const deleteUser = useDeleteUser()
@@ -39,10 +42,12 @@ export const UserManagementCard: React.FC = () => {
 
   const handleDelete = async (id: string, username: string) => {
     if (username === 'admin') {
-      alert(t('users.cannotDeleteAdmin')) // Simple protection
+      useAppStore
+        .getState()
+        .addNotification({ type: 'warning', title: t('users.cannotDeleteAdmin') }) // Simple protection
       return
     }
-    if (confirm(t('users.deleteConfirm', { username }))) {
+    if (await ask(t('users.deleteConfirm', { username }), { danger: true })) {
       await deleteUser.mutateAsync(id)
     }
   }

@@ -32,7 +32,7 @@ Giriş 24 saat etibarlıdır. 15 dəqiqədə 10 səhv paroldan sonra server ünv
 |--------|------------|
 | **İcmal** | serverin vəziyyəti (CPU, yaddaş, disk, işləmə müddəti), şəbəkələr, müddəti bitən cihazlar |
 | **Şəbəkələr** | VPN şəbəkələri və hər birinin öz səhifəsi |
-| **Cihazlar** | seçilmiş şəbəkənin cihazları |
+| **Cihazlar** | bir şəbəkənin cihazları; şəbəkə səhifənin yuxarısında seçilir |
 | **Qruplar** | qaydalar və limitlər üçün qruplaşdırılmış cihazlar |
 | **Topologiya** | şəbəkələr və cihazlar şəkil kimi |
 | **Firewall** | serverin qorunması, şəbəkələr arası giriş, limitlər |
@@ -41,7 +41,9 @@ Giriş 24 saat etibarlıdır. 15 dəqiqədə 10 səhv paroldan sonra server ünv
 | **Server** | servislər, kernel parametrləri, yeniləmələr, yenidən başlatma (yalnız admin) |
 | **Parametrlər** | parol, sessiyalar, istifadəçilər, rollar, ehtiyat nüsxələr, bildirişlər, VPN parametrləri |
 
-Yalnız rolunuzun icazə verdiyi səhifələri görürsünüz.
+Menyu qruplara bölünüb: **İcmal**, sonra **VPN** (Şəbəkələr, Cihazlar, Qruplar, Topologiya), **Təhlükəsizlik** (Firewall, Fail2Ban) və **Sistem** (Server, Audit jurnalı, Parametrlər). Yalnız rolunuzun icazə verdiyi səhifələri görürsünüz.
+
+Səhifədə açdığınız tab ünvanda saxlanır (`?tab=…`): səhifəni yeniləyəndə həmin tabda qalırsınız və keçidi başqasına göndərə bilərsiniz.
 
 ## Şəbəkələr
 
@@ -88,7 +90,7 @@ Admin rejimi hər şəbəkə üçün **Dəyiş** düyməsi ilə seçir. Tək bir
 
 ### Cihaz əlavə etmək
 
-1. **Cihazlar** səhifəsini açın, yan menyuda şəbəkəni seçin və **Cihaz yarat** basın.
+1. **Cihazlar** səhifəsini açın, yuxarıdakı **Şəbəkə** sahəsində şəbəkəni seçin və **Cihaz yarat** basın. Şəbəkənin öz səhifəsində **Cihazlar → Cihaz yarat** eyni işi həmin şəbəkə üçün görür.
 2. **Cihazın adını** və **müddəti** seçin: həmişəlik, 1 saat, 1 gün, 1 həftə və ya tarix.
 3. **Yarat və konfiqurasiyanı yüklə** düyməsini basın. **Qoşul** pəncərəsi açılır.
 
@@ -114,13 +116,14 @@ Konfiqdə cihazın özəl açarı var. Fayl kimdədirsə, həmin cihaz kimi qoş
 
 ### Cihaz səhifəsi
 
-Cihazı basanda trafik tarixçəsini (24 saat, 7 və ya 30 gün), kvotanı, limitləri və bu əməliyyatları görürsünüz:
+Cihazı basanda onun şəbəkəsini, trafik tarixçəsini (24 saat, 7 və ya 30 gün), kvotanı, limitləri və bu əməliyyatları görürsünüz:
 
 | Əməliyyat | Məqsəd |
 |-----------|--------|
 | Cihazı redaktə et | ad, müddət, istəyə bağlı sistem məlumatı. Müddəti bitmiş cihaz uzadılandan sonra yenidən işləyir |
 | Konfiqi yüklə, QR kod, Linux skripti | cihazı yenidən qoşmaq |
 | Bağlantını bərpa et | itmiş bağlantıları serverə qaytarır |
+| Sil | cihazı silir; o dərhal ayrılır |
 | Yeni açar | konfiq sızanda. Köhnə konfiq dərhal dayanır; yenisini yükləyin. Qoşulduğunuz cihazın özündə işləmir |
 
 ### Cihaza konfiq nə vaxt yenidən lazımdır
@@ -161,7 +164,9 @@ Servislər və port yönləndirmə, **Canlı** (sayğaclar, rədd edilən ünvan
 
 > **Limitlər və Təkmil nftables mühərriki tələb edir.** Quraşdırmadan sonra server iptables işlədir. Orada limit profilləri yaratmaq olar, amma onlar tətbiq edilmir. Tab adminin nftables-i necə açacağını izah edir.
 
-nftables ilə dəyişiklik təsdiqlənməlidir: geri sayım bitməmiş **Dəyişikliyi təsdiqlə** basın, əks halda əvvəlki qaydalar qayıdır. Qayda öz bağlantınızı kəsərsə, bu sizi xilas edir.
+nftables ilə dəyişiklik təsdiqlənməlidir: geri sayım bitməmiş **Dəyişikliyi təsdiqlə** basın, əks halda əvvəlki qaydalar qayıdır. Qayda öz bağlantınızı kəsərsə, bu sizi xilas edir. Təsdiq zolağı hər səhifənin yuxarısında görünür və bütün firewall dəyişiklikləri üçün eynidir, Server qorunmasındakı **Port aç**, **IP-ni blokla** və **IP-yə icazə ver** üçün də.
+
+Server qorunmasındakı açıq portlar və ünvanlar ilə Təkmil tabındakı **Servislər** və **IP qaydaları** eyni siyahıdır; Təkmil formalarında bütün seçimlər var (port aralığı, mənbələr, interfeys, müddət).
 
 ## Fail2Ban
 
@@ -183,6 +188,8 @@ Hər dəyişiklik və hər giriş cəhdi vaxtı, istifadəçisi və ünvanı il�
 Hər dəyişiklik parolunuzu yenidən istəyir; təsdiq 5 dəqiqə qüvvədədir. Yenidən başlatma server qayıdana qədər bütün cihazları ayırır.
 
 ## Parametrlər
+
+Üç tab: **Hesabım** (parol, sessiyalar), **İstifadəçilər və rollar** və **Sistem** (ünvan hovuzu, server ünvanı, ehtiyat nüsxələr, bildirişlər). Son ikisi admin üçündür. Parol ən azı 8 simvol olmalıdır.
 
 ### İstifadəçilər və rollar (admin)
 

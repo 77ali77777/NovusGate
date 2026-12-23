@@ -1,6 +1,6 @@
 {
   "page": {
-    "title": "Firewall idarəetməsi",
+    "title": "Firewall",
     "description": "Host firewall qaydalarını və VPN şəbəkələri arasında trafikə nəzarəti idarə edin"
   },
   "tabs": {
@@ -63,11 +63,6 @@
     "chainPoliciesHint": "Hər iptables zənciri üçün standart əməliyyat",
     "rulesCount_one": "{{count}} qayda",
     "rulesCount_other": "{{count}} qayda",
-    "quickActions": "Sürətli əməliyyatlar",
-    "quickActionsHint": "Tez-tez istifadə olunan firewall əməliyyatları",
-    "openPortHint": "Gələn trafikə icazə ver",
-    "blockIpHint": "IP-dən gələn trafiki at (drop)",
-    "allowIpHint": "IP-dən gələn trafiki qəbul et",
     "serverTitle": "Server qorunması",
     "serverHint": "Serverin internetə açdığı portlar və blokladığı ünvanlar.",
     "openPortsCount_one": "{{count}} açıq port",

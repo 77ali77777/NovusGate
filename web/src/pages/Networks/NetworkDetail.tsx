@@ -1,7 +1,9 @@
+import { formatDistanceToNow } from 'date-fns'
 import {
   ArrowLeft,
   LayoutGrid,
   Network as NetworkIcon,
+  Plus,
   Server,
   Share2,
   Shield,
@@ -29,9 +31,10 @@ import { PageHeader } from '@/components/Layout'
 import { NetworkDNSStatus, NetworkInterfaceStatus } from '@/components/NetworkStatus'
 import { NetworkTunnel } from '@/components/Tunnel'
 import { Badge, Button, Card, Input } from '@/components/ui'
-import { formatDateTime } from '@/i18n'
+import { useTabParam } from '@/components/useTabParam'
+import { dateFnsLocale, formatDateTime } from '@/i18n'
 import { matrixReason } from '@/lib/matrixReason'
-import { networkLabel } from '@/lib/networkDisplay'
+import { networkLabel, networkLabelById } from '@/lib/networkDisplay'
 import {
   deviceMemberships,
   groupsInNetwork,
@@ -132,7 +135,8 @@ const NetworkOwnerForm = ({ id, current }: { id: string; current: string | null 
   )
 }
 
-type NetworkTab = 'overview' | 'devices' | 'access' | 'groups' | 'topology'
+const NETWORK_TABS = ['overview', 'devices', 'access', 'groups', 'topology'] as const
+type NetworkTab = (typeof NETWORK_TABS)[number]
 
 // Kpi is one number of the network's summary row.
 const Kpi = ({
@@ -164,6 +168,7 @@ export const NetworkDetailPage = () => {
   const { data: networks = [] } = useNetworks()
   // Only what the role may see is asked for (custom roles).
   const canRules = useAllowed('vpn_rules', 'view')
+  const canDevices = useAllowed('devices', 'edit')
   const canGroups = useAllowed('groups', 'view')
   const canLimits = useAllowed('limits', 'view')
   const isAdmin = useCan('admin')
@@ -171,7 +176,7 @@ export const NetworkDetailPage = () => {
   const { data: rules = [] } = useVPNFirewallRules(canRules)
   const groups = (useGroups(canGroups).data?.groups ?? []).filter((g) => g !== null)
   const profiles = (useLimits(canLimits).data?.profiles ?? []).filter((p) => p !== null)
-  const [tab, setTab] = useState<NetworkTab>('overview')
+  const [tab, setTab] = useTabParam(NETWORK_TABS, 'overview')
 
   if (isLoading)
     return <p className="text-sm text-gray-500 dark:text-gray-400">{t('common:state.loading')}</p>
@@ -193,9 +198,17 @@ export const NetworkDetailPage = () => {
   const top = topTraffic(nodes, 5)
   const attention = kpi.outdated + kpi.expiringSoon + kpi.expired
 
-  // endName: how a rule end reads (names come with the rule).
-  const endName = (type: string, net?: string, node?: string, group?: string, ip?: string) =>
-    (type === 'network' && net) ||
+  // endName: how a rule end reads (names come with the rule; a network
+  // shows the name the panel uses everywhere, e.g. "Admin VPN").
+  const endName = (
+    type: string,
+    net?: string,
+    node?: string,
+    group?: string,
+    ip?: string,
+    netId?: string | null
+  ) =>
+    (type === 'network' && net && networkLabelById(networks, netId, net, t)) ||
     (type === 'node' && node) ||
     (type === 'group' && group) ||
     (type === 'custom' && ip) ||
@@ -357,6 +370,25 @@ export const NetworkDetailPage = () => {
 
       {tab === 'devices' && (
         <Card padding="none">
+          {/* The Devices page has the full list (edit, delete, config) and
+              the create form; these links open it on this network. */}
+          <div className="flex flex-wrap items-center justify-end gap-3 border-b border-gray-200 p-3 dark:border-gray-700">
+            <Link
+              to={`/nodes?network=${network.id}`}
+              className="text-sm text-blue-600 hover:underline dark:text-blue-400"
+            >
+              {t('page.devices.manage')} →
+            </Link>
+            {canDevices && (
+              <Link
+                to={`/nodes?network=${network.id}&create=1`}
+                className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
+              >
+                <Plus className="h-4 w-4" />
+                {t('page.devices.create')}
+              </Link>
+            )}
+          </div>
           {nodes.length === 0 ? (
             <p className="p-6 text-sm text-gray-500 dark:text-gray-400">{t('detail.noPeers')}</p>
           ) : (
@@ -402,10 +434,21 @@ export const NetworkDetailPage = () => {
                             </p>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-xs text-gray-500 dark:text-gray-400">
+                        {/* Relative, as in the device list; the exact time is the tooltip. */}
+                        <td
+                          className="whitespace-nowrap px-4 py-3 text-xs text-gray-500 dark:text-gray-400"
+                          title={
+                            n.last_seen && !n.last_seen.startsWith('0001')
+                              ? formatDateTime(n.last_seen)
+                              : undefined
+                          }
+                        >
                           {n.last_seen && !n.last_seen.startsWith('0001')
-                            ? formatDateTime(n.last_seen)
-                            : '—'}
+                            ? formatDistanceToNow(new Date(n.last_seen), {
+                                addSuffix: true,
+                                locale: dateFnsLocale(),
+                              })
+                            : t('nodes:fields.never')}
                         </td>
                         <td className="px-4 py-3 text-xs">
                           ↓ {formatBytes(n.transfer_rx ?? 0)}
@@ -511,7 +554,8 @@ export const NetworkDetailPage = () => {
                           r.source_network_name,
                           r.source_node_name,
                           r.source_group_name,
-                          r.source_ip
+                          r.source_ip,
+                          r.source_network_id
                         )}{' '}
                         {r.bidirectional ? '⇄' : '→'}{' '}
                         {endName(
@@ -519,7 +563,8 @@ export const NetworkDetailPage = () => {
                           r.dest_network_name,
                           r.dest_node_name,
                           r.dest_group_name,
-                          r.dest_ip
+                          r.dest_ip,
+                          r.dest_network_id
                         )}
                         {r.protocol !== 'all' &&
                           ` · ${r.protocol.toUpperCase()}${r.port ? ` ${r.port}` : ''}`}

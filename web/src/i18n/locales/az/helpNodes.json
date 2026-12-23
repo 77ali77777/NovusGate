@@ -65,6 +65,11 @@
       "what": "Yalnız seçilmiş qrupa aid cihazları göstərir.",
       "who": "Çox cihazı qruplara bölən operatorlar.",
       "effect": "Yalnız bu siyahıda görünəni dəyişir; serverdə heç nə saxlanmır və dəyişmir. Qruplar Qruplar səhifəsində idarə olunur."
+    },
+    "networkFilter": {
+      "what": "Bu səhifənin hansı VPN şəbəkəsinin cihazlarını göstərəcəyini seçir.",
+      "who": "Birdən çox şəbəkəsi olan operatorlar.",
+      "effect": "Yalnız bu siyahıda görünəni dəyişir; yeni cihaz forması bu şəbəkə ilə açılır. Seçim yalnız bu brauzerdə saxlanır; serverdə heç nə dəyişmir."
     }
   },
   "tunnel": {

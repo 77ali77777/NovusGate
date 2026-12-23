@@ -14,6 +14,7 @@ import {
   useVPNSettings,
 } from '@/api/client'
 import { apiErrorMessage } from '@/api/errors'
+import { useConfirm } from '@/components/Confirm'
 import { HelpTip } from '@/components/HelpTip'
 import { PageHeader } from '@/components/Layout'
 import { NetworkInterfaceStatus } from '@/components/NetworkStatus'
@@ -26,6 +27,7 @@ import type { CreateNetworkForm } from '@/types'
 
 export const Networks = () => {
   const { t } = useTranslation('networks')
+  const ask = useConfirm()
   // Networks are changed by operators and admins (P9a).
   const canEdit = useAllowed('networks', 'edit')
   // A role limited to listed networks cannot create or delete networks; one
@@ -68,7 +70,8 @@ export const Networks = () => {
   }
 
   const handleDelete = async (id: string, name: string) => {
-    if (confirm(t('deleteConfirm', { name }))) {
+    // Deleting a network cuts off every device in it: its name is typed first.
+    if (await ask(t('deleteConfirm', { name }), { danger: true, typed: name })) {
       try {
         await deleteMutation.mutateAsync(id)
       } catch (error) {

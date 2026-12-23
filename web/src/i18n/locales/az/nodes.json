@@ -21,8 +21,9 @@
     "description": "VPN şəbəkələrinizə qoşulan cihazları idarə edin",
     "createPeer": "Cihaz yarat",
     "noNetwork": {
-      "title": "Şəbəkə seçilməyib",
-      "description": "Cihazlara baxmaq üçün yan paneldən şəbəkə seçin"
+      "title": "Hələ şəbəkə yoxdur",
+      "description": "Cihazlar VPN şəbəkəsinə qoşulur. Əvvəlcə şəbəkə yaradın, sonra ona cihaz əlavə edin.",
+      "action": "Şəbəkələrə keç"
     },
     "adminWarning": {
       "title": "Admin şəbəkəsi üzrə təhlükəsizlik xəbərdarlığı",
@@ -49,7 +50,8 @@
     },
     "groupFilter": "Qrup",
     "allGroups": "Bütün qruplar",
-    "adminInstallConfig": "Quraşdırmada verilən admin-vpn.conf yalnız Admin VPN-i görür. Digər şəbəkələrə də çatmaq üçün burada özünüzə cihaz yaradın və onun konfiqini işlədin: o, bütün şəbəkələri marşrutlayır və yeni şəbəkə əlavə olunanda “konfiq köhnədir” deyə xəbər verir. Hara çata biləcəyini Firewall → Şəbəkələr arası bölməsindəki qaydalar həll edir (qayda icazə verməyənə qədər şəbəkələr ayrıdır)."
+    "adminInstallConfig": "Quraşdırmada verilən admin-vpn.conf yalnız Admin VPN-i görür. Digər şəbəkələrə də çatmaq üçün burada özünüzə cihaz yaradın və onun konfiqini işlədin: o, bütün şəbəkələri marşrutlayır və yeni şəbəkə əlavə olunanda “konfiq köhnədir” deyə xəbər verir. Hara çata biləcəyini Firewall → Şəbəkələr arası bölməsindəki qaydalar həll edir (qayda icazə verməyənə qədər şəbəkələr ayrıdır).",
+    "networkFilter": "Şəbəkə"
   },
   "detail": {
     "notFound": {
@@ -82,7 +84,9 @@
     "downloadFailed": "Konfiqurasiyanı yükləmək alınmadı",
     "syncFailed": "Bağlantını bərpa etmək alınmadı",
     "synced": "Bağlantılar yoxlanıldı",
-    "syncResult": "Yenidən əlavə edildi: {{added}}; əlavə edilmədi (müddəti bitmiş, deaktiv və ya artıq qoşulu): {{skipped}}."
+    "syncResult": "Yenidən əlavə edildi: {{added}}; əlavə edilmədi (müddəti bitmiş, deaktiv və ya artıq qoşulu): {{skipped}}.",
+    "inNetwork": "Şəbəkə:",
+    "deleteConfirm": "\"{{name}}\" cihazı silinsin? O dərhal ayrılır və konfiqi işləməz olur. Bu geri qaytarılmır."
   },
   "create": {
     "title": "Yeni cihaz yarat",

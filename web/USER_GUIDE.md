@@ -32,7 +32,7 @@ A login is valid for 24 hours. After 10 wrong passwords in 15 minutes the server
 |------|----------------|
 | **Overview** | server status (CPU, memory, disk, uptime), networks, expired devices |
 | **Networks** | VPN networks and a page for each |
-| **Devices** | the devices of the selected network |
+| **Devices** | the devices of one network; choose it at the top of the page |
 | **Groups** | devices grouped for rules and limits |
 | **Topology** | networks and devices as a picture |
 | **Firewall** | protection of the server, access between networks, limits |
@@ -41,7 +41,9 @@ A login is valid for 24 hours. After 10 wrong passwords in 15 minutes the server
 | **Server** | services, kernel settings, updates, reboot (admins only) |
 | **Settings** | password, sessions, users, roles, backups, notifications, VPN settings |
 
-You see only the pages your role allows.
+The menu is grouped: **Overview**, then **VPN** (Networks, Devices, Groups, Topology), **Security** (Firewall, Fail2Ban) and **System** (Server, Audit log, Settings). You see only the pages your role allows.
+
+The tab you open on a page is kept in the address (`?tab=…`): a reload stays on it, and you can send the link to someone.
 
 ## Networks
 
@@ -88,7 +90,7 @@ An admin sets it per network with **Change**. One device can differ from its net
 
 ### Adding a device
 
-1. Open **Devices**, choose the network in the sidebar and click **Create device**.
+1. Open **Devices**, choose the network in the **Network** field at the top and click **Create device**. From a network's page, **Devices → Create device** does the same for that network.
 2. Enter the **device name** and the **expiration**: forever, 1 hour, 1 day, 1 week or a date.
 3. Click **Create & Download Config**. The **Connect** window opens.
 
@@ -114,13 +116,14 @@ A config contains the device's private key. Whoever has the file can connect as 
 
 ### The device page
 
-Click a device to see its traffic history (24 hours, 7 or 30 days), quota and limits, and these actions:
+Click a device to see its network, traffic history (24 hours, 7 or 30 days), quota and limits, and these actions:
 
 | Action | Purpose |
 |--------|---------|
 | Edit device | name, expiration, optional system information. An expired device works again after you extend it |
 | Download config, QR code, Linux script | connect it once more |
 | Restore connection | puts lost connections back on the server |
+| Delete | removes the device; it is disconnected at once |
 | New key | after a leaked config. The old config stops at once; download the new one. It does not work for the device you are connected through |
 
 ### When a device needs its config again
@@ -161,7 +164,9 @@ Services and port forwarding, **Live** (counters, refused addresses), **History*
 
 > **Limits and Advanced need the nftables engine.** After an installation the server uses iptables. There you can create limit profiles, but they are not enforced. The tab explains how an admin turns nftables on.
 
-With nftables a change must be confirmed: **Confirm change** within the countdown, otherwise the previous rules come back. This saves you if a rule cuts your own connection.
+With nftables a change must be confirmed: **Confirm change** within the countdown, otherwise the previous rules come back. This saves you if a rule cuts your own connection. The confirm bar shows at the top of every page, and it is the same for every firewall change, also for **Open Port**, **Block IP** and **Allow IP** on Server protection.
+
+The open ports and addresses of Server protection and the **Services** and **IP rules** of Advanced are one list; the Advanced forms have every option (port range, sources, interface, expiry).
 
 ## Fail2Ban
 
@@ -183,6 +188,8 @@ Every change and every login attempt, with time, user and address. Entries are k
 Every change asks for your password again; that lasts 5 minutes. A reboot disconnects all devices until the server is back.
 
 ## Settings
+
+Three tabs: **My account** (password, sessions), **Users and roles** and **System** (address pool, server address, backups, notifications). The last two are for admins. A password must be at least 8 characters.
 
 ### Users and roles (admins)
 

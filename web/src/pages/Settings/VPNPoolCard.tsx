@@ -2,6 +2,7 @@ import { Route } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSetVPNSettings, useVPNSettings } from '@/api/client'
+import { useConfirm } from '@/components/Confirm'
 import { HelpTip } from '@/components/HelpTip'
 import { Button, Card } from '@/components/ui'
 
@@ -10,6 +11,7 @@ import { Button, Card } from '@/components/ui'
 // config; changing the pool itself means every device downloads once more.
 export const VPNPoolCard = () => {
   const { t } = useTranslation('settings')
+  const ask = useConfirm()
   const { data } = useVPNSettings()
   const save = useSetVPNSettings()
   const [pool, setPool] = useState('')
@@ -18,10 +20,10 @@ export const VPNPoolCard = () => {
   }, [data?.pool])
   const changed = !!data && pool.trim() !== data.pool
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!changed) return
-    if (!confirm(t('vpnPool.confirm', { pool: pool.trim() }))) return
+    if (!(await ask(t('vpnPool.confirm', { pool: pool.trim() }), { danger: true }))) return
     save.mutate(pool.trim())
   }
 

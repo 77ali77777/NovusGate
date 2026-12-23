@@ -1,4 +1,4 @@
-import { Ban, CheckCircle, Download, Globe, Lock, Plus, RefreshCw } from 'lucide-react'
+import { Ban, CheckCircle, Globe, Lock, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Badge, Button, Card } from '@/components/ui'
 import type { ChainInfo, FirewallRule } from '@/types'
@@ -22,8 +22,6 @@ interface ServerTabProps {
   onUnblock: (chain: string, lineNumber: number) => void
   onDeleteRule: (chain: string, lineNumber: number, isProtected: boolean) => void
   deleteLoading: boolean
-  onExport: () => void
-  onRefresh: () => void
 }
 
 // ServerTab: protection of the server itself (host firewall): open ports,
@@ -49,28 +47,6 @@ export const ServerTab = (p: ServerTabProps) => {
                 </Button>
               </>
             )}
-          </div>
-          <div className="flex items-center gap-2">
-            {p.isAdmin && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={p.onExport}
-                title={t('actions.exportRules')}
-                aria-label={t('actions.exportRules')}
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            )}
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={p.onRefresh}
-              title={t('common:actions.refresh')}
-              aria-label={t('common:actions.refresh')}
-            >
-              <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            </Button>
           </div>
         </div>
       </Card>

@@ -1,6 +1,7 @@
 import { KeyRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useDeleteSession, useSessions } from '@/api/client'
+import { useConfirm } from '@/components/Confirm'
 import { Badge, Button, Card } from '@/components/ui'
 import { formatDateTime } from '@/i18n'
 
@@ -8,6 +9,7 @@ import { formatDateTime } from '@/i18n'
 // ended. Ending your own logs you out.
 export const SessionsCard = () => {
   const { t } = useTranslation('settings')
+  const ask = useConfirm()
   const { data, isLoading } = useSessions()
   const end = useDeleteSession()
   const sessions = data?.sessions ?? []
@@ -45,11 +47,11 @@ export const SessionsCard = () => {
                 variant="ghost"
                 size="sm"
                 loading={end.isPending && end.variables === s.id}
-                onClick={() => {
+                onClick={async () => {
                   const msg = s.current
                     ? t('sessions.endOwnConfirm')
                     : t('sessions.endConfirm', { username: s.username })
-                  if (confirm(msg)) end.mutate(s.id)
+                  if (await ask(msg, { danger: true })) end.mutate(s.id)
                 }}
               >
                 {t('sessions.end')}

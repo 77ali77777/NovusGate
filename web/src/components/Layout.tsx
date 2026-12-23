@@ -1,12 +1,12 @@
 import { clsx } from 'clsx'
 import {
   Activity,
-  ChevronDown,
   ClipboardList,
   Flame,
   GitFork,
   HardDrive,
   LogOut,
+  type LucideIcon,
   Menu,
   Network,
   Server,
@@ -16,12 +16,11 @@ import {
   X,
 } from 'lucide-react'
 import type React from 'react'
-import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Outlet, useLocation } from 'react-router-dom'
-import { useMe, useNetworks } from '@/api/client'
+import { useMe } from '@/api/client'
 import { LANGUAGES, setLanguage } from '@/i18n'
-import { networkLabel } from '@/lib/networkDisplay'
+import { NAV_GROUPS, navActive } from '@/lib/navigation'
 import { navVisible } from '@/lib/roles'
 import { useAppStore, useSidebarOpen } from '@/store'
 import { Branding } from './Branding'
@@ -31,49 +30,30 @@ import { Toaster } from './Toaster'
 import { FirewallPendingNotice } from './Tunnel'
 import { UserMenu, useLogout } from './UserMenu'
 
-interface NavItem {
-  labelKey: string // layout:nav.*
-  href: string
-  icon: React.ReactNode
+// One icon per menu entry (the entries and their groups are in lib/navigation).
+const NAV_ICONS: Record<string, LucideIcon> = {
+  '/dashboard': Activity,
+  '/networks': Network,
+  '/nodes': Server,
+  '/groups': Users,
+  '/topology': GitFork,
+  '/firewall': Flame,
+  '/fail2ban': Shield,
+  '/server': HardDrive,
+  '/audit': ClipboardList,
+  '/settings': Settings,
 }
-
-const navigation: NavItem[] = [
-  { labelKey: 'nav.overview', href: '/dashboard', icon: <Activity className="w-5 h-5" /> },
-  { labelKey: 'nav.networks', href: '/networks', icon: <Network className="w-5 h-5" /> },
-  { labelKey: 'nav.nodes', href: '/nodes', icon: <Server className="w-5 h-5" /> },
-  { labelKey: 'nav.topology', href: '/topology', icon: <GitFork className="w-5 h-5" /> },
-  { labelKey: 'nav.groups', href: '/groups', icon: <Users className="w-5 h-5" /> },
-  { labelKey: 'nav.firewall', href: '/firewall', icon: <Flame className="w-5 h-5" /> },
-  { labelKey: 'nav.fail2ban', href: '/fail2ban', icon: <Shield className="w-5 h-5" /> },
-  { labelKey: 'nav.audit', href: '/audit', icon: <ClipboardList className="w-5 h-5" /> },
-  {
-    labelKey: 'nav.server',
-    href: '/server',
-    icon: <HardDrive className="w-5 h-5" />,
-  },
-  { labelKey: 'nav.settings', href: '/settings', icon: <Settings className="w-5 h-5" /> },
-]
 
 export const Layout = () => {
   const { t, i18n } = useTranslation('layout')
   const location = useLocation()
   const sidebarOpen = useSidebarOpen()
-  const { toggleSidebar, setSidebarOpen, currentNetworkId, setCurrentNetworkId } = useAppStore()
-  const { data: networks } = useNetworks()
+  const { toggleSidebar, setSidebarOpen } = useAppStore()
   // Entries the role cannot see are hidden (roles); the API refuses them anyway.
   const { data: me } = useMe()
   const logout = useLogout()
   // The mobile drawer closes once a page is chosen; on lg it is always shown.
   const closeDrawer = () => setSidebarOpen(false)
-
-  // Auto-select first network if none selected
-  useEffect(() => {
-    if (!currentNetworkId && networks && networks.length > 0) {
-      setCurrentNetworkId(networks[0].id)
-    }
-  }, [currentNetworkId, networks, setCurrentNetworkId])
-
-  const currentNetwork = networks?.find((n) => n.id === currentNetworkId)
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -113,62 +93,42 @@ export const Layout = () => {
           </button>
         </div>
 
-        {/* Network selector */}
-        <div className="p-4 border-b dark:border-gray-700">
-          <label
-            htmlFor="layout-network-select"
-            className="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1"
-          >
-            {t('network')}
-            <HelpTip k="helpGeneral:layout.network" />
-          </label>
-          <div className="relative">
-            <select
-              data-help="helpGeneral:layout.network"
-              id="layout-network-select"
-              value={currentNetworkId || ''}
-              onChange={(e) => setCurrentNetworkId(e.target.value || null)}
-              className="w-full appearance-none bg-gray-100 dark:bg-gray-700 rounded-lg px-3 py-2 pr-8 text-sm text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">{t('selectNetwork')}</option>
-              {networks?.map((network) => (
-                <option key={network.id} value={network.id}>
-                  {networkLabel(network, t).name}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 dark:text-gray-400 pointer-events-none" />
-          </div>
-          {currentNetwork && (
-            <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
-              {t('cidr', { cidr: currentNetwork.cidr })}
-            </p>
-          )}
-        </div>
-
         {/* Navigation */}
-        <nav className="p-4 space-y-1 flex-1 overflow-y-auto">
-          {navigation
-            .filter((item) => navVisible(me, item.href))
-            .map((item) => {
-              const isActive = location.pathname === item.href
-              return (
-                <Link
-                  key={item.href}
-                  to={item.href}
-                  onClick={closeDrawer}
-                  className={clsx(
-                    'flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors',
-                    isActive
-                      ? 'bg-blue-50 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400'
-                      : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
-                  )}
-                >
-                  {item.icon}
-                  {t(item.labelKey)}
-                </Link>
-              )
-            })}
+        <nav className="p-4 space-y-4 flex-1 overflow-y-auto">
+          {NAV_GROUPS.map((group) => {
+            const items = group.items.filter((item) => navVisible(me, item.href))
+            if (items.length === 0) return null
+            return (
+              <div key={group.labelKey ?? 'top'} className="space-y-1">
+                {group.labelKey && (
+                  <p className="px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
+                    {t(group.labelKey)}
+                  </p>
+                )}
+                {items.map((item) => {
+                  const isActive = navActive(location.pathname, item.href)
+                  const Icon = NAV_ICONS[item.href]
+                  return (
+                    <Link
+                      key={item.href}
+                      to={item.href}
+                      onClick={closeDrawer}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={clsx(
+                        'flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors',
+                        isActive
+                          ? 'bg-blue-50 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400'
+                          : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                      )}
+                    >
+                      <Icon className="w-5 h-5" />
+                      {t(item.labelKey)}
+                    </Link>
+                  )
+                })}
+              </div>
+            )
+          })}
         </nav>
 
         {/* Footer Actions */}
@@ -268,7 +228,10 @@ export const Layout = () => {
               after a minute: the confirm bar shows on every page, so it is
               not missed after going elsewhere. */}
           <FirewallPendingNotice className="mb-6" />
-          <ErrorBoundary key={location.key}>
+          {/* Keyed by the page, not by every navigation: a new page clears a
+              crash screen, while a tab or filter in the address (?tab=) must
+              not rebuild the page and lose what was typed or chosen. */}
+          <ErrorBoundary key={location.pathname}>
             <Outlet />
           </ErrorBoundary>
         </main>

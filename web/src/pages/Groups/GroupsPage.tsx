@@ -11,6 +11,7 @@ import {
   useSetGroupMembers,
   useUpdateGroup,
 } from '@/api/client'
+import { useConfirm } from '@/components/Confirm'
 import { HelpTip } from '@/components/HelpTip'
 import { PageHeader } from '@/components/Layout'
 import { Badge, Button, Card, EmptyState, Input, Modal } from '@/components/ui'
@@ -20,6 +21,7 @@ import type { NodeGroup } from '@/types'
 // as a source or destination (P9a). Changing members re-applies those rules.
 export const GroupsPage = () => {
   const { t } = useTranslation('groups')
+  const ask = useConfirm()
   const { data, isLoading, isError } = useGroups()
   const canEdit = useAllowed('groups', 'edit')
   const deleteGroup = useDeleteGroup()
@@ -27,8 +29,8 @@ export const GroupsPage = () => {
   const [membersOf, setMembersOf] = useState<NodeGroup | null>(null)
   const groups = (data?.groups ?? []).filter((g): g is NodeGroup => g !== null)
 
-  const handleDelete = (g: NodeGroup) => {
-    if (confirm(t('deleteConfirm', { name: g.name }))) deleteGroup.mutate(g.id)
+  const handleDelete = async (g: NodeGroup) => {
+    if (await ask(t('deleteConfirm', { name: g.name }), { danger: true })) deleteGroup.mutate(g.id)
   }
 
   return (
@@ -72,7 +74,9 @@ export const GroupsPage = () => {
                     ) : (
                       (g.members ?? []).map((m) => (
                         <Badge key={m.node_id}>
-                          {m.name} <span className="font-mono">{m.virtual_ip}</span>
+                          {m.name}
+                          {/* The badge is a flex row: a plain space between the two is dropped. */}
+                          <span className="ml-1.5 font-mono">{m.virtual_ip}</span>
                         </Badge>
                       ))
                     )}

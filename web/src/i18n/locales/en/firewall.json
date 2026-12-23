@@ -1,6 +1,6 @@
 {
   "page": {
-    "title": "Firewall Management",
+    "title": "Firewall",
     "description": "Manage host firewall rules and VPN network traffic control"
   },
   "tabs": {
@@ -63,11 +63,6 @@
     "chainPoliciesHint": "Default action for each iptables chain",
     "rulesCount_one": "{{count}} rule",
     "rulesCount_other": "{{count}} rules",
-    "quickActions": "Quick Actions",
-    "quickActionsHint": "Common firewall operations",
-    "openPortHint": "Allow incoming traffic",
-    "blockIpHint": "Drop traffic from IP",
-    "allowIpHint": "Accept traffic from IP",
     "serverTitle": "Server protection",
     "serverHint": "Ports the server opens to the internet and addresses it blocks.",
     "openPortsCount_one": "{{count}} open port",

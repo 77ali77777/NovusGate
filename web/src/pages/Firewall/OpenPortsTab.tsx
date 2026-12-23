@@ -2,6 +2,7 @@ import { AlertTriangle, Globe, Lock, XCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useCan } from '@/api/client'
 import { Badge, Button, Card } from '@/components/ui'
+import { useAppStore } from '@/store'
 import type { FirewallRule } from '@/types'
 
 interface OpenPortsTabProps {
@@ -25,7 +26,7 @@ export const OpenPortsTab = ({ openPorts, onClosePort, closeLoading }: OpenPorts
   const handleClosePortClick = (rule: FirewallRule) => {
     const port = parsePort(rule.port)
     if (port === 0) {
-      alert(t('alerts.invalidPort'))
+      useAppStore.getState().addNotification({ type: 'warning', title: t('alerts.invalidPort') })
       return
     }
     // Ensure protocol is lowercase and valid for close port operation

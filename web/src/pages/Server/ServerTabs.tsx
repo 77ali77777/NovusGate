@@ -13,6 +13,7 @@ import {
   useUpgradeJob,
 } from '@/api/client'
 import { apiErrorMessage } from '@/api/errors'
+import { useConfirm } from '@/components/Confirm'
 import { HelpTip } from '@/components/HelpTip'
 import { Badge, Button, Card, Input, Select } from '@/components/ui'
 import { dateFnsLocale } from '@/i18n'
@@ -56,6 +57,7 @@ const Loading = ({
 // ServicesTab: docker, fail2ban and the wg-quick units, with restart.
 export const ServicesTab = ({ step }: { step: Step }) => {
   const { t } = useTranslation('server')
+  const ask = useConfirm()
   const { data, isLoading, isError, error } = useServerServices()
   const restart = useServerChange<void>('toasts:failedToRestartService', 'toasts:serviceRestarted')
   const [restarting, setRestarting] = useState('')
@@ -75,8 +77,11 @@ export const ServicesTab = ({ step }: { step: Step }) => {
                 variant="secondary"
                 loading={restart.isPending && restarting === s.name}
                 disabled={restart.isPending}
-                onClick={() => {
-                  if (!confirm(t('services.restartConfirm', { name: s.name }))) return
+                onClick={async () => {
+                  if (
+                    !(await ask(t('services.restartConfirm', { name: s.name }), { danger: true }))
+                  )
+                    return
                   setRestarting(s.name)
                   restart.mutate(() => step(() => api.restartServerService(s.name)))
                 }}

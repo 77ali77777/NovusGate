@@ -25,6 +25,10 @@ Changes since 0.7.0, made in October 2026.
 - Real interface status of each network (Running or Down with the reason) and a **Restart** button.
 
 ### Changed
+- The menu is grouped (VPN, Security, System) and a network's or device's page keeps its menu entry highlighted. The network selector left the sidebar: the Devices page has its own Network field, and a network's page links to its devices and to "Create device".
+- The open tab of a page is kept in the address (`?tab=`): a reload stays on it and the link can be shared. Server, Fail2Ban and Settings use the same tab strip as the other pages; Settings has three tabs instead of eight cards on one page.
+- "Are you sure?" questions use the panel's own dialog instead of the browser's; deleting a network asks for its name. The device page shows its network, has Delete, and Back returns to where you came from.
+- Firewall: every change in the panel waits for "Confirm change", also Open Port, Block IP and Allow IP on Server protection (API calls without `?confirm=true` still apply at once). The duplicate quick actions and the full tunnel section of Advanced are gone; tunnel mode is set on the network and on the device.
 - New screenshots of the panel and NovusGate Center in the README, with demo data.
 - WireGuard tools run on the host instead of inside the container.
 - NovusGate Center uses the colours of the web panel.

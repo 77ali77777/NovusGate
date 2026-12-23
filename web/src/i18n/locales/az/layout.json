@@ -11,9 +11,6 @@
     "groups": "Qruplar",
     "server": "Server"
   },
-  "network": "Şəbəkə",
-  "selectNetwork": "Şəbəkə seçin...",
-  "cidr": "CIDR: {{cidr}}",
   "language": "Dil",
   "logout": "Çıxış",
   "logoutConfirm": "Çıxmaq istədiyinizə əminsiniz?",
@@ -47,5 +44,10 @@
     "developedBy": "Hazırlayan",
     "github": "GitHub profili",
     "linkedin": "LinkedIn profili"
+  },
+  "navGroup": {
+    "vpn": "VPN",
+    "security": "Təhlükəsizlik",
+    "system": "Sistem"
   }
 }

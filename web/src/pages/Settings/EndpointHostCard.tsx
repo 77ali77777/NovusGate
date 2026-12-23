@@ -2,6 +2,7 @@ import { Globe } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSetEndpointHost, useVPNSettings } from '@/api/client'
+import { useConfirm } from '@/components/Confirm'
 import { HelpTip } from '@/components/HelpTip'
 import { Button, Card } from '@/components/ui'
 
@@ -10,6 +11,7 @@ import { Button, Card } from '@/components/ui'
 // empty keeps the server's IP address.
 export const EndpointHostCard = () => {
   const { t } = useTranslation('settings')
+  const ask = useConfirm()
   const { data } = useVPNSettings()
   const save = useSetEndpointHost()
   const [host, setHost] = useState('')
@@ -18,10 +20,10 @@ export const EndpointHostCard = () => {
   }, [data])
   const changed = !!data && host.trim().toLowerCase() !== data.endpoint_host
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!changed) return
-    if (!confirm(t('endpointHost.confirm'))) return
+    if (!(await ask(t('endpointHost.confirm'), { danger: true }))) return
     save.mutate(host.trim())
   }
 

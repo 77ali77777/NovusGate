@@ -165,5 +165,11 @@
     },
     "maxNetworks": "Hər istifadəçinin yarada biləcəyi şəbəkə sayı",
     "ownNetworks": "öz şəbəkələri, hər biri ən çox {{max}}"
+  },
+  "tabs": {
+    "label": "Parametr bölmələri",
+    "account": "Hesabım",
+    "users": "İstifadəçilər və rollar",
+    "system": "Sistem"
   }
 }

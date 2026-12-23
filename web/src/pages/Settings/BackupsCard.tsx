@@ -2,6 +2,7 @@ import { Archive, Download, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { api, useBackups, useCreateBackup, useDeleteBackup } from '@/api/client'
 import { apiErrorMessage } from '@/api/errors'
+import { useConfirm } from '@/components/Confirm'
 import { Button, Card } from '@/components/ui'
 import { formatDateTime } from '@/i18n'
 import { useAppStore } from '@/store'
@@ -16,6 +17,7 @@ const formatSize = (bytes: number) => {
 // WireGuard configs; it holds private keys. Restore is manual (docs).
 export const BackupsCard = () => {
   const { t } = useTranslation('settings')
+  const ask = useConfirm()
   const { data, isLoading } = useBackups()
   const create = useCreateBackup()
   const remove = useDeleteBackup()
@@ -78,8 +80,9 @@ export const BackupsCard = () => {
                   variant="ghost"
                   size="sm"
                   aria-label={t('backups.deleteLabel', { name: b.name })}
-                  onClick={() => {
-                    if (confirm(t('backups.deleteConfirm', { name: b.name }))) remove.mutate(b.name)
+                  onClick={async () => {
+                    if (await ask(t('backups.deleteConfirm', { name: b.name }), { danger: true }))
+                      remove.mutate(b.name)
                   }}
                 >
                   <Trash2 className="h-4 w-4 text-red-600" />
