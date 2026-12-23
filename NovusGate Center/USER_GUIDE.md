@@ -42,7 +42,8 @@ The Center keeps the SSH passwords and private keys of your servers in `NovusGat
 
 - **First start:** the page asks you to set a master password (at least 10 characters). Servers saved by an older Center are encrypted with it at that moment.
 - **Every later start:** the page asks for it. Until then nothing about the servers is shown and no connection is made. The key is kept in memory only, so a restart of the Center or of your computer locks it again.
-- **🔒 Lock** (bottom left) locks the Center without stopping it. Jobs that already run go on.
+- **🔒 Lock** (bottom left) locks the Center without stopping it. Open terminals are closed; jobs that already run go on.
+- **⏱️ Auto-lock** (bottom left): the Center locks itself after 15 minutes without activity, also when the page is closed. Click it to choose 5, 15, 30 minutes, 1 hour or Never. Moving in the page, a change you make and typing in the terminal count as activity; the page's own refresh does not. A running job (install, update ...) keeps the Center open until it ends. The lock can come up to 20 seconds later than the time you chose.
 - **🔑 Master password** (bottom left) changes it: the current password, then the new one twice.
 - **After 5 wrong passwords** you wait 30 seconds before the next try.
 
@@ -215,7 +216,7 @@ docker compose logs -f control-plane
 ## Security Checklist
 
 1. Keep the Center on your own computer and do not publish port 3017. Started with `npm start` it listens on this computer only. With Docker, write the port in `docker-compose.yml` as `"127.0.0.1:3017:3017"`, otherwise other computers in your network can open it. It answers only to `localhost`; another name must be listed in `CENTER_HOSTS`.
-2. Choose a master password that you do not use elsewhere, and click **🔒 Lock** when you leave the computer.
+2. Choose a master password that you do not use elsewhere, click **🔒 Lock** when you leave the computer, and keep **Auto-lock** on.
 3. Protect the `NovusGate Center/data/` folder: the SSH credentials in it are encrypted, the job logs are not.
 4. After you add a server, compare the SSH host key on its page with `ssh-keygen -lf` on the server. Never click **Forget host key** for a server you did not reinstall.
 5. Keep `admin-vpn.conf` safe. It opens the way to the panel.

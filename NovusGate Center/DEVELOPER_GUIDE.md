@@ -20,6 +20,7 @@ NovusGate Center/
 ├── server.js              # Express routes, Socket.IO terminal
 ├── lib/
 │   ├── archive.js         # packs server/ and web/ (tar)
+│   ├── autolock.js        # locks the Center after a time without activity
 │   ├── hostkey.js         # SSH host key: remembered at first use, checked later
 │   ├── joblog.js          # full output of each job in data/jobs/
 │   ├── jobs.js            # one long job per server
@@ -81,10 +82,12 @@ Every `/api` request and the terminal's WebSocket handshake must come from the C
 |--------|------|---------|
 | GET | `/api/health` | Center's version and state |
 | GET | `/api/center/status` | is the running copy out of date |
-| GET | `/api/vault` | `state`: `setup` (no master password yet), `locked` or `unlocked`; `minLength` |
+| GET | `/api/vault` | `state`: `setup` (no master password yet), `locked` or `unlocked`; `minLength`, `autoLockMinutes`, `locksIn` (seconds, `null` when it will not lock), `lockedBy` (`idle` or `user` while locked) |
 | POST | `/api/vault/setup` | `{ password }`: the first master password; encrypts plain secrets of an older `servers.json` |
 | POST | `/api/vault/unlock` | `{ password }`; 401 `wrong_password`, 429 `too_many_attempts` after 5 wrong ones (30 s) |
-| POST | `/api/vault/lock` | forget the key |
+| POST | `/api/vault/lock` | forget the key and end the terminal sessions |
+| POST | `/api/vault/activity` | the page reports a person at work: the auto-lock time starts again |
+| POST | `/api/vault/autolock` | `{ minutes }`: whole minutes 1 to 1440, 0 for never (unlocked only); kept in `servers.json` under `settings` |
 | POST | `/api/vault/password` | `{ current, next }`: change it; every secret is encrypted again |
 | POST | `/api/vault/reset` | `{ confirm: "DELETE" }`, only while locked: removes every server and its job logs |
 | GET, POST | `/api/servers` | list, add |
@@ -182,6 +185,7 @@ A server has no edit route: host and port stay as added, so a remembered key alw
 - A sealed secret is an object, a plain one a string, so a password that looks like ciphertext is still a password.
 - `store.load()` returns readable secrets when unlocked and throws when locked. `update` and `updateServer` work on the file as it is (sealed), so a job that ends after a lock still records its result. A plain secret is never written: without the key the write is refused.
 - While not unlocked, every `/api/servers...` route answers 423 (`setup_required` or `locked`) and the terminal refuses to start. `/api/health`, `/api/center/status` and `/api/vault...` stay open.
+- Auto-lock (`lib/autolock.js`) runs on the server and checks every 5 seconds. Activity is: `POST /api/vault/activity` (the page sends it every 20 seconds when the mouse, keys, wheel or touch were used), any request under `/api/servers` that is not a GET, and terminal input. The page's 10-second refresh is a GET and does not count; `scroll` is not reported, because the refresh of a scrolled dashboard produces it. A running job (`jobs.anyRunning()`) keeps the Center open and the full time starts when it ends. `lockCenter` forgets the key and disconnects every terminal socket.
 - Tests that start the real Center use `test/center.js`: a copy in a temp folder with its own `data/`, never the real one.
 
 ## Security Notes

@@ -27,6 +27,7 @@ const { connect: connectSSH, sshConfig, sshError, setHostKeyStore, ptyWindow, up
 const { validateJoinScript, normalizeScript, joinCommand } = require('./lib/join');
 const { centerStale } = require('./lib/selfcheck');
 const { createAttemptLimiter, MIN_LENGTH: MASTER_PASSWORD_MIN } = require('./lib/vault');
+const { createAutoLock, validMinutes, DEFAULT_MINUTES } = require('./lib/autolock');
 
 const app = express();
 // The Center answers only to the names it is opened by (localhost, or the
@@ -138,6 +139,49 @@ function execSSH(conn, command) {
 const vaultState = () => store.state();
 const unlockAttempts = createAttemptLimiter();
 
+// Auto-lock (lib/autolock.js): minutes without activity, 0 for never.
+function autoLockMinutes() {
+  const saved = store.settings().autoLockMinutes;
+  return validMinutes(saved) ? saved : DEFAULT_MINUTES;
+}
+// Why the Center is locked: "idle" when it locked itself, so the page can say so.
+let lockedBy = null;
+
+// lockCenter forgets the key and ends the open terminals: a terminal is a
+// root shell, it must not outlive the lock. Jobs that run go on (they hold
+// their connection already and record their result without the key).
+function lockCenter(reason) {
+  store.lock();
+  lockedBy = reason;
+  for (const socket of io.sockets.sockets.values()) {
+    socket.emit('output', '\r\nThe Center was locked: this session is closed.\r\n');
+    socket.disconnect(true);
+  }
+}
+
+const autoLock = createAutoLock({
+  minutes: autoLockMinutes,
+  unlocked: () => vaultState() === 'unlocked',
+  busy: () => jobs.anyRunning(),
+  lock: () => {
+    console.log(`Locked after ${autoLockMinutes()} min without activity.`);
+    lockCenter('idle');
+  },
+});
+
+// vaultInfo is what the page needs to know about the lock.
+function vaultInfo() {
+  const state = vaultState();
+  const left = autoLock.remaining();
+  return {
+    state,
+    minLength: MASTER_PASSWORD_MIN,
+    autoLockMinutes: autoLockMinutes(),
+    locksIn: left === null ? null : Math.ceil(left / 1000), // seconds
+    lockedBy: state === 'locked' ? lockedBy : null,
+  };
+}
+
 // vaultFail answers for an error of the vault routes: the store's own
 // refusals keep their message and code, anything else is a server error.
 function vaultFail(res, err) {
@@ -157,7 +201,7 @@ function tooManyAttempts(res) {
 
 // GET /api/vault - what the page must ask for
 app.get('/api/vault', (req, res) => {
-  res.json({ state: vaultState(), minLength: MASTER_PASSWORD_MIN });
+  res.json(vaultInfo());
 });
 
 // POST /api/vault/setup - the first master password; encrypts the secrets
@@ -165,7 +209,8 @@ app.get('/api/vault', (req, res) => {
 app.post('/api/vault/setup', async (req, res) => {
   try {
     await store.setup(req.body && req.body.password);
-    res.json({ state: vaultState() });
+    autoLock.touch();
+    res.json(vaultInfo());
   } catch (err) {
     vaultFail(res, err);
   }
@@ -177,7 +222,9 @@ app.post('/api/vault/unlock', async (req, res) => {
   try {
     if (await store.unlock(req.body && req.body.password)) {
       unlockAttempts.reset();
-      return res.json({ state: vaultState() });
+      lockedBy = null;
+      autoLock.touch();
+      return res.json(vaultInfo());
     }
     unlockAttempts.fail();
     res.status(401).json({ error: 'Wrong master password', code: 'wrong_password' });
@@ -186,12 +233,32 @@ app.post('/api/vault/unlock', async (req, res) => {
   }
 });
 
-// POST /api/vault/lock - forget the key; the page asks for the password again.
-// Jobs that run go on: they hold their connection already.
+// POST /api/vault/lock - forget the key and end the terminals; the page asks
+// for the password again. Jobs that run go on.
 app.post('/api/vault/lock', (req, res) => {
   if (vaultState() === 'setup') return res.status(409).json({ error: 'No master password is set yet', code: 'setup_required' });
-  store.lock();
-  res.json({ state: vaultState() });
+  lockCenter('user');
+  res.json(vaultInfo());
+});
+
+// POST /api/vault/activity - the page reports that a person uses it; the
+// time until the auto-lock starts again.
+app.post('/api/vault/activity', (req, res) => {
+  if (vaultState() === 'unlocked') autoLock.touch();
+  res.json(vaultInfo());
+});
+
+// POST /api/vault/autolock - { minutes }: lock after so many minutes
+// without activity; 0 for never (unlocked only).
+app.post('/api/vault/autolock', (req, res) => {
+  if (vaultState() !== 'unlocked') return res.status(423).json({ error: 'Unlock the Center first', code: 'locked' });
+  const minutes = req.body && req.body.minutes;
+  if (!validMinutes(minutes)) {
+    return res.status(400).json({ error: 'Give whole minutes from 1 to 1440, or 0 for never', code: 'invalid_minutes' });
+  }
+  store.setSettings({ autoLockMinutes: minutes });
+  autoLock.touch();
+  res.json(vaultInfo());
 });
 
 // POST /api/vault/password - change the master password (unlocked only)
@@ -202,7 +269,8 @@ app.post('/api/vault/password', async (req, res) => {
   try {
     if (await store.changePassword(current, next)) {
       unlockAttempts.reset();
-      return res.json({ state: vaultState() });
+      autoLock.touch();
+      return res.json(vaultInfo());
     }
     unlockAttempts.fail();
     res.status(401).json({ error: 'The current master password is wrong', code: 'wrong_password' });
@@ -227,13 +295,17 @@ app.post('/api/vault/reset', (req, res) => {
     }
   }
   unlockAttempts.reset();
-  res.json({ state: vaultState() });
+  lockedBy = null;
+  res.json(vaultInfo());
 });
 
 // Everything about the saved servers (their SSH secrets, job logs, the
 // routes that connect to them) waits for the master password.
 app.use('/api/servers', (req, res, next) => {
   const state = vaultState();
+  // A change sent to the API is a person at work; the page's own refresh
+  // (GET) is not.
+  if (state === 'unlocked' && req.method !== 'GET') autoLock.touch();
   if (state === 'unlocked') return next();
   if (state === 'setup') return res.status(423).json({ error: 'Set a master password first', code: 'setup_required' });
   res.status(423).json({ error: 'The Center is locked: enter the master password', code: 'locked' });
@@ -1107,6 +1179,7 @@ io.on('connection', (socket) => {
 
   // Data from Client -> Server
   socket.on('input', (data) => {
+    autoLock.touch(); // typing in the terminal is activity
     if (stream) {
       stream.write(data);
     }
@@ -1143,4 +1216,5 @@ server.listen(PORT, HOST, () => {
   const state = vaultState();
   if (state === 'setup') console.log('No master password yet: open the page and set one.');
   else console.log('Locked: open the page and enter the master password.');
+  autoLock.start();
 });

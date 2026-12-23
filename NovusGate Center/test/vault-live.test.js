@@ -157,3 +157,60 @@ test('the Center encrypts a servers.json from before the vault', { skip: needsDe
   const list = (await center.call('GET', '/api/servers')).body;
   assert.deepStrictEqual(list.map((s) => [s.id, s.name, s.host]), [['old1', 'Old', '192.0.2.9']]);
 });
+
+// The auto-lock through the real Center: the setting, what counts as
+// activity, and what a lock closes. The waiting itself is tested with a
+// moved clock in autolock.test.js.
+test('the auto-lock setting and the activity report', { skip: needsDependencies }, async (t) => {
+  const center = await startCenterCopy(t);
+  const info = async () => (await center.call('GET', '/api/vault')).body;
+
+  // Nothing to lock before a master password exists.
+  assert.deepStrictEqual(await info(), { state: 'setup', minLength: 10, autoLockMinutes: 15, locksIn: null, lockedBy: null });
+  assert.strictEqual((await center.call('POST', '/api/vault/autolock', { minutes: 5 })).status, 423);
+
+  const set = await center.setup();
+  assert.strictEqual(set.body.state, 'unlocked');
+  assert.strictEqual(set.body.locksIn, 15 * 60);
+
+  for (const bad of [-1, 2.5, 1441, '5', null]) {
+    const res = await center.call('POST', '/api/vault/autolock', { minutes: bad });
+    assert.strictEqual(res.status, 400, `minutes ${bad}`);
+    assert.strictEqual(res.body.code, 'invalid_minutes');
+  }
+  const saved = await center.call('POST', '/api/vault/autolock', { minutes: 5 });
+  assert.strictEqual(saved.status, 200);
+  assert.strictEqual(saved.body.autoLockMinutes, 5);
+  assert.strictEqual(saved.body.locksIn, 5 * 60);
+  assert.strictEqual(JSON.parse(center.file()).settings.autoLockMinutes, 5);
+
+  // Time passes: the page's own refresh (GET) does not start it again...
+  await new Promise((done) => setTimeout(done, 2100));
+  await center.call('GET', '/api/servers');
+  const waited = (await info()).locksIn;
+  assert.ok(waited <= 298 && waited >= 290, `locksIn ${waited}`);
+  // ...a person in the page does, and so does a change sent to the API.
+  assert.strictEqual((await center.call('POST', '/api/vault/activity', {})).body.locksIn, 300);
+  await new Promise((done) => setTimeout(done, 1100));
+  assert.ok((await info()).locksIn <= 299);
+  await center.call('DELETE', '/api/servers/no-such-server/hostkey');
+  assert.strictEqual((await info()).locksIn, 300);
+
+  // Never.
+  assert.strictEqual((await center.call('POST', '/api/vault/autolock', { minutes: 0 })).body.locksIn, null);
+  await center.call('POST', '/api/vault/autolock', { minutes: 5 });
+
+  // Locked: no countdown, the setting stays and cannot be changed, and an
+  // activity report does not unlock anything.
+  await center.call('POST', '/api/vault/lock', {});
+  assert.deepStrictEqual(await info(), { state: 'locked', minLength: 10, autoLockMinutes: 5, locksIn: null, lockedBy: 'user' });
+  assert.strictEqual((await center.call('POST', '/api/vault/activity', {})).body.state, 'locked');
+  assert.strictEqual((await center.call('POST', '/api/vault/autolock', { minutes: 60 })).status, 423);
+
+  // The setting survives a restart; unlocking starts the full time.
+  await center.restart();
+  assert.strictEqual((await info()).autoLockMinutes, 5);
+  const opened = await center.call('POST', '/api/vault/unlock', { password: MASTER_PASSWORD });
+  assert.strictEqual(opened.body.locksIn, 300);
+  assert.strictEqual(opened.body.lockedBy, null);
+});

@@ -44,7 +44,8 @@ Center serverlərinizin SSH parollarını və özəl açarlarını `NovusGate Ce
 
 - **İlk başlanğıc:** səhifə master parol qoymağı istəyir (ən azı 10 simvol). Köhnə Center-in saxladığı serverlər həmin anda bu parolla şifrələnir.
 - **Sonrakı hər başlanğıc:** səhifə onu soruşur. O vaxta qədər serverlər haqqında heç nə göstərilmir və heç bir qoşulma edilmir. Açar yalnız yaddaşda saxlanılır, ona görə Center-in və ya kompüterin yenidən başlaması onu yenidən kilidləyir.
-- **🔒 Lock** (aşağıda solda) Center-i dayandırmadan kilidləyir. Artıq gedən işlər davam edir.
+- **🔒 Lock** (aşağıda solda) Center-i dayandırmadan kilidləyir. Açıq terminallar bağlanır; artıq gedən işlər davam edir.
+- **⏱️ Auto-lock** (aşağıda solda): Center 15 dəqiqə fəaliyyət olmadıqda özü kilidlənir, səhifə bağlı olsa da. Üstünə basıb 5, 15, 30 dəqiqə, 1 saat və ya Never (heç vaxt) seçin. Səhifədə hərəkət, etdiyiniz dəyişiklik və terminalda yazmaq fəaliyyət sayılır; səhifənin öz yenilənməsi sayılmır. Gedən iş (install, update ...) bitənə qədər Center-i açıq saxlayır. Kilid seçdiyiniz vaxtdan 20 saniyəyə qədər gec gələ bilər.
 - **🔑 Master password** (aşağıda solda) parolu dəyişir: cari parol, sonra iki dəfə yenisi.
 - **5 səhv paroldan sonra** növbəti cəhddən əvvəl 30 saniyə gözləyirsiniz.
 
@@ -217,7 +218,7 @@ docker compose logs -f control-plane
 ## Təhlükəsizlik Siyahısı
 
 1. Center-i öz kompüterinizdə saxlayın və 3017 portunu xaricə açmayın. `npm start` ilə o yalnız bu kompüterdə dinləyir. Docker ilə `docker-compose.yml`-də portu `"127.0.0.1:3017:3017"` kimi yazın, əks halda şəbəkənizdəki başqa kompüterlər onu aça bilər. O yalnız `localhost` adına cavab verir; başqa ad `CENTER_HOSTS`-da göstərilməlidir.
-2. Başqa yerdə işlətmədiyiniz master parol seçin və kompüterdən uzaqlaşanda **🔒 Lock** basın.
+2. Başqa yerdə işlətmədiyiniz master parol seçin, kompüterdən uzaqlaşanda **🔒 Lock** basın və **Auto-lock**-u açıq saxlayın.
 3. `NovusGate Center/data/` qovluğunu qoruyun: oradakı SSH məlumatları şifrələnib, iş logları isə yox.
 4. Server əlavə etdikdən sonra onun səhifəsindəki SSH host açarını serverdəki `ssh-keygen -lf` nəticəsi ilə müqayisə edin. Yenidən quraşdırmadığınız server üçün **Forget host key** düyməsini heç vaxt basmayın.
 5. `admin-vpn.conf` faylını təhlükəsiz saxlayın. O, panelə yol açır.

@@ -147,7 +147,16 @@ function createStore(file) {
     return ids;
   }
 
-  return { load, update, updateServer, state, setup, unlock, lock, changePassword, reset };
+  // settings are the Center's own options (nothing secret); they can be
+  // read while locked.
+  const settings = () => read().settings || {};
+  function setSettings(patch) {
+    update((data) => {
+      data.settings = { ...data.settings, ...patch };
+    });
+  }
+
+  return { load, update, updateServer, state, setup, unlock, lock, changePassword, reset, settings, setSettings };
 }
 
 module.exports = { createStore };

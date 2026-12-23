@@ -486,7 +486,9 @@
     .vault-text { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px; line-height: 1.5; }
     .vault-text b { color: var(--text); }
     .vault-error { color: var(--danger); font-size: 0.85rem; min-height: 1.2em; }
-    .vault-tools { display: none; gap: 8px; justify-content: center; margin-bottom: 12px; }
+    .vault-tools { display: none; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 12px; }
+    .vault-link { flex-basis: 100%; background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: 0.75rem; text-decoration: underline; text-underline-offset: 2px; }
+    .vault-link:hover, .vault-link:focus-visible { color: var(--accent); }
     .vault-tools .btn { padding: 4px 10px; font-size: 0.75rem; }
     .modal-actions {
       display: flex;
@@ -787,6 +789,7 @@
         <div class="vault-tools" id="vaultTools">
           <button type="button" class="btn" onclick="lockCenter()" title="Lock the Center: the master password is asked again">🔒 Lock</button>
           <button type="button" class="btn" onclick="showChangeMasterPassword()" title="Change the master password that protects the saved SSH passwords and keys">🔑 Master password</button>
+          <button type="button" class="vault-link" id="autoLockInfo" onclick="showAutoLock()" title="The Center locks itself after this time without activity. Click to change it.">⏱️ Auto-lock</button>
         </div>
         <p>NovusGate Center <span id="appVersion"></span></p>
         <p>Developed by <a href="https://github.com/Ali7Zeynalli" target="_blank">Ali Zeynalli</a></p>
@@ -1155,6 +1158,30 @@
     </div>
   </div>
 
+  <!-- Auto-lock: minutes without activity -->
+  <div class="modal" id="autoLockModal">
+    <div class="modal-content">
+      <h2 class="modal-title">⏱️ Auto-lock</h2>
+      <form id="autoLockForm">
+        <div class="form-group">
+          <label for="autoLockMinutes">Lock after no activity for <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> How long the Center stays unlocked while nobody uses it. After that it locks itself and asks for the master password again.</span><span><b>Who needs it:</b> Everyone: an unlocked Center left open on a computer gives whoever sits down at it your servers.</span><span><b>If you change it:</b> A shorter time is safer, a longer one asks less often. Moving in the page, a change you make and typing in the terminal count as use; the page&#x27;s own refresh does not. A running job (install, update ...) keeps the Center open until it ends. Open terminals are closed by the lock. Never switches it off.</span></span></label>
+          <select id="autoLockMinutes">
+            <option value="5">5 minutes</option>
+            <option value="15">15 minutes</option>
+            <option value="30">30 minutes</option>
+            <option value="60">1 hour</option>
+            <option value="0">Never</option>
+          </select>
+        </div>
+        <div class="vault-error" id="autoLockError" role="alert"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn" onclick="closeModal('autoLockModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="autoLockSubmit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- The vault: master password. The last modal, so it lies above the
        others; it cannot be closed without the password. -->
   <div class="modal" id="vaultModal">
@@ -1182,6 +1209,7 @@
       <div id="vaultLocked" hidden>
         <form id="vaultUnlockForm">
           <h2 class="modal-title">🔒 NovusGate Center is locked</h2>
+          <p class="vault-text" id="vaultIdleNote" hidden></p>
           <p class="vault-text">Enter the master password to open the saved servers.</p>
           <div class="form-group">
             <label for="vaultPassword">Master password <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> The master password you set for this Center.</span><span><b>Who needs it:</b> Everyone, after every start of the Center and after Lock.</span><span><b>If you change it:</b> A right password opens the saved servers until the Center stops or you lock it. After 5 wrong passwords you wait 30 seconds before the next try.</span></span></label>
@@ -1356,6 +1384,11 @@
 
             socket.on('output', (data) => {
                 term.write(data);
+            });
+
+            // The Center ended the session (it was locked): ask for the password.
+            socket.on('disconnect', (reason) => {
+                if (reason === 'io server disconnect') checkVault();
             });
         }
 
@@ -2951,6 +2984,7 @@
     // Center what it needs ("setup", "locked" or "unlocked") and shows the
     // matching form above everything else until the Center is unlocked.
     let vaultState = null;
+    let vaultInfo = {}; // the last answer of /api/vault
     let masterPasswordMin = 10;
 
     // A request refused with 423 while the page thinks the Center is open:
@@ -2974,7 +3008,9 @@
         return;
       }
       vaultState = info.state;
+      vaultInfo = info;
       if (info.minLength) masterPasswordMin = info.minLength;
+      renderAutoLockInfo();
       document.getElementById('vaultTools').style.display = vaultState === 'unlocked' ? 'flex' : 'none';
       if (vaultState === 'unlocked') {
         document.getElementById('vaultModal').classList.remove('active');
@@ -2985,6 +3021,7 @@
       if (pollingInterval) clearInterval(pollingInterval);
       if (document.getElementById('terminalModal').classList.contains('active')) closeTerminal();
       closeModal('masterPasswordModal');
+      closeModal('autoLockModal');
       closeModal('addServerModal');
       selectedServer = null;
       servers = [];
@@ -3000,6 +3037,10 @@
       document.getElementById('vaultSetupForm').hidden = !setup;
       document.getElementById('vaultLocked').hidden = setup;
       document.getElementById('vaultResetForm').hidden = true;
+      // The Center locked itself: say why the password is asked again.
+      const idleNote = document.getElementById('vaultIdleNote');
+      idleNote.hidden = vaultInfo.lockedBy !== 'idle';
+      idleNote.textContent = `Locked after ${autoLockLabel(vaultInfo.autoLockMinutes)} without activity.`;
       for (const id of ['vaultNew', 'vaultNewRepeat', 'vaultPassword', 'vaultResetConfirm']) document.getElementById(id).value = '';
       for (const id of ['vaultSetupError', 'vaultUnlockError', 'vaultResetError']) document.getElementById(id).textContent = '';
       document.getElementById('vaultModal').classList.add('active');
@@ -3092,6 +3133,57 @@
       if (await sendVault('/api/vault/password', { current, next }, 'masterPasswordError', 'masterPasswordSubmit')) {
         closeModal('masterPasswordModal');
         alert('The master password was changed.');
+      }
+    });
+
+    // ---- Auto-lock (lib/autolock.js on the server): the Center locks itself
+    // after a time without activity. The page tells the Center when a person
+    // uses it, and asks now and then whether it is still unlocked.
+    const autoLockLabel = (minutes) => {
+      if (!(minutes > 0)) return 'never';
+      if (minutes % 60 === 0) return minutes === 60 ? '1 hour' : `${minutes / 60} hours`;
+      return `${minutes} min`;
+    };
+
+    function renderAutoLockInfo() {
+      document.getElementById('autoLockInfo').textContent = `⏱️ Auto-lock: ${autoLockLabel(vaultInfo.autoLockMinutes)}`;
+    }
+
+    // Only what a person does: "scroll" is left out, because the refresh of
+    // a scrolled dashboard produces it by itself every 10 seconds.
+    let userActive = false;
+    for (const type of ['mousemove', 'keydown', 'click', 'wheel', 'touchstart']) {
+      document.addEventListener(type, () => { userActive = true; }, { passive: true, capture: true });
+    }
+    setInterval(async () => {
+      if (vaultState !== 'unlocked') return;
+      try {
+        const res = userActive ? await postJSON('/api/vault/activity', {}) : await fetch('/api/vault');
+        userActive = false;
+        const info = await res.json();
+        if (info.state !== 'unlocked') await checkVault();
+        else vaultInfo = info;
+      } catch (err) {
+        console.error('Lock state not read:', err);
+      }
+    }, 20000);
+
+    function showAutoLock() {
+      const select = document.getElementById('autoLockMinutes');
+      const value = String(vaultInfo.autoLockMinutes);
+      // A value set outside the page (the API takes any whole minutes) is shown too.
+      if (![...select.options].some((o) => o.value === value)) select.add(new Option(autoLockLabel(vaultInfo.autoLockMinutes), value));
+      select.value = value;
+      document.getElementById('autoLockError').textContent = '';
+      document.getElementById('autoLockModal').classList.add('active');
+    }
+
+    document.getElementById('autoLockForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const minutes = Number(document.getElementById('autoLockMinutes').value);
+      if (await sendVault('/api/vault/autolock', { minutes }, 'autoLockError', 'autoLockSubmit')) {
+        closeModal('autoLockModal');
+        await checkVault();
       }
     });
 

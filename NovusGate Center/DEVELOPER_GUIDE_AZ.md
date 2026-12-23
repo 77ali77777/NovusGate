@@ -20,6 +20,7 @@ NovusGate Center/
 ├── server.js              # Express marşrutları, Socket.IO terminalı
 ├── lib/
 │   ├── archive.js         # server/ və web/-i arxivləyir (tar)
+│   ├── autolock.js        # fəaliyyət olmadıqda Center-i kilidləyir
 │   ├── hostkey.js         # SSH host açarı: ilk qoşulmada yadda saxlanılır, sonra yoxlanılır
 │   ├── joblog.js          # hər işin tam çıxışı, data/jobs/
 │   ├── jobs.js            # hər serverdə bir uzun iş
@@ -81,10 +82,12 @@ Bütün `/api` sorğuları və terminalın WebSocket handshake-i Center-in öz o
 |-------|-----|--------|
 | GET | `/api/health` | Center-in versiyası və vəziyyəti |
 | GET | `/api/center/status` | işləyən nüsxə köhnədirmi |
-| GET | `/api/vault` | `state`: `setup` (hələ master parol yoxdur), `locked` və ya `unlocked`; `minLength` |
+| GET | `/api/vault` | `state`: `setup` (hələ master parol yoxdur), `locked` və ya `unlocked`; `minLength`, `autoLockMinutes`, `locksIn` (saniyə; kilidlənməyəcəksə `null`), `lockedBy` (kilidli halda `idle` və ya `user`) |
 | POST | `/api/vault/setup` | `{ password }`: ilk master parol; köhnə `servers.json`-dakı açıq sirləri şifrələyir |
 | POST | `/api/vault/unlock` | `{ password }`; 401 `wrong_password`, 5 səhvdən sonra 429 `too_many_attempts` (30 s) |
-| POST | `/api/vault/lock` | açarı unutmaq |
+| POST | `/api/vault/lock` | açarı unutmaq və terminal sessiyalarını bağlamaq |
+| POST | `/api/vault/activity` | səhifə insanın işlədiyini bildirir: avtomatik kilid vaxtı yenidən başlayır |
+| POST | `/api/vault/autolock` | `{ minutes }`: tam dəqiqə, 1–1440, heç vaxt üçün 0 (yalnız açıq halda); `servers.json`-da `settings` altında saxlanılır |
 | POST | `/api/vault/password` | `{ current, next }`: dəyişmək; hər sirr yenidən şifrələnir |
 | POST | `/api/vault/reset` | `{ confirm: "DELETE" }`, yalnız kilidli halda: bütün serverləri və iş loglarını silir |
 | GET, POST | `/api/servers` | siyahı, əlavə etmə |
@@ -182,6 +185,7 @@ Serverin redaktə marşrutu yoxdur: host və port əlavə edildiyi kimi qalır, 
 - Şifrələnmiş sirr obyektdir, açıq sirr sətirdir, ona görə şifrəli mətnə oxşayan parol yenə də paroldur.
 - `store.load()` açıq halda oxuna bilən sirləri qaytarır, kilidli halda xəta atır. `update` və `updateServer` faylla olduğu kimi (şifrəli) işləyir, ona görə kiliddən sonra bitən iş nəticəsini yenə yazır. Açıq sirr heç vaxt yazılmır: açar yoxdursa yazma rədd edilir.
 - Açıq olmayan halda hər `/api/servers...` marşrutu 423 qaytarır (`setup_required` və ya `locked`), terminal isə başlamır. `/api/health`, `/api/center/status` və `/api/vault...` açıq qalır.
+- Avtomatik kilid (`lib/autolock.js`) serverdə işləyir və hər 5 saniyədə yoxlayır. Fəaliyyət: `POST /api/vault/activity` (siçan, klaviatura, təkər və ya toxunuş işlədilibsə səhifə onu hər 20 saniyədə göndərir), `/api/servers` altında GET olmayan hər sorğu və terminala yazı. Səhifənin 10 saniyəlik yenilənməsi GET-dir və sayılmır; `scroll` bildirilmir, çünki sürüşdürülmüş panelin yenilənməsi onu özü yaradır. Gedən iş (`jobs.anyRunning()`) Center-i açıq saxlayır və tam vaxt iş bitəndə başlayır. `lockCenter` açarı unudur və bütün terminal soketlərini ayırır.
 - Real Center-i işə salan testlər `test/center.js`-dən istifadə edir: müvəqqəti qovluqda, öz `data/`-sı olan surət; əsl qovluğa toxunulmur.
 
 ## Təhlükəsizlik Qeydləri
