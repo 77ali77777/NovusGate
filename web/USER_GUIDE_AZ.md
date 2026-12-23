@@ -23,10 +23,10 @@ Giriş 24 saat etibarlıdır. 15 dəqiqədə 10 səhv paroldan sonra server ünv
 
 ### İlk addımlar
 
-1. Parolunuzu dəyişin: **Parametrlər → Parolu dəyiş**.
+1. Parolunuzu dəyişin: **Parametrlər → Hesabım → Parolu dəyiş**.
 2. Cihazlara konfiq paylamazdan əvvəl **Parametrlər**-də **VPN ünvan hovuzunu** və **server ünvanını** seçin.
 3. Şəbəkə, sonra ilk cihazı yaradın.
-4. Ehtiyat nüsxə alın: **Parametrlər → Ehtiyat nüsxələr → İndi ehtiyat nüsxə al**.
+4. Ehtiyat nüsxə alın: **Parametrlər → Sistem → Ehtiyat nüsxələr → İndi ehtiyat nüsxə al**.
 
 ## Menyu
 

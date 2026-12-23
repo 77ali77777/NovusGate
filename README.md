@@ -108,8 +108,10 @@ You run it. You control it. Your network — your rules.
 
 **Administration and security**
 - **Roles** — Admin, Operator, Viewer, plus **custom roles**: hidden / view / change per section, on every network, on chosen networks, or only on the networks the user creates (with a limit).
+- **Two-step login** — a code from an authenticator app (Google Authenticator, Microsoft Authenticator, Authy …) after the password, ten one-time recovery codes, an admin reset for a lost phone, and a setting that requires it of every user. Passwords have at least 8 characters.
 - **Sessions** — a sign-in lasts 24 hours; view and end active sessions; failed sign-ins are rate-limited.
 - **Audit log** — changes made through the API and sign-in attempts.
+- **Built-in help** — a **?** on every field, and one on every page and tab that says what it is for, what it does, its rules and how to use it.
 - **Server page** (admin only, asks for the password again) — services (docker, fail2ban, WireGuard), host network, kernel settings (undone after 90 seconds unless kept), host name, time zone/NTP, package upgrades and reboot.
 - **Backups** (made by hand with one button) and **Telegram notifications**.
 - **Panel in two languages** (English / Azerbaijani) and **a "?" beside every field** explaining what it is, who needs it and what changing it does.
@@ -285,9 +287,9 @@ curl -sk -o /dev/null -w '%{http_code}\n' https://10.99.0.1:3007
 
 ### After installation
 - Create more VPN networks and add devices (QR, `.conf`, Linux script).
-- **Settings → Users**: give everyone the role they need (Admin / Operator / Viewer, or your own from **Settings → Roles**).
+- **Settings → Users and roles**: give everyone the role they need (Admin / Operator / Viewer, or your own from **Settings → Users and roles → Roles**).
 - Everyone who opens the panel needs a device on the **Admin VPN**: the panel does not answer on the other networks.
-- Set up Telegram notifications. Take backups with **Settings → Backups → Backup now** (there is no schedule) and keep a copy of the server's `.env`: the backup does not contain it, and restoring needs its master key.
+- Set up Telegram notifications. Take backups with **Settings → System → Backups → Backup now** (there is no schedule) and keep a copy of the server's `.env`: the backup does not contain it, and restoring needs its master key.
 - To join another Linux server as a node: panel → Devices → Connect → Linux → Generate install script; then Center → **Join VPN** (it refuses to run on the hub itself, where it would replace the hub's `wg0`).
 
 ### nftables firewall engine (for limits, quota, Advanced tab)
@@ -311,7 +313,7 @@ The right order:
 
 Center → **Update**: updates the code and keeps `.env`, the database and the VPN configs; a backup is taken first (`/var/backups/novusgate/`) and the previous version is restored automatically if the update fails. Database migrations run by themselves when the control plane starts. New images are built while the old containers keep running; the panel is down only for the few seconds of the swap. If nothing changed, Update stops ("up to date").
 
-**Upgrading from an old version:** roles did not exist before, so all existing users become **Admin** — check the roles under Settings → Users after the upgrade.
+**Upgrading from an old version:** roles did not exist before, so all existing users become **Admin** — check the roles under Settings → Users and roles after the upgrade.
 
 ---
 
@@ -354,7 +356,7 @@ A device downloads its config once. None of these needs a new config on any devi
 - a new network (configs route the whole address pool);
 - VPN rules between your networks, groups, limits, quota, expiry (only the hub decides);
 - other DNS servers for a network (devices use the hub as DNS, the hub forwards);
-- a new server IP — when **Settings → Server address (domain)** is set, only the DNS record changes.
+- a new server IP — when **Settings → System → Server address (domain)** is set, only the DNS record changes.
 
 A new config is needed only when:
 - the tunnel mode (split ↔ full), the address pool or the server domain changes;
@@ -383,7 +385,7 @@ The device list then shows **"Config outdated"**.
 | **Admin** | Everything |
 | **Operator** | Networks, devices, groups and VPN rules; no users or host firewall |
 | **Viewer** | Read only |
-| **Custom** (Settings → Roles) | Hidden / Can view / Can change for each section |
+| **Custom** (Settings → Users and roles → Roles) | Hidden / Can view / Can change for each section |
 
 A custom role also says **which networks** it covers:
 - **every network**;
@@ -479,7 +481,9 @@ All VPN traffic passes through the hub; the VPN rules decide which traffic may p
   <img src="web/public/photo/web/12.png" alt="Fail2Ban" title="Fail2Ban" width="45%">
   <img src="web/public/photo/web/13.png" alt="Audit log" title="Audit log" width="45%">
   <img src="web/public/photo/web/14.png" alt="Server: services, network, kernel and system" title="Server: services, network, kernel and system" width="45%">
-  <img src="web/public/photo/web/15.png" alt="Settings: users, roles, backups and notifications" title="Settings: users, roles, backups and notifications" width="45%">
+  <img src="web/public/photo/web/15.png" alt="Settings, Users and roles: accounts and custom roles" title="Settings, Users and roles: accounts and custom roles" width="45%">
+  <img src="web/public/photo/web/16.png" alt="Two-step login: scan the QR code with an authenticator app" title="Two-step login: scan the QR code with an authenticator app" width="45%">
+  <img src="web/public/photo/web/17.png" alt="Help window of a tab: what it is for, what it does, rules, how to use it" title="Help window of a tab: what it is for, what it does, rules, how to use it" width="45%">
 </div>
 
 ### NovusGate Center

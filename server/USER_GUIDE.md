@@ -85,7 +85,7 @@ Set in `server/deployments/docker/.env`; run `docker compose up -d` in that fold
 
 - **Database:** PostgreSQL files in `server/data/postgres/`
 - **WireGuard Configs:** In `/etc/wireguard/` directory
-- **Backup:** Settings → Backups → Backup now (database and WireGuard configs, in `/var/backups/novusgate/panel/`). Keep a copy of `.env` as well: the backup does not contain it, and a restore needs its `MASTER_KEY`. Restore steps: [deployment.md](../docs/deployment.md)
+- **Backup:** Settings → System → Backups → Backup now (database and WireGuard configs, in `/var/backups/novusgate/panel/`). Keep a copy of `.env` as well: the backup does not contain it, and a restore needs its `MASTER_KEY`. Restore steps: [deployment.md](../docs/deployment.md)
 
 ## Network Structure
 
@@ -218,7 +218,7 @@ Server determines online status using two methods:
 
 ### "Clients cannot connect"
 - Check that the network's **UDP port** (51820, 51821, …) is open in your provider's firewall too
-- Check that `WG_SERVER_ENDPOINT` in `.env` (or Settings → Server address) is your real public IP or domain
+- Check that `WG_SERVER_ENDPOINT` in `.env` (or Settings → System → Server address) is your real public IP or domain
 - Networks page: the interface must be **Running**; if it is Down, the reason is shown and Restart tries again
 - On the server: `wg show`, `systemctl status 'wg-quick@*'`
 

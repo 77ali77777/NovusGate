@@ -186,7 +186,7 @@ docker compose logs -f control-plane
 2. Protect the `NovusGate Center/data/` folder: it holds SSH credentials and job logs.
 3. Keep `admin-vpn.conf` safe. It opens the way to the panel.
 4. Change the admin password in the panel after the installation.
-5. Download a backup in the panel (**Settings → Backups**) before large changes, and keep a copy of `.env` with it.
+5. Download a backup in the panel (**Settings → System → Backups**) before large changes, and keep a copy of `.env` with it.
 
 ## Support
 

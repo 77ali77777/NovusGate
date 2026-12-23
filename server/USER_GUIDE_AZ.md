@@ -85,7 +85,7 @@ ssh -L 3007:127.0.0.1:3007 root@SERVERINIZ
 
 - **Verilənlər Bazası:** PostgreSQL faylları `server/data/postgres/` qovluğundadır
 - **WireGuard Konfiqurasiyaları:** `/etc/wireguard/` qovluğunda
-- **Backup:** Parametrlər → Ehtiyat nüsxələr → İndi ehtiyat nüsxə al (baza və WireGuard konfiqləri, `/var/backups/novusgate/panel/`). `.env` faylının surətini də saxlayın: nüsxənin içində o yoxdur, bərpa üçün isə `MASTER_KEY` lazımdır. Bərpa addımları: [deployment.md](../docs/deployment.md)
+- **Backup:** Parametrlər → Sistem → Ehtiyat nüsxələr → İndi ehtiyat nüsxə al (baza və WireGuard konfiqləri, `/var/backups/novusgate/panel/`). `.env` faylının surətini də saxlayın: nüsxənin içində o yoxdur, bərpa üçün isə `MASTER_KEY` lazımdır. Bərpa addımları: [deployment.md](../docs/deployment.md)
 
 ## Şəbəkə Strukturu
 
@@ -218,7 +218,7 @@ Server iki üsulla online statusu müəyyən edir:
 
 ### "Müştərilər qoşula bilmir"
 - Şəbəkənin **UDP portunun** (51820, 51821, …) provayderin firewall-unda da açıq olduğunu yoxlayın
-- `.env`-də `WG_SERVER_ENDPOINT` (və ya Parametrlər → Server ünvanı) real public IP və ya domen olmalıdır
+- `.env`-də `WG_SERVER_ENDPOINT` (və ya Parametrlər → Sistem → Server ünvanı) real public IP və ya domen olmalıdır
 - Şəbəkələr səhifəsi: interfeys **İşləyir** olmalıdır; Dayanıbsa, səbəb göstərilir və "Yenidən qaldır" düyməsi yenidən cəhd edir
 - Serverdə: `wg show`, `systemctl status 'wg-quick@*'`
 

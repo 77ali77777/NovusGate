@@ -188,7 +188,7 @@ docker compose logs -f control-plane
 2. `NovusGate Center/data/` qovluğunu qoruyun: orada SSH məlumatları və iş logları var.
 3. `admin-vpn.conf` faylını təhlükəsiz saxlayın. O, panelə yol açır.
 4. Quraşdırmadan sonra admin parolunu paneldə dəyişin.
-5. Böyük dəyişikliklərdən əvvəl paneldən ehtiyat nüsxə yükləyin (**Parametrlər → Ehtiyat nüsxələr**) və `.env`-in nüsxəsini də onunla saxlayın.
+5. Böyük dəyişikliklərdən əvvəl paneldən ehtiyat nüsxə yükləyin (**Parametrlər → Sistem → Ehtiyat nüsxələr**) və `.env`-in nüsxəsini də onunla saxlayın.
 
 ## Dəstək
 

@@ -108,8 +108,10 @@ Onu siz işlədirsiniz. Siz idarə edirsiniz. Sizin şəbəkəniz — sizin qayd
 
 **İdarə və təhlükəsizlik**
 - **Rollar** — Admin, Operator, İzləyici (viewer) və **fərdi rollar**: hər bölmə üçün gizli / baxa bilər / dəyişə bilər; bütün şəbəkələrdə, seçilmiş şəbəkələrdə və ya yalnız istifadəçinin özünün yaratdığı şəbəkələrdə (limitlə).
+- **İki addımlı giriş** — paroldan sonra authenticator proqramından kod (Google Authenticator, Microsoft Authenticator, Authy …), on birdəfəlik ehtiyat kodu, itmiş telefon üçün admin sıfırlaması və onu bütün istifadəçilərdən tələb edən ayar. Parol ən azı 8 simvoldur.
 - **Sessiyalar** — giriş 24 saat keçərlidir; aktiv sessiyalara baxmaq və bitirmək olar; səhv parol cəhdləri məhdudlaşdırılır.
 - **Audit jurnalı** — API ilə edilən dəyişikliklər və giriş cəhdləri.
+- **Daxili kömək** — hər sahədə **?**, hər səhifə və tabda isə onun nə üçün olduğunu, nə etdiyini, qaydalarını və necə işlədildiyini deyən **?**.
 - **Server səhifəsi** (yalnız admin, parol yenidən soruşulur) — servislər (docker, fail2ban, WireGuard), host şəbəkəsi, kernel parametrləri (90 saniyə ərzində saxlanmasa geri qayıdır), host adı, saat qurşağı/NTP, paket yeniləmələri və reboot.
 - **Ehtiyat nüsxələr** (backup, bir düymə ilə, əl ilə alınır) və **Telegram bildirişləri**.
 - **Panel iki dildə** (Azərbaycan / English) və **hər sahənin yanında "?"** — sahənin nə olduğunu, kimə lazım olduğunu və dəyişdirəndə nə olacağını izah edir.
@@ -285,9 +287,9 @@ curl -sk -o /dev/null -w '%{http_code}\n' https://10.99.0.1:3007
 
 ### Quraşdırmadan sonra
 - Yeni VPN şəbəkələri yaradın, cihaz əlavə edin (QR, `.conf`, Linux skripti).
-- **Parametrlər → İstifadəçilər**: hər kəsə lazım olan rolu verin (Admin / Operator / İzləyici və ya **Parametrlər → Rollar**-da yaratdığınız fərdi rol).
+- **Parametrlər → İstifadəçilər və rollar**: hər kəsə lazım olan rolu verin (Admin / Operator / İzləyici və ya **Parametrlər → İstifadəçilər və rollar → Rollar**-da yaratdığınız fərdi rol).
 - Panelə girən hər kəsə **Admin VPN**-də cihaz lazımdır: panel başqa şəbəkələrdən açılmır.
-- Telegram bildirişlərini qurun. Ehtiyat nüsxəni **Parametrlər → Ehtiyat nüsxələr → İndi ehtiyat nüsxə al** ilə alın (avtomatik cədvəl yoxdur) və serverdəki `.env` faylının surətini də saxlayın: nüsxənin içində o yoxdur, bərpa üçün isə oradakı master key lazımdır.
+- Telegram bildirişlərini qurun. Ehtiyat nüsxəni **Parametrlər → Sistem → Ehtiyat nüsxələr → İndi ehtiyat nüsxə al** ilə alın (avtomatik cədvəl yoxdur) və serverdəki `.env` faylının surətini də saxlayın: nüsxənin içində o yoxdur, bərpa üçün isə oradakı master key lazımdır.
 - Başqa Linux serveri node kimi qoşmaq üçün: panel → Cihazlar → Qoşul → Linux → Quraşdırma skriptini yarat; sonra Center → **Join VPN** (hub-ın özündə işləmir — orada hub-ın `wg0`-ını əvəz edərdi).
 
 ### nftables firewall mühərriki (limitlər, kvota, Təkmil tabı üçün)
@@ -311,7 +313,7 @@ Düzgün sıra:
 
 Center → **Update**: kodu yeniləyir, `.env`, verilənlər bazası və VPN konfiqləri saxlanılır, əvvəlcə ehtiyat nüsxə alınır (`/var/backups/novusgate/`), uğursuz olsa əvvəlki versiya avtomatik bərpa olunur. Verilənlər bazası miqrasiyaları control plane başlayanda öz-özünə tətbiq olunur. Yeni image-lər köhnə konteynerlər işləyərkən qurulur, panel yalnız dəyişdirilmə anında bir neçə saniyə dayanır. Heç nə dəyişməyibsə Update dayanır ("up to date").
 
-**Köhnə versiyadan yeniləyənlər üçün:** rollar əvvəl yox idi, ona görə mövcud istifadəçilərin hamısı **Admin** olur — yeniləmədən sonra Parametrlər → İstifadəçilər-də rolları yoxlayın.
+**Köhnə versiyadan yeniləyənlər üçün:** rollar əvvəl yox idi, ona görə mövcud istifadəçilərin hamısı **Admin** olur — yeniləmədən sonra Parametrlər → İstifadəçilər və rollar bölməsində rolları yoxlayın.
 
 ---
 
@@ -354,7 +356,7 @@ Cihaz konfiqi bir dəfə yüklənir. Bunlar **heç bir cihazda yeni konfiq təl�
 - yeni şəbəkə (konfiq bütün ünvan hovuzunu marşrutlayır);
 - şəbəkələriniz arasında VPN qaydaları, qruplar, limitlər, kvota, müddət (qərarı yalnız hub verir);
 - şəbəkənin DNS serverlərini başqası ilə əvəz etmək (cihazlar DNS kimi hubu işlədir, hub ötürür);
-- serverin yeni IP-si — **Settings → Server ünvanı (domen)** təyin olunubsa, yalnız DNS yazısı dəyişir.
+- serverin yeni IP-si — **Parametrlər → Sistem → Server ünvanı (domen)** təyin olunubsa, yalnız DNS yazısı dəyişir.
 
 Yeni konfiq yalnız bu hallarda lazımdır:
 - tunel rejimi (split ↔ tam), ünvan hovuzu və ya server domeni dəyişəndə;
@@ -383,7 +385,7 @@ Belə hallarda cihaz siyahıda **"Konfiq köhnədir"** göstərir.
 | **Admin** | Hər şey |
 | **Operator** | Şəbəkələr, cihazlar, qruplar və VPN qaydaları; istifadəçilər və host firewall yox |
 | **İzləyici** | Yalnız baxış |
-| **Fərdi** (Parametrlər → Rollar) | Hər bölmə üçün Gizli / Baxa bilər / Dəyişə bilər |
+| **Fərdi** (Parametrlər → İstifadəçilər və rollar → Rollar) | Hər bölmə üçün Gizli / Baxa bilər / Dəyişə bilər |
 
 Fərdi rolda **hansı şəbəkələrə** aid olduğu da seçilir:
 - **bütün şəbəkələr**;
@@ -469,7 +471,9 @@ Bütün VPN trafiki hub üzərindən keçir; VPN qaydaları hansı trafikin şə
   <img src="web/public/photo/web/12.png" alt="Fail2Ban" title="Fail2Ban" width="45%">
   <img src="web/public/photo/web/13.png" alt="Audit jurnalı" title="Audit jurnalı" width="45%">
   <img src="web/public/photo/web/14.png" alt="Server: xidmətlər, şəbəkə, kernel və sistem" title="Server: xidmətlər, şəbəkə, kernel və sistem" width="45%">
-  <img src="web/public/photo/web/15.png" alt="Parametrlər: istifadəçilər, rollar, backup və bildirişlər" title="Parametrlər: istifadəçilər, rollar, backup və bildirişlər" width="45%">
+  <img src="web/public/photo/web/15.png" alt="Parametrlər, İstifadəçilər və rollar: hesablar və fərdi rollar" title="Parametrlər, İstifadəçilər və rollar: hesablar və fərdi rollar" width="45%">
+  <img src="web/public/photo/web/16.png" alt="İki addımlı giriş: QR kodu authenticator proqramı ilə skan edin" title="İki addımlı giriş: QR kodu authenticator proqramı ilə skan edin" width="45%">
+  <img src="web/public/photo/web/17.png" alt="Tabın kömək pəncərəsi: nə üçündür, nə edir, qaydalar, necə işlədilir" title="Tabın kömək pəncərəsi: nə üçündür, nə edir, qaydalar, necə işlədilir" width="45%">
 </div>
 
 ### NovusGate Center

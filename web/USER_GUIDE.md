@@ -23,10 +23,10 @@ A login is valid for 24 hours. After 10 wrong passwords in 15 minutes the server
 
 ### First steps
 
-1. Change your password: **Settings → Change Password**.
+1. Change your password: **Settings → My account → Change Password**.
 2. Choose the **VPN address pool** and the **server address** in **Settings** before you hand out device configs.
 3. Create a network, then the first device.
-4. Take a backup: **Settings → Backups → Backup now**.
+4. Take a backup: **Settings → System → Backups → Backup now**.
 
 ## The Menu
 
