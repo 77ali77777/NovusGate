@@ -7,6 +7,14 @@
 - **2026-10-14 sessiyalarının qalanı** (minor-lar, hand-off, P5, P3c, P7) `docs/archive/active-context-2026-10-14.md` faylına köçürülüb (2026-10-17).
 - **2026-10-15…2026-10-20 sessiyaları** (P8, P9a–c, P10a, Center, VLAN, marşrut, öz şəbəkələri olan rol) və həmin dövrün "Son Dəyişikliklər" sətirləri `docs/archive/active-context-2026-10-15.md` faylına köçürülüb (2026-12-22). Oradakı açıq işlər: P4 (NETMAP) dizayn seçimi istifadəçidə; real serverdə yoxlama.
 
+### 2026-12-23: Center-ə giriş (master parolla)
+- **Qərar (istifadəçi):** giriş mövcud master parolladır, ayrıca istifadəçi adı/parol yoxdur.
+- **Kök səbəb:** kilid Center-ə aid idi, brauzerə yox — biri açandan sonra porta çatan istənilən brauzer və ya proqram onu idarə edirdi (əvvəlki iki hesabatda "master parol giriş deyil" kimi açıq qalmışdı).
+- **Nəticə:** yeni `lib/session.js` (yaddaşda sessiyalar, token-in SHA-256-sı; `ngc_session_<port>` cookie-si `HttpOnly` + `SameSite=Strict`); `server.js` — `stateFor(req)`: sessiyasız brauzer üçün açıq Center də `locked`; `setup`/`unlock` sessiya verir, `lock`/avtomatik kilid/yenidən başlama hamısını bitirir, parol dəyişmə digərlərini; terminal `start-session` sessiya tələb edir; fəaliyyət bildirişi yalnız daxil olmuş brauzerdən sayılır. Səhifənin məntiqi dəyişmədi (hal brauzerə görə gəlir), yalnız mətnlər.
+- **Yoxlanılıb:** Center testləri node:22-də 184/184 (5 yeni; real Center + iki brauzer + terminal Socket.IO polling ilə). Mutasiya: sessiya yoxlaması, kiliddə sessiyaların silinməsi, parol dəyişmədə çıxarma, terminal yoxlaması — hər biri söndürüləndə test düşür. Brauzerdə iki ayrı kontekst: A daxil olub — cookie `HttpOnly`/`Strict`/sessiya, `document.cookie` boş; B eyni anda kilid formasını görür, `/api/servers` 423; səhv parol rədd, düzgün parolla daxil olur; B Lock basanda A 52 ms-də formaya düşür, hər ikisinin cookie-si silinir; A yenidən daxil olanda B bağlı qalır.
+- **Yoxlanılmayıb:** Center-i real başqa kompüterdən açmaq (port lokal olduğu üçün); brauzeri bağlayıb-açanda sessiyanın bitməsi (brauzerin "sessiyanı bərpa et" ayarı cookie-ni saxlaya bilər).
+- **Açıq:** ikinci faktor yoxdur; cookie `Secure` deyil (http://localhost); kilidli Center-də `reset` parolsuzdur.
+
 ### 2026-12-23: Center avtomatik kilidlənir
 - **Nəticə:** yeni `lib/autolock.js` (server tərəfində, hər 5 saniyədə yoxlama; standart 15 dəq, `settings.autoLockMinutes` 0–1440, 0 = heç vaxt); `server.js` — `lockCenter` (açar + terminal soketləri), `POST /api/vault/activity`, `POST /api/vault/autolock`, `/api/vault` cavabında `autoLockMinutes`/`locksIn`/`lockedBy`; `lib/jobs.js` `anyRunning`; `lib/store.js` `settings`/`setSettings`; səhifə — aşağıda **Auto-lock** (seçim pəncərəsi + "?"), 20 saniyəlik fəaliyyət bildirişi, kilid ekranında "Locked after N without activity".
 - **Yol boyu tapılan:** əl ilə **Lock** başqa tabdakı açıq terminalı (root shell) bağlamırdı — indi hər kilid bütün terminal soketlərini ayırır. `scroll` fəaliyyət siyahısından çıxarıldı (sürüşdürülmüş panelin yenilənməsi onu özü yaradır; `wheel` ilə əvəz olundu).
@@ -19,7 +27,7 @@
 - **Nəticə:** yeni `lib/vault.js` (scrypt açar, AES-256-GCM, sirr `server:<id>:<sahə>`-yə bağlı, cəhd məhdudlaşdırıcı); `lib/store.js` üç hal (`setup`/`locked`/`unlocked`), açıq sirri heç vaxt yazmır, kilidli halda tarixçə/host açarı yazıla bilir; `server.js` — `/api/vault` (setup, unlock, lock, password, reset) + `/api/servers...` üçün 423 qapısı + terminal yoxlaması; səhifə — parol qoyma/açma/unutma pəncərəsi, aşağıda **Lock** və **Master password**, hər sahədə "?"; 423 gələndə pəncərə özü çıxır.
 - **Yoxlanılıb:** Center testləri node:22-də 170/170 (20 yeni + 3 mövcud canlı test surətə keçirildi — əsl `data/`-ya toxunmur). Mutasiya: şifrələmə söndürüləndə 7, qapı açılanda 2, istənilən parol qəbul ediləndə 4 test düşür. Brauzerdə real Center + saxta SSH serveri: parol qoyma (qısa/uyğunsuz rədd), server əlavə → diskdə nə SSH, nə master parol var; Lock → siyahı təmizlənir, terminal imtina edir; səhv parol; Center yenidən başlayanda səhifə 10 saniyə ərzində özü kilid pəncərəsini göstərir; parol dəyişmə (köhnə işləmir); Forgot → `delete` rədd, `DELETE` ilə hər şey silinir; 390px-də pəncərə sığır.
 - **Yoxlanılmayıb:** istifadəçinin real mövcud `servers.json`-u ilə keçid (yalnız test faylı ilə); Docker compose ilə işə salınmış Center (konteynerdə `node server.js` ilə sınanıb); real OpenSSH serveri.
-- **Açıq:** iş logları şifrələnmir (əvvəlki qərar); master parol giriş deyil.
+- **Açıq:** iş logları şifrələnmir (əvvəlki qərar).
 
 ### 2026-12-23: Center SSH host açarını yoxlayır
 - **Kök səbəb:** `lib/ssh.js` `sshConfig`-də `hostVerifier` yox idi — ssh2 istənilən açarı qəbul edirdi, yəni Center serverin ünvanında cavab verən hər kəsə root parolunu/açarı göndərirdi; `modules/log_service.js` isə ayrıca, passphrase-siz öz konfiqini qururdu.
@@ -123,6 +131,7 @@
 ## Son Dəyişikliklər
 | Tarix | Dəyişiklik | Fayllar | Səbəb |
 |---|---|---|---|
+| 2026-12-23 | Center-ə giriş: master parolu daxil edən brauzer sessiya alır | NovusGate Center/{lib/session.js,lib/origin.js,server.js,public/index.html,test/session.test.js,test/center.js}, Center bələdçiləri, docs/security.md, CHANGELOG.md | Açıq Center-i porta çatan hər kəs idarə edə bilirdi |
 | 2026-12-23 | Center fəaliyyət olmadıqda özü kilidlənir; hər kilid terminalları bağlayır | NovusGate Center/{lib/autolock.js,lib/jobs.js,lib/store.js,server.js,public/index.html,test/autolock.test.js,test/vault-live.test.js}, Center bələdçiləri, docs/security.md, CHANGELOG.md | Açıq qalmış Center dayandırılana qədər açıq qalırdı |
 | 2026-12-23 | Center SSH sirlərini master parolla şifrələyir; kilid ekranı, Lock, parol dəyişmə, Forgot | NovusGate Center/{lib/vault.js,lib/store.js,server.js,public/index.html,test/vault*.test.js,test/center.js,test/{hostkey-live,name-routes,listen-live}.test.js}, Center bələdçiləri, docs/security.md, CHANGELOG.md | servers.json SSH parollarını açıq mətnlə saxlayırdı |
 | 2026-12-23 | Center SSH host açarını yadda saxlayır və yoxlayır (TOFU), Forget host key | NovusGate Center/{lib/hostkey.js,lib/ssh.js,modules/log_service.js,server.js,public/index.html,test/hostkey*.test.js,test/sshd.js}, Center bələdçiləri, docs/security.md, CHANGELOG.md | Center serverin kimliyini yoxlamadan root parolunu göndərirdi |

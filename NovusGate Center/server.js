@@ -28,6 +28,7 @@ const { validateJoinScript, normalizeScript, joinCommand } = require('./lib/join
 const { centerStale } = require('./lib/selfcheck');
 const { createAttemptLimiter, MIN_LENGTH: MASTER_PASSWORD_MIN } = require('./lib/vault');
 const { createAutoLock, validMinutes, DEFAULT_MINUTES } = require('./lib/autolock');
+const { createSessions, readCookie, sessionCookie, endedCookie } = require('./lib/session');
 
 const app = express();
 // The Center answers only to the names it is opened by (localhost, or the
@@ -38,7 +39,8 @@ app.use((req, res, next) => {
   next();
 });
 // Only the Center's own page may call the API: another site open in the
-// same browser must not drive installs or read job logs (no login here).
+// same browser must not drive installs or read job logs, also not through
+// a signed-in browser.
 app.use('/api', (req, res, next) => {
   if (!sameOrigin(req)) return res.status(403).json({ error: 'Cross-origin requests are not allowed' });
   next();
@@ -53,6 +55,7 @@ const PROJECT_ROOT = resolveProjectRoot(__dirname);
 // this running Center is out of date (see lib/selfcheck.js).
 const CENTER_LIVE_DIR = path.join(PROJECT_ROOT, 'NovusGate Center');
 const CENTER_REBUILD = 'cd "NovusGate Center" && docker compose up -d --build';
+const PORT = process.env.PORT || 3017;
 const DATA_DIR = path.join(__dirname, 'data');
 const SERVERS_FILE = path.join(DATA_DIR, 'servers.json');
 
@@ -134,10 +137,29 @@ function execSSH(conn, command) {
 
 // ============ API ENDPOINTS ============
 
-// ---- The vault: the master password that protects the saved SSH secrets.
+// ---- The vault and the login: the master password protects the saved SSH
+// secrets (lib/vault.js) and is the login of the Center (lib/session.js).
 // vaultState: "setup" (no master password yet), "locked" or "unlocked".
 const vaultState = () => store.state();
 const unlockAttempts = createAttemptLimiter();
+
+// The browser that entered the master password holds a session. The cookie
+// carries the port in its name: two Centers on one computer keep apart.
+const sessions = createSessions();
+const SESSION_COOKIE = `ngc_session_${PORT}`;
+const sessionToken = (req) => readCookie(req.headers.cookie, SESSION_COOKIE);
+// startSession signs this browser in (a session it had before ends).
+function startSession(req, res) {
+  sessions.remove(sessionToken(req));
+  res.setHeader('Set-Cookie', sessionCookie(SESSION_COOKIE, sessions.create()));
+}
+// stateFor is the Center as one browser sees it: an unlocked Center is
+// "locked" for a browser without a session.
+function stateFor(req) {
+  const state = vaultState();
+  if (state !== 'unlocked') return state;
+  return sessions.has(sessionToken(req)) ? 'unlocked' : 'locked';
+}
 
 // Auto-lock (lib/autolock.js): minutes without activity, 0 for never.
 function autoLockMinutes() {
@@ -147,11 +169,13 @@ function autoLockMinutes() {
 // Why the Center is locked: "idle" when it locked itself, so the page can say so.
 let lockedBy = null;
 
-// lockCenter forgets the key and ends the open terminals: a terminal is a
-// root shell, it must not outlive the lock. Jobs that run go on (they hold
-// their connection already and record their result without the key).
+// lockCenter forgets the key, ends every session and the open terminals: a
+// terminal is a root shell, it must not outlive the lock. Jobs that run go
+// on (they hold their connection already and record their result without
+// the key).
 function lockCenter(reason) {
   store.lock();
+  sessions.clear();
   lockedBy = reason;
   for (const socket of io.sockets.sockets.values()) {
     socket.emit('output', '\r\nThe Center was locked: this session is closed.\r\n');
@@ -169,16 +193,16 @@ const autoLock = createAutoLock({
   },
 });
 
-// vaultInfo is what the page needs to know about the lock.
-function vaultInfo() {
-  const state = vaultState();
-  const left = autoLock.remaining();
+// vaultInfo is what a browser needs to know about the lock. state is the
+// one this browser sees (pass it when the request has just changed it).
+function vaultInfo(req, state = stateFor(req)) {
+  const left = state === 'unlocked' ? autoLock.remaining() : null;
   return {
     state,
     minLength: MASTER_PASSWORD_MIN,
     autoLockMinutes: autoLockMinutes(),
     locksIn: left === null ? null : Math.ceil(left / 1000), // seconds
-    lockedBy: state === 'locked' ? lockedBy : null,
+    lockedBy: vaultState() === 'locked' ? lockedBy : null,
   };
 }
 
@@ -199,24 +223,36 @@ function tooManyAttempts(res) {
   return true;
 }
 
+// notSignedIn answers 423 to a browser that may not use the Center (yet).
+function notSignedIn(req, res) {
+  const state = stateFor(req);
+  if (state === 'unlocked') return false;
+  if (state === 'setup') res.status(423).json({ error: 'Set a master password first', code: 'setup_required' });
+  else res.status(423).json({ error: 'The Center is locked: enter the master password', code: 'locked' });
+  return true;
+}
+
 // GET /api/vault - what the page must ask for
 app.get('/api/vault', (req, res) => {
-  res.json(vaultInfo());
+  res.json(vaultInfo(req));
 });
 
 // POST /api/vault/setup - the first master password; encrypts the secrets
-// that a servers.json from before the vault holds as plain text.
+// that a servers.json from before the vault holds as plain text. The
+// browser that sets it is signed in.
 app.post('/api/vault/setup', async (req, res) => {
   try {
     await store.setup(req.body && req.body.password);
     autoLock.touch();
-    res.json(vaultInfo());
+    startSession(req, res);
+    res.json(vaultInfo(req, 'unlocked'));
   } catch (err) {
     vaultFail(res, err);
   }
 });
 
-// POST /api/vault/unlock - the master password after a start or a lock
+// POST /api/vault/unlock - the master password: it unlocks a locked Center
+// and signs this browser in (also when another browser unlocked it before).
 app.post('/api/vault/unlock', async (req, res) => {
   if (tooManyAttempts(res)) return;
   try {
@@ -224,7 +260,8 @@ app.post('/api/vault/unlock', async (req, res) => {
       unlockAttempts.reset();
       lockedBy = null;
       autoLock.touch();
-      return res.json(vaultInfo());
+      startSession(req, res);
+      return res.json(vaultInfo(req, 'unlocked'));
     }
     unlockAttempts.fail();
     res.status(401).json({ error: 'Wrong master password', code: 'wrong_password' });
@@ -233,44 +270,48 @@ app.post('/api/vault/unlock', async (req, res) => {
   }
 });
 
-// POST /api/vault/lock - forget the key and end the terminals; the page asks
-// for the password again. Jobs that run go on.
+// POST /api/vault/lock - forget the key, end every session and terminal;
+// every browser is asked for the password again. Jobs that run go on.
 app.post('/api/vault/lock', (req, res) => {
   if (vaultState() === 'setup') return res.status(409).json({ error: 'No master password is set yet', code: 'setup_required' });
+  if (notSignedIn(req, res)) return;
   lockCenter('user');
-  res.json(vaultInfo());
+  res.setHeader('Set-Cookie', endedCookie(SESSION_COOKIE));
+  res.json(vaultInfo(req));
 });
 
 // POST /api/vault/activity - the page reports that a person uses it; the
-// time until the auto-lock starts again.
+// time until the auto-lock starts again. Only a signed-in browser counts.
 app.post('/api/vault/activity', (req, res) => {
-  if (vaultState() === 'unlocked') autoLock.touch();
-  res.json(vaultInfo());
+  if (stateFor(req) === 'unlocked') autoLock.touch();
+  res.json(vaultInfo(req));
 });
 
 // POST /api/vault/autolock - { minutes }: lock after so many minutes
-// without activity; 0 for never (unlocked only).
+// without activity; 0 for never.
 app.post('/api/vault/autolock', (req, res) => {
-  if (vaultState() !== 'unlocked') return res.status(423).json({ error: 'Unlock the Center first', code: 'locked' });
+  if (notSignedIn(req, res)) return;
   const minutes = req.body && req.body.minutes;
   if (!validMinutes(minutes)) {
     return res.status(400).json({ error: 'Give whole minutes from 1 to 1440, or 0 for never', code: 'invalid_minutes' });
   }
   store.setSettings({ autoLockMinutes: minutes });
   autoLock.touch();
-  res.json(vaultInfo());
+  res.json(vaultInfo(req));
 });
 
-// POST /api/vault/password - change the master password (unlocked only)
+// POST /api/vault/password - change the master password. The other
+// browsers are signed out: they must enter the new one.
 app.post('/api/vault/password', async (req, res) => {
-  if (vaultState() !== 'unlocked') return res.status(423).json({ error: 'Unlock the Center first', code: 'locked' });
+  if (notSignedIn(req, res)) return;
   if (tooManyAttempts(res)) return;
   const { current, next } = req.body || {};
   try {
     if (await store.changePassword(current, next)) {
       unlockAttempts.reset();
+      sessions.keepOnly(sessionToken(req));
       autoLock.touch();
-      return res.json(vaultInfo());
+      return res.json(vaultInfo(req));
     }
     unlockAttempts.fail();
     res.status(401).json({ error: 'The current master password is wrong', code: 'wrong_password' });
@@ -281,10 +322,12 @@ app.post('/api/vault/password', async (req, res) => {
 
 // POST /api/vault/reset - a forgotten master password: the secrets cannot
 // be read anymore, so every saved server and its job logs are removed and
-// the Center starts over. Only while locked: unlocked, servers are removed
-// one by one and the password is changed.
+// the Center starts over. Only while the Center itself is locked: while it
+// is open in some browser nobody without the password may empty it.
 app.post('/api/vault/reset', (req, res) => {
-  if (vaultState() !== 'locked') return res.status(409).json({ error: 'Start over is only for a locked Center', code: 'not_locked' });
+  if (vaultState() !== 'locked') {
+    return res.status(409).json({ error: 'The Center is open in another browser: start over is only for a locked Center', code: 'not_locked' });
+  }
   if (!req.body || req.body.confirm !== 'DELETE') return res.status(400).json({ error: 'Type DELETE to confirm', code: 'not_confirmed' });
   for (const id of store.reset()) {
     // Job logs may hold passwords: they go with their server.
@@ -295,20 +338,20 @@ app.post('/api/vault/reset', (req, res) => {
     }
   }
   unlockAttempts.reset();
+  sessions.clear();
   lockedBy = null;
-  res.json(vaultInfo());
+  res.json(vaultInfo(req));
 });
 
 // Everything about the saved servers (their SSH secrets, job logs, the
-// routes that connect to them) waits for the master password.
+// routes that connect to them) is for a signed-in browser of an unlocked
+// Center only.
 app.use('/api/servers', (req, res, next) => {
-  const state = vaultState();
+  if (notSignedIn(req, res)) return;
   // A change sent to the API is a person at work; the page's own refresh
   // (GET) is not.
-  if (state === 'unlocked' && req.method !== 'GET') autoLock.touch();
-  if (state === 'unlocked') return next();
-  if (state === 'setup') return res.status(423).json({ error: 'Set a master password first', code: 'setup_required' });
-  res.status(423).json({ error: 'The Center is locked: enter the master password', code: 'locked' });
+  if (req.method !== 'GET') autoLock.touch();
+  next();
 });
 
 // GET /api/servers - List all servers
@@ -1117,7 +1160,8 @@ io.on('connection', (socket) => {
 
   socket.on('start-session', async (serverId) => {
     try {
-      if (vaultState() !== 'unlocked') {
+      // The terminal is for a signed-in browser of an unlocked Center.
+      if (stateFor(socket.request) !== 'unlocked') {
         socket.emit('output', '\r\nThe Center is locked. Enter the master password in the page first.\r\n');
         return;
       }
@@ -1179,8 +1223,8 @@ io.on('connection', (socket) => {
 
   // Data from Client -> Server
   socket.on('input', (data) => {
-    autoLock.touch(); // typing in the terminal is activity
     if (stream) {
+      autoLock.touch(); // typing in an open terminal is activity
       stream.write(data);
     }
   });
@@ -1205,9 +1249,8 @@ process.on('unhandledRejection', (reason) => {
   console.error('Unhandled promise rejection:', reason);
 });
 
-const PORT = process.env.PORT || 3017;
-// No login here: only this computer reaches the Center, unless HOST says
-// otherwise (lib/listen.js). In Docker the published port decides.
+// Only this computer reaches the Center, unless HOST says otherwise
+// (lib/listen.js). In Docker the published port decides.
 const HOST = listenHost();
 server.listen(PORT, HOST, () => {
   console.log(`NovusGate Center: http://localhost:${PORT}`);

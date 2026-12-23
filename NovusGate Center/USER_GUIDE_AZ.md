@@ -36,7 +36,7 @@ docker compose up -d --build
 
 `node server.js` ilə işə salmaq inkişaf üçündür. Bu halda Install, Update və Reinstall işləmir, çünki onlar layihəni Docker-in mount etdiyi qovluqdan oxuyur.
 
-> **3017 portunu başqalarına açmayın.** Aşağıdakı master parol yadda saxlanılmış serverləri kilidləyir, amma giriş deyil: Center açıq olduğu müddətdə səhifəni aça bilən hər kəs serverlərinizi idarə edə bilər.
+> **3017 portunu başqalarına açmayın.** Aşağıdakı master parol Center-in girişidir və həmin portla serverləriniz arasında yeganə maneədir. Portu başqa kompüterlərə açmayın.
 
 ### Master parol
 
@@ -44,9 +44,10 @@ Center serverlərinizin SSH parollarını və özəl açarlarını `NovusGate Ce
 
 - **İlk başlanğıc:** səhifə master parol qoymağı istəyir (ən azı 10 simvol). Köhnə Center-in saxladığı serverlər həmin anda bu parolla şifrələnir.
 - **Sonrakı hər başlanğıc:** səhifə onu soruşur. O vaxta qədər serverlər haqqında heç nə göstərilmir və heç bir qoşulma edilmir. Açar yalnız yaddaşda saxlanılır, ona görə Center-in və ya kompüterin yenidən başlaması onu yenidən kilidləyir.
-- **🔒 Lock** (aşağıda solda) Center-i dayandırmadan kilidləyir. Açıq terminallar bağlanır; artıq gedən işlər davam edir.
+- **O, girişdir.** Center-i yalnız parolu daxil etdiyiniz brauzer işlədə bilər. Başqa brauzer və ya eyni kompüterdəki proqram sizinki açıq olsa belə kilidli Center görür və master parolu özü daxil etməlidir. Brauzeri bağlamaq onu sistemdən çıxarır.
+- **🔒 Lock** (aşağıda solda) Center-i dayandırmadan kilidləyir və bütün brauzerləri sistemdən çıxarır. Açıq terminallar bağlanır; artıq gedən işlər davam edir.
 - **⏱️ Auto-lock** (aşağıda solda): Center 15 dəqiqə fəaliyyət olmadıqda özü kilidlənir, səhifə bağlı olsa da. Üstünə basıb 5, 15, 30 dəqiqə, 1 saat və ya Never (heç vaxt) seçin. Səhifədə hərəkət, etdiyiniz dəyişiklik və terminalda yazmaq fəaliyyət sayılır; səhifənin öz yenilənməsi sayılmır. Gedən iş (install, update ...) bitənə qədər Center-i açıq saxlayır. Kilid seçdiyiniz vaxtdan 20 saniyəyə qədər gec gələ bilər.
-- **🔑 Master password** (aşağıda solda) parolu dəyişir: cari parol, sonra iki dəfə yenisi.
+- **🔑 Master password** (aşağıda solda) parolu dəyişir: cari parol, sonra iki dəfə yenisi. Daxil olmuş başqa brauzerlər yeni parolu daxil etməlidir.
 - **5 səhv paroldan sonra** növbəti cəhddən əvvəl 30 saniyə gözləyirsiniz.
 
 **Master parol bərpa edilə bilməz.** O heç yerdə saxlanılmır. Unutsanız, kilid ekranında **Forgot it?** basın və `DELETE` yazın: yadda saxlanılmış bütün serverlər və onların iş logları Center-dən silinir, yeni master parol qoyursunuz və serverləri yenidən əlavə edirsiniz. Serverlərin özünə toxunulmur.

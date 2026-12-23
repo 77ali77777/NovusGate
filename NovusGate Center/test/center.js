@@ -36,7 +36,8 @@ function freePort() {
 }
 
 // startCenterCopy returns:
-//  - call(method, route, body): { status, body } of a request;
+//  - call(method, route, body): { status, body } of a request, as one
+//    browser (it keeps the session cookie); browser() is another browser;
 //  - file(): servers.json as text; saved(): its servers;
 //  - restart(): stops the Center and starts it again on the same data;
 //  - setup(): sets the master password (MASTER_PASSWORD) on a new Center.
@@ -73,27 +74,41 @@ async function startCenterCopy(t) {
   });
   await start();
 
-  const call = async (method, route, body) => {
-    const res = await fetch(`http://127.0.0.1:${port}${route}`, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(15000),
-    });
-    const text = await res.text();
-    let parsed = text;
-    try {
-      parsed = JSON.parse(text);
-    } catch {
-      // not JSON (a stream): the text is returned
-    }
-    return { status: res.status, body: parsed };
-  };
+  // browser returns a call(method, route, body) that keeps its cookies as a
+  // browser does: each one is a separate browser to the Center.
+  function browser() {
+    let cookie = null;
+    const call = async (method, route, body) => {
+      const headers = { 'Content-Type': 'application/json' };
+      if (cookie) headers.Cookie = cookie;
+      const res = await fetch(`http://127.0.0.1:${port}${route}`, {
+        method,
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+        signal: AbortSignal.timeout(15000),
+      });
+      const setCookie = res.headers.getSetCookie();
+      for (const line of setCookie) cookie = /Max-Age=0/i.test(line) ? null : line.split(';')[0];
+      const text = await res.text();
+      let parsed = text;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        // not JSON (a stream): the text is returned
+      }
+      return { status: res.status, body: parsed, setCookie };
+    };
+    call.cookie = () => cookie;
+    return call;
+  }
+  const call = browser();
   const file = () => fs.readFileSync(path.join(dir, 'data', 'servers.json'), 'utf8');
   return {
     call,
     file,
     dir,
+    port,
+    browser,
     saved: () => JSON.parse(file()).servers,
     restart: async () => {
       await stop();

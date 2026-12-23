@@ -787,7 +787,7 @@
       
       <div class="footer">
         <div class="vault-tools" id="vaultTools">
-          <button type="button" class="btn" onclick="lockCenter()" title="Lock the Center: the master password is asked again">🔒 Lock</button>
+          <button type="button" class="btn" onclick="lockCenter()" title="Lock the Center and sign out every browser: the master password is asked again">🔒 Lock</button>
           <button type="button" class="btn" onclick="showChangeMasterPassword()" title="Change the master password that protects the saved SSH passwords and keys">🔑 Master password</button>
           <button type="button" class="vault-link" id="autoLockInfo" onclick="showAutoLock()" title="The Center locks itself after this time without activity. Click to change it.">⏱️ Auto-lock</button>
         </div>
@@ -1142,7 +1142,7 @@
           <input type="password" id="masterCurrent" required autocomplete="current-password">
         </div>
         <div class="form-group">
-          <label for="masterNext">New master password <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> The new master password, at least 10 characters.</span><span><b>Who needs it:</b> Change it when someone else may know the current one.</span><span><b>If you change it:</b> All saved SSH passwords and keys are encrypted again with it. From then on only the new password opens the Center.</span></span></label>
+          <label for="masterNext">New master password <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> The new master password, at least 10 characters.</span><span><b>Who needs it:</b> Change it when someone else may know the current one.</span><span><b>If you change it:</b> All saved SSH passwords and keys are encrypted again with it. From then on only the new password opens the Center, and other browsers that were signed in must enter it.</span></span></label>
           <input type="password" id="masterNext" required autocomplete="new-password">
         </div>
         <div class="form-group">
@@ -1189,10 +1189,10 @@
       <!-- No master password yet -->
       <form id="vaultSetupForm" hidden>
         <h2 class="modal-title">🔐 Set a master password</h2>
-        <p class="vault-text">NovusGate Center keeps the SSH passwords and keys of your servers. They are stored encrypted, and the master password is their key. It is asked every time the Center starts.</p>
+        <p class="vault-text">NovusGate Center keeps the SSH passwords and keys of your servers. They are stored encrypted, and the master password is their key. It is also the login: it is asked every time the Center starts, and in every browser that opens it.</p>
         <p class="vault-text"><b>It cannot be recovered.</b> If you forget it, the saved servers must be added again. Servers saved before are encrypted with it now.</p>
         <div class="form-group">
-          <label for="vaultNew">Master password <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> The one password that protects the SSH passwords and keys of all servers saved here. They are stored encrypted, and this password is their key.</span><span><b>Who needs it:</b> Everyone who uses this Center: it is asked every time the Center starts.</span><span><b>If you change it:</b> It is not saved anywhere and cannot be recovered. If you forget it, the saved servers must be removed and added again.</span></span></label>
+          <label for="vaultNew">Master password <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> The one password that protects the SSH passwords and keys of all servers saved here. They are stored encrypted, and this password is their key.</span><span><b>Who needs it:</b> Everyone who uses this Center: it is asked every time the Center starts, and in every browser that opens it.</span><span><b>If you change it:</b> It is not saved anywhere and cannot be recovered. If you forget it, the saved servers must be removed and added again.</span></span></label>
           <input type="password" id="vaultNew" required autocomplete="new-password">
         </div>
         <div class="form-group">
@@ -1210,9 +1210,9 @@
         <form id="vaultUnlockForm">
           <h2 class="modal-title">🔒 NovusGate Center is locked</h2>
           <p class="vault-text" id="vaultIdleNote" hidden></p>
-          <p class="vault-text">Enter the master password to open the saved servers.</p>
+          <p class="vault-text">Enter the master password to sign in and open the saved servers.</p>
           <div class="form-group">
-            <label for="vaultPassword">Master password <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> The master password you set for this Center.</span><span><b>Who needs it:</b> Everyone, after every start of the Center and after Lock.</span><span><b>If you change it:</b> A right password opens the saved servers until the Center stops or you lock it. After 5 wrong passwords you wait 30 seconds before the next try.</span></span></label>
+            <label for="vaultPassword">Master password <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> The master password you set for this Center.</span><span><b>Who needs it:</b> Everyone: after every start of the Center, after a lock, and in every browser that opens the Center, also while it is open in another one.</span><span><b>If you change it:</b> A right password signs this browser in until the Center stops or is locked, or the browser is closed. After 5 wrong passwords you wait 30 seconds before the next try.</span></span></label>
             <input type="password" id="vaultPassword" required autocomplete="current-password">
           </div>
           <div class="vault-error" id="vaultUnlockError" role="alert"></div>

@@ -21,6 +21,7 @@ NovusGate Center/
 ├── lib/
 │   ├── archive.js         # server/ və web/-i arxivləyir (tar)
 │   ├── autolock.js        # fəaliyyət olmadıqda Center-i kilidləyir
+│   ├── session.js         # giriş: master parolu daxil etmiş brauzerin sessiyası
 │   ├── hostkey.js         # SSH host açarı: ilk qoşulmada yadda saxlanılır, sonra yoxlanılır
 │   ├── joblog.js          # hər işin tam çıxışı, data/jobs/
 │   ├── jobs.js            # hər serverdə bir uzun iş
@@ -71,12 +72,12 @@ Mühit dəyişənləri:
 | Dəyişən | Default | Mənası |
 |---------|---------|--------|
 | `PORT` | `3017` | port |
-| `HOST` | `npm start` ilə `127.0.0.1`, konteynerdə `0.0.0.0` | dinlənilən ünvan (`lib/listen.js`). Center-in girişi yoxdur, ona görə `npm start` ilə ona yalnız bu kompüter çatır. Docker-də bunu dərc olunan port müəyyən edir: lokal saxlamaq üçün `docker-compose.yml`-də `127.0.0.1:3017:3017` yazın |
+| `HOST` | `npm start` ilə `127.0.0.1`, konteynerdə `0.0.0.0` | dinlənilən ünvan (`lib/listen.js`). `npm start` ilə ona yalnız bu kompüter çatır. Docker-də bunu dərc olunan port müəyyən edir: lokal saxlamaq üçün `docker-compose.yml`-də `127.0.0.1:3017:3017` yazın |
 | `CENTER_HOSTS` | boş | Center-in cavab verdiyi əlavə host adları, vergüllə. Onsuz yalnız `localhost`, `127.0.0.1` və `[::1]` qəbul olunur; başqa `Host` 403 alır (öz adını bu kompüterə yönəldən yad sayt Center-i işlədə bilmir) |
 
 ## API
 
-Bütün `/api` sorğuları və terminalın WebSocket handshake-i Center-in öz origin-indən gəlməlidir; `Origin` başlığı olmayan sorğuya (məsələn, curl) icazə verilir. Center-də giriş yoxdur.
+Bütün `/api` sorğuları və terminalın WebSocket handshake-i Center-in öz origin-indən gəlməlidir; `Origin` başlığı olmayan sorğuya (məsələn, curl) icazə verilir. Giriş (bax: **Vault**) bu yoxlamanı əvəz etmir: daxil olmuş brauzer başqa saytın sorğusunu da özü ilə aparardı.
 
 | Metod | Yol | Məqsəd |
 |-------|-----|--------|
@@ -84,8 +85,8 @@ Bütün `/api` sorğuları və terminalın WebSocket handshake-i Center-in öz o
 | GET | `/api/center/status` | işləyən nüsxə köhnədirmi |
 | GET | `/api/vault` | `state`: `setup` (hələ master parol yoxdur), `locked` və ya `unlocked`; `minLength`, `autoLockMinutes`, `locksIn` (saniyə; kilidlənməyəcəksə `null`), `lockedBy` (kilidli halda `idle` və ya `user`) |
 | POST | `/api/vault/setup` | `{ password }`: ilk master parol; köhnə `servers.json`-dakı açıq sirləri şifrələyir |
-| POST | `/api/vault/unlock` | `{ password }`; 401 `wrong_password`, 5 səhvdən sonra 429 `too_many_attempts` (30 s) |
-| POST | `/api/vault/lock` | açarı unutmaq və terminal sessiyalarını bağlamaq |
+| POST | `/api/vault/unlock` | `{ password }`: Center-i açır və bu brauzeri daxil edir (sessiya cookie-si qoyur); 401 `wrong_password`, 5 səhvdən sonra 429 `too_many_attempts` (30 s) |
+| POST | `/api/vault/lock` | açarı unutmaq, bütün sessiyaları və terminalları bağlamaq (yalnız daxil olmuş brauzer) |
 | POST | `/api/vault/activity` | səhifə insanın işlədiyini bildirir: avtomatik kilid vaxtı yenidən başlayır |
 | POST | `/api/vault/autolock` | `{ minutes }`: tam dəqiqə, 1–1440, heç vaxt üçün 0 (yalnız açıq halda); `servers.json`-da `settings` altında saxlanılır |
 | POST | `/api/vault/password` | `{ current, next }`: dəyişmək; hər sirr yenidən şifrələnir |
@@ -185,6 +186,7 @@ Serverin redaktə marşrutu yoxdur: host və port əlavə edildiyi kimi qalır, 
 - Şifrələnmiş sirr obyektdir, açıq sirr sətirdir, ona görə şifrəli mətnə oxşayan parol yenə də paroldur.
 - `store.load()` açıq halda oxuna bilən sirləri qaytarır, kilidli halda xəta atır. `update` və `updateServer` faylla olduğu kimi (şifrəli) işləyir, ona görə kiliddən sonra bitən iş nəticəsini yenə yazır. Açıq sirr heç vaxt yazılmır: açar yoxdursa yazma rədd edilir.
 - Açıq olmayan halda hər `/api/servers...` marşrutu 423 qaytarır (`setup_required` və ya `locked`), terminal isə başlamır. `/api/health`, `/api/center/status` və `/api/vault...` açıq qalır.
+- Giriş (`lib/session.js`): `setup` və `unlock` brauzerə sessiya verir — `ngc_session_<port>` cookie-sində təsadüfi token (`HttpOnly`, `SameSite=Strict`, `Max-Age` yoxdur); Center yalnız onun SHA-256-sını, yaddaşda saxlayır. Hər marşrut `stateFor(req)`-dən soruşur — Center-in həmin brauzerə görünən halı: açıq Center sessiyası olmayan brauzer üçün `locked`-dur, ona görə `/api/servers...`, `lock`, `autolock`, `password`, fəaliyyət bildirişi və terminalın `start-session`-u ona bağlıdır, o isə `unlock` ilə daxil olur. Kilid, avtomatik kilid və yenidən başlama bütün sessiyaları bitirir; yeni master parol digərlərini bitirir. `reset` brauzerin yox, Center-in real halına baxır: haradasa açıq olan Center-i parolsuz heç kim boşalda bilməz.
 - Avtomatik kilid (`lib/autolock.js`) serverdə işləyir və hər 5 saniyədə yoxlayır. Fəaliyyət: `POST /api/vault/activity` (siçan, klaviatura, təkər və ya toxunuş işlədilibsə səhifə onu hər 20 saniyədə göndərir), `/api/servers` altında GET olmayan hər sorğu və terminala yazı. Səhifənin 10 saniyəlik yenilənməsi GET-dir və sayılmır; `scroll` bildirilmir, çünki sürüşdürülmüş panelin yenilənməsi onu özü yaradır. Gedən iş (`jobs.anyRunning()`) Center-i açıq saxlayır və tam vaxt iş bitəndə başlayır. `lockCenter` açarı unudur və bütün terminal soketlərini ayırır.
 - Real Center-i işə salan testlər `test/center.js`-dən istifadə edir: müvəqqəti qovluqda, öz `data/`-sı olan surət; əsl qovluğa toxunulmur.
 

@@ -34,7 +34,7 @@ Open `http://localhost:3017`.
 
 Starting it with `node server.js` is meant for development. Install, Update and Reinstall do not work that way, because they read the project from the folder that Docker mounts.
 
-> **Keep port 3017 private.** The master password below locks the saved servers, but it is not a login: while the Center is unlocked, anyone who can open the page can control your servers.
+> **Keep port 3017 private.** The master password below is the Center's login, and it is the only thing between that port and your servers. Do not publish the port to other computers.
 
 ### Master password
 
@@ -42,9 +42,10 @@ The Center keeps the SSH passwords and private keys of your servers in `NovusGat
 
 - **First start:** the page asks you to set a master password (at least 10 characters). Servers saved by an older Center are encrypted with it at that moment.
 - **Every later start:** the page asks for it. Until then nothing about the servers is shown and no connection is made. The key is kept in memory only, so a restart of the Center or of your computer locks it again.
-- **🔒 Lock** (bottom left) locks the Center without stopping it. Open terminals are closed; jobs that already run go on.
+- **It is the login.** Only the browser in which you entered it can use the Center. Another browser, or a program on the same computer, sees a locked Center even while yours is open, and must enter the master password itself. Closing the browser signs it out.
+- **🔒 Lock** (bottom left) locks the Center without stopping it and signs out every browser. Open terminals are closed; jobs that already run go on.
 - **⏱️ Auto-lock** (bottom left): the Center locks itself after 15 minutes without activity, also when the page is closed. Click it to choose 5, 15, 30 minutes, 1 hour or Never. Moving in the page, a change you make and typing in the terminal count as activity; the page's own refresh does not. A running job (install, update ...) keeps the Center open until it ends. The lock can come up to 20 seconds later than the time you chose.
-- **🔑 Master password** (bottom left) changes it: the current password, then the new one twice.
+- **🔑 Master password** (bottom left) changes it: the current password, then the new one twice. Other browsers that were signed in must enter the new one.
 - **After 5 wrong passwords** you wait 30 seconds before the next try.
 
 **The master password cannot be recovered.** It is not saved anywhere. If you forget it, click **Forgot it?** on the lock screen and type `DELETE`: every saved server and its job logs are removed from the Center, you set a new master password and add the servers again. The servers themselves are not touched.

@@ -29,6 +29,7 @@ NovusGate Center/
 │   ├── run.js             # runs a script over SSH, explains its exit code
 │   ├── scripts.js         # loads scripts/*.sh and fills @@NAME@@
 │   ├── selfcheck.js       # is the running copy older than its folder?
+│   ├── session.js         # login: the session of a browser that entered the master password
 │   ├── sse.js             # SSE helpers
 │   ├── ssh.js             # connection config, host key check, sudo for non-root users
 │   ├── store.js           # data/servers.json; setup / locked / unlocked
@@ -71,12 +72,12 @@ Environment variables:
 | Variable | Default | Meaning |
 |----------|---------|---------|
 | `PORT` | `3017` | the port |
-| `HOST` | `127.0.0.1` with `npm start`, `0.0.0.0` in a container | the address to listen on (`lib/listen.js`). The Center has no login, so with `npm start` only this computer reaches it. In Docker the published port decides: publish it as `127.0.0.1:3017:3017` in `docker-compose.yml` to keep it local |
+| `HOST` | `127.0.0.1` with `npm start`, `0.0.0.0` in a container | the address to listen on (`lib/listen.js`). With `npm start` only this computer reaches it. In Docker the published port decides: publish it as `127.0.0.1:3017:3017` in `docker-compose.yml` to keep it local |
 | `CENTER_HOSTS` | empty | extra host names the Center answers to, comma separated. Without it only `localhost`, `127.0.0.1` and `[::1]` are answered; any other `Host` gets 403 (a page of another site that points its name at this computer cannot use the Center) |
 
 ## API
 
-Every `/api` request and the terminal's WebSocket handshake must come from the Center's own origin; a request without an `Origin` header, such as from curl, is allowed. The Center has no login.
+Every `/api` request and the terminal's WebSocket handshake must come from the Center's own origin; a request without an `Origin` header, such as from curl, is allowed. The login (see **Vault**) does not replace this check: a signed-in browser would carry another site's request along.
 
 | Method | Path | Purpose |
 |--------|------|---------|
@@ -84,8 +85,8 @@ Every `/api` request and the terminal's WebSocket handshake must come from the C
 | GET | `/api/center/status` | is the running copy out of date |
 | GET | `/api/vault` | `state`: `setup` (no master password yet), `locked` or `unlocked`; `minLength`, `autoLockMinutes`, `locksIn` (seconds, `null` when it will not lock), `lockedBy` (`idle` or `user` while locked) |
 | POST | `/api/vault/setup` | `{ password }`: the first master password; encrypts plain secrets of an older `servers.json` |
-| POST | `/api/vault/unlock` | `{ password }`; 401 `wrong_password`, 429 `too_many_attempts` after 5 wrong ones (30 s) |
-| POST | `/api/vault/lock` | forget the key and end the terminal sessions |
+| POST | `/api/vault/unlock` | `{ password }`: unlocks the Center and signs this browser in (sets the session cookie); 401 `wrong_password`, 429 `too_many_attempts` after 5 wrong ones (30 s) |
+| POST | `/api/vault/lock` | forget the key, end every session and terminal (signed-in browser only) |
 | POST | `/api/vault/activity` | the page reports a person at work: the auto-lock time starts again |
 | POST | `/api/vault/autolock` | `{ minutes }`: whole minutes 1 to 1440, 0 for never (unlocked only); kept in `servers.json` under `settings` |
 | POST | `/api/vault/password` | `{ current, next }`: change it; every secret is encrypted again |
@@ -185,6 +186,7 @@ A server has no edit route: host and port stay as added, so a remembered key alw
 - A sealed secret is an object, a plain one a string, so a password that looks like ciphertext is still a password.
 - `store.load()` returns readable secrets when unlocked and throws when locked. `update` and `updateServer` work on the file as it is (sealed), so a job that ends after a lock still records its result. A plain secret is never written: without the key the write is refused.
 - While not unlocked, every `/api/servers...` route answers 423 (`setup_required` or `locked`) and the terminal refuses to start. `/api/health`, `/api/center/status` and `/api/vault...` stay open.
+- Login (`lib/session.js`): `setup` and `unlock` give the browser a session, a random token in the cookie `ngc_session_<port>` (`HttpOnly`, `SameSite=Strict`, no `Max-Age`); the Center keeps only its SHA-256, in memory. Every route asks `stateFor(req)`, the Center as that browser sees it: an unlocked Center is `locked` for a browser without a session, so `/api/servers...`, `lock`, `autolock`, `password`, the activity report and the terminal's `start-session` are closed to it, and it signs in with `unlock`. A lock, the auto-lock and a restart end all sessions; a new master password ends the others. `reset` asks the Center's real state, not the browser's: nobody without the password may empty a Center that is open somewhere.
 - Auto-lock (`lib/autolock.js`) runs on the server and checks every 5 seconds. Activity is: `POST /api/vault/activity` (the page sends it every 20 seconds when the mouse, keys, wheel or touch were used), any request under `/api/servers` that is not a GET, and terminal input. The page's 10-second refresh is a GET and does not count; `scroll` is not reported, because the refresh of a scrolled dashboard produces it. A running job (`jobs.anyRunning()`) keeps the Center open and the full time starts when it ends. `lockCenter` forgets the key and disconnects every terminal socket.
 - Tests that start the real Center use `test/center.js`: a copy in a temp folder with its own `data/`, never the real one.
 
