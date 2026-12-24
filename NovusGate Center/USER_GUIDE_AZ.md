@@ -173,13 +173,34 @@ Keçid zamanı VPN bağlantıları qalır; control plane bir dəfə yenidən ba�
 
 iptables-ə geri qayıdış Center-də yoxdur; serverdə edilir və Docker-i yenidən başladır (`docs/runbooks/p3b2-firewall-cutover.md`).
 
+### 🧩 Server setup
+
+Serverin aylarla baxımsız işləməsi üçün lazım olan üç şey. Yeni quraşdırma bunları özü qurur. Əvvəl quraşdırılmış serverin səhifəsində **Server setup** sətri son yoxlamanın nəticəsini (məsələn **2 of 3 set up**) və **Open…** düyməsini göstərir.
+
+| | Nədir | Qurulanda nə olur |
+|---|---|---|
+| **Automatic security updates** | Sistem öz təhlükəsizlik yeniləmələrini hər gün özü quraşdırır (`unattended-upgrades`). | Paket quraşdırılır və işə salınır. Docker bu yolla yenilənmir. Avtomatik reboot açılmır: reboot tələb edən yeniləmə sizi gözləyir və yoxlama bunu deyir. |
+| **Time sync** | Vaxt xidməti saatı düz saxlayır. Panelin iki addımlı giriş kodları və giriş sessiyaları ondan asılıdır. | Quraşdırılmış vaxt xidməti işə salınır (yoxdursa `systemd-timesyncd` quraşdırılır) və saat həqiqətən sinxronlaşana qədər bir dəqiqəyədək gözlənilir. Çıxan UDP 123 portu lazımdır. |
+| **Docker log limit** | Hər konteyner üçün ən çoxu 10 MB-lıq 3 log faylı — loglar diski doldura bilmir. | Limit `/etc/docker/daemon.json`-a yazılır (başqa ayarlar qalır; köhnə fayl `daemon.json.novusgate.bak` kimi saxlanılır), **Docker bir dəfə yenidən başlayır** və NovusGate konteynerləri yenidən yaradılır. Köhnə logları onlarla birlikdə gedir. |
+
+1. **Open…** serverdən hər birinin vəziyyətini soruşur. Heç nə dəyişmir.
+2. İstədiyinizi işarələyin və **Set up** basın. Yalnız çatışmayana toxunulur və hər biri sonra serverdə yoxlanılır. Log hər addımı və hər səbəbi göstərir.
+
+Bilməli olduğunuz:
+
+- Yalnız Docker log limiti nəyisə kəsir: serverdəki bütün konteynerlər bir dəfə yenidən başlayır və panel qısa müddət əlçatmaz olur. Docker yeni ayarlarla qalxmasa, köhnə fayl geri qoyulur.
+- Serverdəki başqa konteynerlər yenidən yaradılana qədər limitsiz loglarını saxlayır; yoxlama onların adını çəkir.
+- Öz ayarlarınız üstündür: seçdiyiniz log limiti, başqa log sürücüsü və ya başqa vaxt xidməti olduğu kimi qalır. `/etc/apt/apt.conf.d/`-dəki öz faylınız yeniləmələri söndürürsə, **Set up** uğursuz olur və faylın adını deyir.
+- Konteynerdə (LXC, OpenVZ) saat host-a məxsusdur; vaxt sinxronu onda **not possible here** kimi göstərilir.
+- **Uninstall** üçünə də toxunmur.
+
 ### 🗑️ Uninstall
 
 > **Bunu geri qaytarmaq olmur.** Məlumatlar lazım ola bilərsə, əvvəlcə ehtiyat nüsxə yükləyin.
 
 `/opt/NovusGate`-i baza ilə birlikdə, NovusGate-in konteynerlərini, image-lərini və volume-larını, WireGuard interfeyslərini, yaratdığı firewall və Fail2ban fayllarını silir. Bundan sonra serverin daxil olan trafiki **hamıya açıqdır**: öz firewall-unuzu qurun.
 
-Başqa konteynerlərə, başqa WireGuard interfeyslərinə və `/var/backups/novusgate`-ə toxunmur.
+Başqa konteynerlərə, başqa WireGuard interfeyslərinə, `/var/backups/novusgate`-ə və server quraşdırmasına (avtomatik təhlükəsizlik yeniləmələri, vaxt xidməti, Docker log limiti) toxunmur.
 
 ### ❌ Remove
 

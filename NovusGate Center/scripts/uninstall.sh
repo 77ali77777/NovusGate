@@ -111,3 +111,4 @@ rm -rf /etc/novusgate /var/lib/novusgate
 
 echo "[6/6] Done."
 echo "[DONE] NovusGate removed. The server is ready for a fresh install."
+echo "[INFO] Left as they are: automatic security updates, the time service and Docker's log limit (/etc/docker/daemon.json)."

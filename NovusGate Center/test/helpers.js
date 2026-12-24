@@ -19,6 +19,7 @@ function generateAll(config) {
     update: scripts.UPDATE_SCRIPT,
     migrate: scripts.DATABASE_MIGRATE_SCRIPT,
     firewallEngine: scripts.FIREWALL_ENGINE_SCRIPT,
+    hostSetup: scripts.HOST_SETUP_SCRIPT,
   };
 }
 

@@ -276,7 +276,8 @@ test('render refuses missing and unused placeholders', () => {
 test('every script file is used and fully rendered', () => {
   const files = fs.readdirSync(path.join(__dirname, '..', 'scripts')).sort();
   assert.deepStrictEqual(files, [
-    'already-installed-guard.sh', 'clean-install-dir.sh', 'ensure-master-key.sh', 'firewall-engine.sh', 'helpers.sh', 'install.sh',
+    'already-installed-guard.sh', 'clean-install-dir.sh', 'ensure-master-key.sh', 'firewall-engine.sh', 'helpers.sh',
+    'host-setup-run.sh', 'host-setup.sh', 'install.sh',
     'migrate.sh', 'preflight.sh', 'reinstall-db-guard.sh', 'reinstall.sh', 'uninstall.sh', 'update.sh',
   ]);
   for (const s of Object.values(generateAll(sampleConfig))) {

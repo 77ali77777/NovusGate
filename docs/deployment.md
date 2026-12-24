@@ -87,6 +87,17 @@ Uyğun gəlməsə exit 5 ilə dayanır və heç nə dəyişmir. Reinstall və Up
 ## VPN qaydaları iptables rejimində (2026-10-15 Update qeydi)
 Update-dən sonra paneldə yaradılmış drop/reject VPN qaydaları iptables rejimində ilk dəfə trafiki kəsməyə başlayır: əvvəl wg ACCEPT-lərinin altında qalırdılar. Update-dən əvvəl Firewall → VPN Rules siyahısına və Network policies matrisinə baxın. Ətraflı: `docs/security.md`.
 
+## Host quraşdırması: avtomatik yeniləmə, vaxt, Docker log limiti (2026-12-24)
+- **Nə vaxt:** təmiz quraşdırmada quraşdırıcı özü (paketlərdən sonra, konteynerlərdən əvvəl); əvvəl quraşdırılmış serverdə Center → **Server setup → Open…** (`POST /api/servers/:id/host-setup`). Update və Reinstall buna toxunmur.
+- **Skript:** `NovusGate Center/scripts/host-setup.sh` (funksiyalar) + `host-setup-run.sh` (`check` / `apply <siyahı>`). Center onu `/tmp/novusgate-host-setup-<12 hex>.sh` kimi yükləyir (0700) və işdən sonra silir; quraşdırıcıda `trap ... EXIT` silir. `install.sh`-ın içinə yerləşdirilmir: o, tək SSH əmri kimi gedir və 32 KiB-dan kiçik qalmalıdır (ölçülüb: 36 KB-lıq əmri ssh2 serveri "Unable to exec" ilə rədd edir).
+- **Serverdə dəyişənlər (yalnız çatışmayan yerdə):**
+  - `unattended-upgrades` paketi; `apt-daily.timer` və `apt-daily-upgrade.timer` (`enable --now`); `/etc/apt/apt.conf.d/52novusgate-auto-upgrades` — **yalnız** paketin öz `20auto-upgrades` faylı yeniləməni açmayıbsa yazılır. apt-da sonra oxunan fayl üstündür: `99…` faylı söndürürsə, qurulma uğursuz olur və faylın adını deyir.
+  - vaxt: `timedatectl set-ntp true`; heç bir vaxt xidməti yoxdursa (`CanNTP=no`) `systemd-timesyncd` paketi. İşləyən başqa xidmətə (chrony, ntpsec ...) toxunulmur.
+  - `/etc/docker/daemon.json` → `"log-opts": {"max-size": "10m", "max-file": "3"}` (digər açarlar qalır; köhnə fayl `daemon.json.novusgate.bak`), sonra `systemctl restart docker` və `compose up -d --force-recreate` (NovusGate konteynerləri; köhnə logları silinir).
+- **Docker restart:** serverdəki **bütün** konteynerlər bir dəfə yenidən başlayır. Təmiz quraşdırmada bu, `setup-firewall.sh`-ın onsuz da etdiyi restartdan əlavə ikinci restartdır (NovusGate konteynerləri hələ yoxdur).
+- **Geri dönüş:** `daemon.json.novusgate.bak`-ı geri köçürüb `systemctl restart docker` (fayl əvvəl yox idisə, `daemon.json`-ı silib restart); yeniləmələr üçün `52novusgate-auto-upgrades`-i silmək və ya `apt-get remove unattended-upgrades`; vaxt üçün `timedatectl set-ntp false`. Uninstall bunların heç birinə toxunmur.
+- **Avtomatik reboot açılmır** (`Unattended-Upgrade::Automatic-Reboot` dəyişdirilmir); reboot gözləyən yeniləmə varsa (`/var/run/reboot-required`) yoxlama xəbərdarlıq edir.
+
 ## Telegram bildirişləri (P8)
 - Panel → Settings → **Telegram notifications** bölməsində qurulur, env dəyişəni lazım deyil. Control-plane serverdən `https://api.telegram.org`-a çıxış imkanı olmalıdır.
 - Miqrasiya `011_notification_settings.sql` yeniləmədə avtomatik tətbiq olunur.

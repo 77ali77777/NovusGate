@@ -17,7 +17,10 @@ const {
   FIREWALL_ENGINE_SCRIPT,
   EXIT_ALREADY_NFT,
   FIREWALL_CONFIRM_SECONDS,
+  HOST_SETUP_SCRIPT,
+  EXIT_SETUP_MISSING,
 } = require('./lib/scripts');
+const { parseState: parseHostSetup, componentsProblem } = require('./lib/hostsetup');
 const { endWithError } = require('./lib/sse');
 const { runScript, doneMessage } = require('./lib/run');
 const { createJobLogs, teeSSE } = require('./lib/joblog');
@@ -377,6 +380,7 @@ app.get('/api/servers', (req, res) => {
     lastCheck: s.lastCheck,
     installedAt: s.installedAt,
     hostKey: s.hostKey || null, // fingerprint of the remembered SSH host key
+    hostSetup: s.hostSetup || null, // the last host setup check
     history: s.history
   }));
   res.json(servers);
@@ -519,6 +523,8 @@ app.get('/api/servers/:id/status', async (req, res) => {
       cpuUsage,
       uptime,
       firewallEngine,
+      // What the last host setup check found (not asked again here).
+      hostSetup: server.hostSetup || null,
       lastCheck: server.lastCheck,
       // Read again: the first connection has just remembered it.
       hostKey: (loadServers().servers.find((s) => s.id === server.id) || {}).hostKey || null
@@ -1016,6 +1022,14 @@ app.post('/api/servers/:id/install', async (req, res) => {
       dbPassword: req.body.dbPassword
     };
 
+    // A fresh install also sets the host up (security updates, time sync,
+    // Docker log limit): the script for it travels as a file of its own.
+    const isInstall = !update && !reinstall && !migrateOnly;
+    if (isInstall) {
+      config.hostSetupPath = `/tmp/novusgate-host-setup-${crypto.randomBytes(6).toString('hex')}.sh`;
+      await uploadText(conn, config.hostSetupPath, HOST_SETUP_SCRIPT, 0o700);
+    }
+
     let script = GENERATE_INSTALL_SCRIPT(config);
     if (migrateOnly) script = DATABASE_MIGRATE_SCRIPT;
     else if (update) script = UPDATE_SCRIPT;
@@ -1028,17 +1042,19 @@ app.post('/api/servers/:id/install', async (req, res) => {
     
     // The API key is no longer copied into web/.env: since P4b the panel
     // calls the API through its own nginx, which adds the key.
-    const isInstall = !update && !reinstall && !migrateOnly;
-    runScript(conn, `${envs}\n${script}`, res, (code) => {
+    runScript(conn, `${envs}\n${script}`, res, (code, output) => {
       release();
       // A refused install on an already-installed server keeps its status.
       const alreadyInstalled = code === EXIT_ALREADY_INSTALLED && isInstall;
       const action = update ? 'update' : (reinstall ? 'reinstall' : 'install');
+      // A fresh install sets the host up and says where it stands.
+      const hostSetup = isInstall ? parseHostSetup(output) : null;
       addHistory(server.id, { action, source, success: code === 0 }, (s) => {
         if (!alreadyInstalled) {
           s.status = code === 0 ? 'installed' : 'error';
           s.installedAt = new Date().toISOString();
         }
+        if (hostSetup) s.hostSetup = { ...hostSetup, checkedAt: new Date().toISOString() };
       });
 
       res.write(`data: ${JSON.stringify({ done: true, success: code === 0, message: doneMessage(code, { install: isInstall }) })}\n\n`);
@@ -1210,6 +1226,72 @@ app.post('/api/servers/:id/firewall-engine', async (req, res) => {
   } catch (err) {
     release();
     // runScript has answered already when the command could not be started.
+    if (!res.writableEnded) endWithError(res, err);
+  }
+});
+
+// POST /api/servers/:id/host-setup - { action: "check" } or
+// { action: "apply", components: ["updates", "time", "docker-logs"] }.
+// What a server needs besides NovusGate: automatic security updates, time
+// sync and the Docker log limit (scripts/host-setup.sh). check changes
+// nothing; apply sets up the named components where they are missing and
+// verifies them. The state the script reports is remembered for the page.
+app.post('/api/servers/:id/host-setup', async (req, res) => {
+  const server = loadServers().servers.find(s => s.id === req.params.id);
+  if (!server) {
+    return res.status(404).json({ error: 'Server not found' });
+  }
+  const action = req.body && req.body.action;
+  if (action !== 'check' && action !== 'apply') {
+    return res.status(400).json({ error: 'action must be check or apply' });
+  }
+  const components = action === 'apply' ? req.body.components : [];
+  if (action === 'apply') {
+    const problem = componentsProblem(components);
+    if (problem) return res.status(400).json({ error: problem });
+  }
+  const job = action === 'check' ? 'host-setup-check' : 'host-setup';
+  const release = startJob(res, server, job);
+  if (!release) return;
+
+  res.setHeader('Content-Type', 'text/event-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.setHeader('Connection', 'keep-alive');
+  res.flushHeaders();
+  teeSSE(res, jobLogs.start(server.id, job, server));
+  const remotePath = `/tmp/novusgate-host-setup-${crypto.randomBytes(6).toString('hex')}.sh`;
+  // The names were checked against the fixed list above.
+  const args = action === 'check' ? 'check' : `apply ${components.join(',')}`;
+
+  let conn = null;
+  try {
+    res.write(`data: ${JSON.stringify({ text: `[INFO] Connecting to ${server.host}...\n` })}\n\n`);
+    conn = await createSSHConnection(server);
+    await uploadText(conn, remotePath, HOST_SETUP_SCRIPT, 0o700);
+    runScript(conn, `export DEBIAN_FRONTEND=noninteractive; bash ${remotePath} ${args}; status=$?; rm -f ${remotePath}; exit $status`, res, (code, output) => {
+      release();
+      const state = parseHostSetup(output);
+      const hostSetup = state ? { ...state, checkedAt: new Date().toISOString() } : null;
+      // A check that found something missing is still a check that worked.
+      const success = action === 'check' ? (code === 0 || code === EXIT_SETUP_MISSING) && !!state : code === 0;
+      const remember = (s) => {
+        if (hostSetup) s.hostSetup = hostSetup;
+      };
+      if (action === 'apply') addHistory(server.id, { action: 'host-setup', components, success }, remember);
+      else store.updateServer(server.id, remember);
+      let message = '';
+      if (!success) {
+        message = action === 'check'
+          ? 'The check did not finish. See the log above.'
+          : 'Not everything could be set up: see the [ERROR] lines above.';
+      }
+      res.write(`data: ${JSON.stringify({ done: true, success, message, hostSetup })}\n\n`);
+      res.end();
+    }, release);
+  } catch (err) {
+    // The login or the upload failed; runScript answers for itself.
+    release();
+    if (conn) conn.end();
     if (!res.writableEnded) endWithError(res, err);
   }
 });

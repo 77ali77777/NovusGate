@@ -763,6 +763,20 @@
       line-height: 1.45;
       text-align: left;
     }
+    /* Server setup: one line per part, its state on the right */
+    .host-setup-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .host-setup-row label { display: inline-flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; }
+    .host-setup-row input[type="checkbox"] { width: auto; margin: 0; flex-shrink: 0; }
+    .host-setup-row .badge { white-space: nowrap; flex-shrink: 0; }
     .help-tip-panel > span { display: block; }
     .help-tip-panel > span + span { margin-top: 6px; }
     .help-tip-panel b { color: var(--accent); font-weight: 600; }
@@ -1148,6 +1162,35 @@
     </div>
   </div>
 
+  <!-- Server setup: automatic security updates, time sync, Docker log limit -->
+  <div class="modal" id="hostSetupModal">
+    <div class="modal-content" style="max-width: 760px;">
+      <h2 class="modal-title" style="margin-bottom: 12px;">🧩 Server setup <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What this is for:</b> Three things a server needs to run for months without anyone looking at it. New installations get them from the installer; this window is for servers installed earlier, and it shows where every server stands.</span><span><b>What it does:</b> The check asks the server about each one and changes nothing. Set up switches on only what you ticked and what is really missing, then checks on the server that it works. What is set up already is left alone.</span><span><b>Rules:</b> Nothing here reboots the server. Only the Docker log limit interrupts something: Docker restarts once. One job runs on a server at a time.</span><span><b>How to use it:</b> Read the three lines, tick what you want and press Set up. The log shows every step and every reason.</span></span></h2>
+      <p class="vault-text">Three things a server needs to run for months without anyone looking at it. The check changes nothing; Set up switches on only what you tick, and only where it is missing.</p>
+      <div id="hostSetupList" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px;">
+        <div class="host-setup-row">
+          <span><label for="hostSetup-updates"><input type="checkbox" id="hostSetup-updates" onchange="updateHostSetupButton()"> Automatic security updates</label> <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> The server installs the security updates of its operating system by itself, every day (unattended-upgrades).</span><span><b>Who needs it:</b> Every server that is reachable from the internet: a security hole that is fixed upstream stays open here until the update is installed.</span><span><b>If you change it:</b> Ticked: the package is installed and switched on. The system&#x27;s own list decides what is installed, by default its security updates; Docker comes from another source and is not updated this way. NovusGate does not switch on automatic reboots: an update that needs one (a new kernel) waits for you, and the check says when one waits.</span></span></span>
+          <span class="badge badge-info" id="hostSetupState-updates">not checked</span>
+        </div>
+        <div class="host-setup-row">
+          <span><label for="hostSetup-time"><input type="checkbox" id="hostSetup-time" onchange="updateHostSetupButton()"> Time sync</label> <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> A time service that keeps the server&#x27;s clock right: the one that is installed already, or systemd-timesyncd.</span><span><b>Who needs it:</b> Everyone. The panel&#x27;s two-step login codes and sign-in sessions depend on the right time, and so do fail2ban&#x27;s time windows and the time in every log line.</span><span><b>If you change it:</b> Ticked: the time service is switched on (installed first when there is none) and the server waits up to a minute until the clock is really synchronized. It needs outgoing UDP port 123. In a container (LXC, OpenVZ) the clock belongs to the host and nothing can be set up.</span></span></span>
+          <span class="badge badge-info" id="hostSetupState-time">not checked</span>
+        </div>
+        <div class="host-setup-row">
+          <span><label for="hostSetup-docker-logs"><input type="checkbox" id="hostSetup-docker-logs" onchange="updateHostSetupButton()"> Docker log limit</label> <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> A size limit for the log file Docker keeps for every container: at most 10 MB per file and 3 files per container. Without it a log grows until the disk is full.</span><span><b>Who needs it:</b> Every server: a full disk stops the database, and with it the panel.</span><span><b>If you change it:</b> Ticked: the limit is written to /etc/docker/daemon.json (other settings there stay, the old file is kept beside it) and Docker restarts once, so every container on this server restarts and the panel is away for a short time. The NovusGate containers are then created again, because a container keeps the log settings it was created with; their old logs go with them. If Docker does not start with the new settings, the old ones are put back.</span></span></span>
+          <span class="badge badge-info" id="hostSetupState-docker-logs">not checked</span>
+        </div>
+      </div>
+      <p class="vault-text" id="hostSetupChecked" style="font-size: 0.8rem; margin-bottom: 8px;"></p>
+      <pre id="hostSetupLog" class="output-log" style="display: none; max-height: 240px; overflow-y: auto; white-space: pre-wrap;"></pre>
+      <div class="modal-actions" style="margin-top: 16px; padding-top: 12px;">
+        <button type="button" class="btn" onclick="closeModal('hostSetupModal')">Close</button>
+        <button type="button" class="btn btn-info" id="hostSetupCheck" onclick="runHostSetup('check')">Check again</button>
+        <button type="button" class="btn btn-primary" id="hostSetupApply" onclick="runHostSetup('apply')" disabled>Set up</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Change the master password -->
   <div class="modal" id="masterPasswordModal">
     <div class="modal-content">
@@ -1290,7 +1333,8 @@
         'prune_images': '📀',
         'prune_volumes': '💾',
         'join-vpn': '🔐',
-        'firewall-engine': '🧱'
+        'firewall-engine': '🧱',
+        'host-setup': '🧩'
       };
       return icons[action] || '📌';
     }
@@ -1311,7 +1355,8 @@
         'prune_images': 'Image cleanup',
         'prune_volumes': 'Volume cleanup',
         'join-vpn': 'VPN joined',
-        'firewall-engine': 'Firewall engine: nftables'
+        'firewall-engine': 'Firewall engine: nftables',
+        'host-setup': 'Server setup'
       };
       return names[action] || action;
     }
@@ -1505,6 +1550,8 @@
           throw failure;
         }
         
+        // The Server setup window starts from what the last check found.
+        hostSetupState = status.hostSetup || null;
         renderServerDashboard(status);
         
         // Restore scroll and reset button
@@ -1627,6 +1674,15 @@
                   <span id="firewallEngineValue" style="display: flex; align-items: center; gap: 8px;">
                     <b>${status.firewallEngine === 'nft' ? 'nftables' : 'iptables (older)'}</b>
                     ${status.firewallEngine === 'nft' ? '' : '<button class="btn btn-info" style="padding: 2px 10px; font-size: 0.75rem;" onclick="openFirewallEngine()">Switch…</button>'}
+                  </span>
+                </div>` : ''}
+                <!-- Host setup of an installed NovusGate: what the last check found -->
+                ${status.isInstalled ? `
+                <div style="border-top: 1px solid var(--border); padding-top: 10px; font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                  <span style="color: var(--text-muted);">🧩 Server setup <button type="button" class="help-tip" aria-label="Help" aria-expanded="false">?</button><span class="help-tip-text" hidden><span><b>What it is:</b> Three things a server needs besides NovusGate: automatic security updates, time sync and a size limit for Docker&#x27;s logs. The value is what the last check found.</span><span><b>Who needs it:</b> Servers installed before the installer set these up. On a new installation they are set up already, and this line only shows it.</span><span><b>If you change it:</b> Open shows each of the three with its state and asks the server again. Nothing changes until you tick something there and press Set up.</span></span></span>
+                  <span id="hostSetupValue" style="display: flex; align-items: center; gap: 8px;">
+                    <b>${hostSetupSummary(status.hostSetup)}</b>
+                    <button class="btn btn-info" style="padding: 2px 10px; font-size: 0.75rem;" onclick="openHostSetup()">Open…</button>
                   </span>
                 </div>` : ''}
                 <!-- SSH host key: remembered at the first connection -->
@@ -1958,6 +2014,127 @@
       }
       // The dashboard behind the window shows the new engine.
       if (switched) refreshStatus(true);
+    }
+
+    // ---- Server setup: automatic security updates, time sync and the
+    // Docker log limit (scripts/host-setup.sh).
+    const HOST_SETUP_PARTS = ['updates', 'time', 'docker-logs'];
+    const HOST_SETUP_STATES = {
+      ok: ['✓ set up', 'badge-success'],
+      missing: ['missing', 'badge-warning'],
+      waiting: ['clock not synchronized yet', 'badge-warning'],
+      na: ['not possible here', 'badge-info']
+    };
+    // What the selected server reported last: { updates, time, 'docker-logs', checkedAt }.
+    let hostSetupState = null;
+    let hostSetupBusy = false;
+    const hostSetupDone = (value) => value === 'ok' || value === 'na';
+
+    // hostSetupSummary is the short value in the Resources card.
+    function hostSetupSummary(state) {
+      if (!state) return 'not checked yet';
+      const done = HOST_SETUP_PARTS.filter((part) => hostSetupDone(state[part])).length;
+      return `${done} of ${HOST_SETUP_PARTS.length} set up`;
+    }
+
+    // renderHostSetup shows the state of each part and ticks what is missing.
+    function renderHostSetup() {
+      for (const part of HOST_SETUP_PARTS) {
+        const value = hostSetupState ? hostSetupState[part] : null;
+        const [text, style] = HOST_SETUP_STATES[value] || ['not checked', 'badge-info'];
+        const badge = document.getElementById('hostSetupState-' + part);
+        badge.textContent = text;
+        badge.className = 'badge ' + style;
+        const box = document.getElementById('hostSetup-' + part);
+        box.checked = !!value && !hostSetupDone(value);
+        box.disabled = hostSetupBusy || !value || hostSetupDone(value);
+      }
+      const checked = document.getElementById('hostSetupChecked');
+      checked.textContent = hostSetupState && hostSetupState.checkedAt ? 'Last checked: ' + new Date(hostSetupState.checkedAt).toLocaleString() : '';
+      updateHostSetupButton();
+    }
+
+    function updateHostSetupButton() {
+      const any = HOST_SETUP_PARTS.some((part) => document.getElementById('hostSetup-' + part).checked);
+      document.getElementById('hostSetupApply').disabled = hostSetupBusy || !any;
+      document.getElementById('hostSetupCheck').disabled = hostSetupBusy;
+    }
+
+    // openHostSetup shows the last known state and asks the server again.
+    function openHostSetup() {
+      if (!selectedServer) return;
+      const log = document.getElementById('hostSetupLog');
+      log.style.display = 'none';
+      log.textContent = '';
+      renderHostSetup();
+      document.getElementById('hostSetupModal').classList.add('active');
+      runHostSetup('check');
+    }
+
+    // runHostSetup('check') asks the server where it stands; 'apply' sets up
+    // the ticked parts. The log shows every step as the server reports it.
+    async function runHostSetup(action) {
+      if (hostSetupBusy || !selectedServer) return;
+      const components = action === 'apply' ? HOST_SETUP_PARTS.filter((part) => document.getElementById('hostSetup-' + part).checked) : [];
+      if (action === 'apply' && components.length === 0) return;
+      if (components.includes('docker-logs') && !confirm('Set the Docker log limit?\n\nDocker restarts once: every container on this server restarts and the panel is away for a short time. The NovusGate containers are created again and their old logs are removed.')) return;
+      const log = document.getElementById('hostSetupLog');
+      log.style.display = 'block';
+      log.textContent = '';
+      hostSetupBusy = true;
+      renderHostSetupBusy();
+      try {
+        const res = await fetch(`/api/servers/${selectedServer.id}/host-setup`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action, components })
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          log.textContent = '[ERROR] ' + (err.error || `Request failed (${res.status})`);
+          return;
+        }
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = '';
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          buffer += decoder.decode(value, { stream: true });
+          const events = buffer.split('\n\n');
+          buffer = events.pop();
+          for (const ev of events) {
+            if (!ev.startsWith('data: ')) continue;
+            const data = JSON.parse(ev.slice(6));
+            if (data.text) log.textContent += data.text;
+            if (data.error) log.textContent += '\n[ERROR] ' + data.error + '\n';
+            if (data.done) {
+              if (data.hostSetup) hostSetupState = data.hostSetup;
+              const good = action === 'apply' ? '✅ Set up and verified.' : '✅ The check is done.';
+              log.textContent += data.success ? '\n' + good + '\n' : '\n❌ ' + (data.message || 'Failed') + '\n';
+            }
+            log.scrollTop = log.scrollHeight;
+          }
+        }
+      } catch (err) {
+        log.textContent += '\n[ERROR] ' + err.message + '\n';
+      } finally {
+        hostSetupBusy = false;
+        renderHostSetup();
+      }
+      // The card behind the window shows the new state, and the history
+      // its new line.
+      if (action === 'apply' && selectedServer) {
+        await loadServers();
+        selectedServer = servers.find((s) => s.id === selectedServer.id) || selectedServer;
+      }
+      refreshStatus(true);
+    }
+
+    // While a job runs nothing in the window can be changed.
+    function renderHostSetupBusy() {
+      for (const part of HOST_SETUP_PARTS) document.getElementById('hostSetup-' + part).disabled = true;
+      updateHostSetupButton();
     }
 
     async function streamResponse(response, outputElement) {
@@ -3138,6 +3315,7 @@
       closeModal('masterPasswordModal');
       closeModal('autoLockModal');
       closeModal('firewallEngineModal');
+      closeModal('hostSetupModal');
       closeModal('addServerModal');
       selectedServer = null;
       servers = [];

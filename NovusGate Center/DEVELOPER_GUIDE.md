@@ -21,6 +21,7 @@ NovusGate Center/
 ├── lib/
 │   ├── archive.js         # packs server/ and web/ (tar)
 │   ├── autolock.js        # locks the Center after a time without activity
+│   ├── hostsetup.js       # Server setup: reads the script's [STATE] line, checks the requested components
 │   ├── hostkey.js         # SSH host key: remembered at first use, checked later
 │   ├── joblog.js          # full output of each job in data/jobs/
 │   ├── jobs.js            # one long job per server
@@ -101,6 +102,7 @@ Every `/api` request and the terminal's WebSocket handshake must come from the C
 | POST | `/api/servers/:id/uninstall` | remove NovusGate |
 | POST | `/api/servers/:id/join-vpn` | run the panel's device install script (SSE) |
 | POST | `/api/servers/:id/firewall-engine` | `{ action: "check" \| "switch" }` (SSE): look whether the server can move from the iptables firewall engine to nftables, or move it. A switch is confirmed over a new SSH login; without it the server undoes it by itself |
+| POST | `/api/servers/:id/host-setup` | `{ action: "check" }` or `{ action: "apply", components: ["updates", "time", "docker-logs"] }` (SSE): automatic security updates, time sync and the Docker log limit. `check` changes nothing; `apply` sets up the named components where they are missing and verifies them. The state the script reports is kept as `hostSetup` of the server (the list and the status carry it) |
 | POST | `/api/servers/:id/command` | run one command |
 | GET | `/api/servers/:id/jobs` | job logs |
 | GET | `/api/servers/:id/jobs/:name` | one log; `?download=1` downloads it |
@@ -141,6 +143,8 @@ The bash lives in `scripts/*.sh` and is rendered by `lib/scripts.js`:
 | `reinstall.sh` | new code over the kept data |
 | `migrate.sh` | database migrations only |
 | `firewall-engine.sh` | `check`, `switch`, `confirm`: the iptables engine to nftables. `switch` checks, writes a rollback script and arms a systemd timer for it, sets `FIREWALL_ENGINE=nft`, waits for the control plane's "handed over to nftables", verifies (table loaded, SSH port open, ruleset saved for boot, fail2ban has a ban action) and arms the timer again for the confirmation (300 s). `confirm` stops the timer. Any failure after arming runs the rollback at once |
+| `host-setup.sh` | functions: detect → set up → verify for automatic security updates (`unattended-upgrades`), time sync and the Docker log limit (`daemon.json`, validated by `dockerd --validate` with the options Docker runs with; a failed restart puts the old file back). Ends with one `[STATE] updates=… time=… docker-logs=…` line, read by `lib/hostsetup.js` |
+| `host-setup-run.sh` | `check` and `apply <list>` around those functions. The Center uploads it as a file: for **Server setup**, and for a fresh install, whose `install.sh` runs it. It is not a part of `install.sh` because that one is sent as a single SSH command and has to stay below 32 KiB |
 | `uninstall.sh` | removes NovusGate |
 | `preflight.sh` | checks the host before anything changes |
 | `helpers.sh` | `compose`, `apt_get` and other shared functions |

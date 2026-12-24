@@ -4,6 +4,9 @@ set -e
 @@SHELL_HELPERS@@
 
 INSTALL_DIR="/opt/NovusGate"
+# The host setup script, uploaded by the Center for this run only.
+HOST_SETUP_SCRIPT=@@HOST_SETUP_SCRIPT@@
+trap 'if [ -n "$HOST_SETUP_SCRIPT" ]; then rm -f "$HOST_SETUP_SCRIPT"; fi' EXIT
 RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -168,6 +171,17 @@ F2B
   log_info "Fail2Ban installed and configured ✓"
 else
   log_info "Fail2Ban already installed ✓"
+fi
+
+# Host setup: automatic security updates, time sync and the Docker log
+# limit. Docker restarts here when the limit is new; no NovusGate container
+# exists yet. A component that cannot be set up does not stop the install:
+# Center > Server setup shows it and tries again.
+log_info "Setting up the host (security updates, time sync, Docker log limit)..."
+if [ -n "$HOST_SETUP_SCRIPT" ] && [ -f "$HOST_SETUP_SCRIPT" ]; then
+  bash "$HOST_SETUP_SCRIPT" apply updates,time,docker-logs || log_warn "Some host setup is missing (see the lines above). Center > Server setup can try again."
+else
+  log_warn "The host setup script was not uploaded, so this step is skipped. Center > Server setup does it."
 fi
 
 # Generate Keys

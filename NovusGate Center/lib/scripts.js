@@ -89,6 +89,19 @@ const EXIT_PREFLIGHT = 5;
 // and PREFLIGHT_DIR are overridable for tests.
 const PREFLIGHT_FN = load('preflight.sh');
 
+// Host setup: automatic security updates, time sync and the Docker log
+// limit, each detected, set up where missing and verified
+// (HOST_SETUP_SCRIPT: "check" changes nothing, "apply <list>" sets up the
+// named components). The Center runs it on servers installed earlier
+// (Server setup) and uploads it for the installer, which runs it on a fresh
+// server. It is a file of its own and not a part of the install script:
+// that one is sent as a single SSH command and has to stay small.
+const HOST_SETUP_FN = load('host-setup.sh');
+const HOST_SETUP_COMPONENTS = ['updates', 'time', 'docker-logs'];
+// Exit code of the check when a component is missing (not a failure).
+const EXIT_SETUP_MISSING = 20;
+const HOST_SETUP_SCRIPT = template('host-setup-run.sh')({ SHELL_HELPERS, HOST_SETUP_FN, EXIT_SETUP_MISSING });
+
 const installTemplate = template('install.sh');
 const GENERATE_INSTALL_SCRIPT = (config) =>
   installTemplate({
@@ -96,6 +109,7 @@ const GENERATE_INSTALL_SCRIPT = (config) =>
     ALREADY_INSTALLED_GUARD,
     PREFLIGHT_FN,
     EXIT_PREFLIGHT,
+    HOST_SETUP_SCRIPT: shellQuote(config.hostSetupPath || ''), // where the Center uploaded it
     MASTER_KEY_GEN,
     ADMIN_USERNAME: shellQuote(config.adminUsername || 'admin'),
     ADMIN_PASSWORD: shellQuote(config.adminPassword || ''), // empty: generated on the server
@@ -172,4 +186,8 @@ module.exports = {
   EXIT_ALREADY_NFT,
   EXIT_NOTHING_TO_CONFIRM,
   FIREWALL_CONFIRM_SECONDS,
+  HOST_SETUP_FN,
+  HOST_SETUP_COMPONENTS,
+  EXIT_SETUP_MISSING,
+  HOST_SETUP_SCRIPT,
 };

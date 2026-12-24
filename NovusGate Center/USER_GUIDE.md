@@ -171,13 +171,34 @@ VPN connections stay up during the switch; the control plane restarts once. If o
 
 The way back to iptables is not in the Center; it is done on the server and restarts Docker (`docs/runbooks/p3b2-firewall-cutover.md`).
 
+### 🧩 Server setup
+
+Three things a server needs to run for months without anyone looking at it. A new installation sets them up by itself. For a server installed earlier, its page shows **Server setup** with what the last check found (for example **2 of 3 set up**) and **Open…**.
+
+| | What it is | What setting it up does |
+|---|---|---|
+| **Automatic security updates** | The system installs its own security updates every day (`unattended-upgrades`). | Installs the package and switches it on. Docker is not updated this way. Automatic reboots are not switched on: an update that needs a reboot waits for you, and the check says when one waits. |
+| **Time sync** | A time service keeps the clock right. The panel's two-step login codes and sign-in sessions depend on it. | Switches on the time service that is installed (or installs `systemd-timesyncd`) and waits up to a minute until the clock is really synchronized. Needs outgoing UDP port 123. |
+| **Docker log limit** | At most 10 MB per log file and 3 files per container, so that logs cannot fill the disk. | Writes the limit to `/etc/docker/daemon.json` (other settings stay; the old file is kept as `daemon.json.novusgate.bak`), **restarts Docker once** and creates the NovusGate containers again. Their old logs go with them. |
+
+1. **Open…** asks the server where each one stands. Nothing is changed.
+2. Tick what you want and press **Set up**. Only what is missing is touched, and each one is checked on the server afterwards. The log shows every step and every reason.
+
+What you should know:
+
+- Only the Docker log limit interrupts anything: every container on the server restarts once and the panel is away for a short time. If Docker does not start with the new settings, the old file is put back.
+- Other containers on the server keep their unlimited logs until you create them again; the check names them.
+- Your own settings win: a log limit you chose, another log driver or another time service is left as it is. If a file of yours in `/etc/apt/apt.conf.d/` switches updates off, **Set up** fails and names the file.
+- In a container (LXC, OpenVZ) the clock belongs to the host; time sync is then shown as **not possible here**.
+- **Uninstall** leaves all three as they are.
+
 ### 🗑️ Uninstall
 
 > **This cannot be undone.** Download a backup first if you may need the data.
 
 It deletes `/opt/NovusGate` with the database, NovusGate's containers, images and volumes, its WireGuard interfaces, and the firewall and Fail2ban files it created. The server's incoming traffic is then **open to all**: set up your own firewall afterwards.
 
-It leaves other containers, other WireGuard interfaces and `/var/backups/novusgate`.
+It leaves other containers, other WireGuard interfaces, `/var/backups/novusgate` and the server setup (automatic security updates, the time service, Docker's log limit).
 
 ### ❌ Remove
 

@@ -9,6 +9,7 @@ One release number covers the control plane, the web panel and NovusGate Center 
 Changes since 0.7.0, made in October 2026.
 
 ### Upgrade notes
+- **New installations also set the host up**: automatic security updates, time sync and a size limit for Docker's logs. A server installed earlier gets them from Center → **Server setup → Open…**; nothing changes until you tick something there. Setting the Docker log limit restarts Docker once (every container on the server restarts), and the NovusGate containers are created again, so their old logs are gone.
 - **New installations use the nftables firewall engine.** A server installed earlier stays on iptables until you move it: Center → **Update**, then **Firewall engine → Switch…**. The Center checks the server first, and the server returns to iptables by itself when the switch is not confirmed.
 - **If you switched a server to nftables by hand before** (`FIREWALL_ENGINE=nft` in `.env`): its Fail2Ban SSH jail may run without a ban action and ban nobody. Run Center → **Update** once (or `fail2ban-client reload --restart --all` on the server). The panel's **Fail2Ban → Protection check** shows it.
 - **Fail2Ban is stricter after the update.** The control plane writes `/etc/fail2ban/jail.d/novusgate-settings.local` at its first start: bans of the same address grow (1 h, 2 h, 4 h ... up to a week) and Repeat offenders is on. Your first ban, attempts and counting time stay as they are. Change or switch them off under **Fail2Ban → Settings**. An API client that relied on `206 partial` from `PUT /system/fail2ban/jail/settings` now gets 200, or 400/409 with nothing changed.
@@ -18,6 +19,7 @@ Changes since 0.7.0, made in October 2026.
 - WireGuard interfaces are now systemd units on the host (`wg-quick@wgN`). Existing interfaces are taken over.
 
 ### Added
+- NovusGate Center: **Server setup** for automatic security updates (`unattended-upgrades`), time sync and the Docker log limit (10 MB × 3 files per container). It checks the server without changing anything, sets up only what is missing, and verifies each one on the server. Docker checks the new settings before it is restarted with them, and a failed restart puts the old file back. The installer does the same on a fresh server.
 - NovusGate Center: **Firewall engine → Switch…** moves a server from the iptables engine to nftables. **Check only** says whether it can switch; **Switch** arms a timer on the server, switches, and keeps the switch only after a new SSH login from the Center.
 - Every page and every tab has a **?** that opens a short explanation in four parts: what it is for, what it does, its rules and how to use it (English and Azerbaijani).
 - Two-step login for panel users: a code from an authenticator app (Google Authenticator, Microsoft Authenticator, Authy ...) after the password, ten one-time recovery codes, an admin reset for a lost phone, and a setting that requires it of every user.

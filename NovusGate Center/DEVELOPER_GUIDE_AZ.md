@@ -21,6 +21,7 @@ NovusGate Center/
 ├── lib/
 │   ├── archive.js         # server/ və web/-i arxivləyir (tar)
 │   ├── autolock.js        # fəaliyyət olmadıqda Center-i kilidləyir
+│   ├── hostsetup.js       # Server setup: skriptin [STATE] sətrini oxuyur, istənilən komponentləri yoxlayır
 │   ├── session.js         # giriş: master parolu daxil etmiş brauzerin sessiyası
 │   ├── hostkey.js         # SSH host açarı: ilk qoşulmada yadda saxlanılır, sonra yoxlanılır
 │   ├── joblog.js          # hər işin tam çıxışı, data/jobs/
@@ -101,6 +102,7 @@ Bütün `/api` sorğuları və terminalın WebSocket handshake-i Center-in öz o
 | POST | `/api/servers/:id/uninstall` | NovusGate-i silmə |
 | POST | `/api/servers/:id/join-vpn` | panelin cihaz quraşdırma skriptini icra etmə (SSE) |
 | POST | `/api/servers/:id/firewall-engine` | `{ action: "check" \| "switch" }` (SSE): serverin iptables firewall mühərrikindən nftables-ə keçə bilib-bilmədiyinə baxır və ya keçirir. Keçid yeni SSH girişi ilə təsdiqlənir; o olmasa server onu özü geri qaytarır |
+| POST | `/api/servers/:id/host-setup` | `{ action: "check" }` və ya `{ action: "apply", components: ["updates", "time", "docker-logs"] }` (SSE): avtomatik təhlükəsizlik yeniləmələri, vaxt sinxronu və Docker log limiti. `check` heç nə dəyişmir; `apply` adı çəkilən komponentləri çatışmayan yerdə qurur və yoxlayır. Skriptin bildirdiyi vəziyyət serverin `hostSetup` sahəsində saxlanılır (siyahı və status onu qaytarır) |
 | POST | `/api/servers/:id/command` | bir əmr icra etmə |
 | GET | `/api/servers/:id/jobs` | iş logları |
 | GET | `/api/servers/:id/jobs/:name` | bir log; `?download=1` onu yükləyir |
@@ -141,6 +143,8 @@ Bash `scripts/*.sh` fayllarındadır və `lib/scripts.js` tərəfindən doldurul
 | `reinstall.sh` | saxlanılan məlumatların üstünə yeni kod |
 | `migrate.sh` | yalnız baza miqrasiyaları |
 | `firewall-engine.sh` | `check`, `switch`, `confirm`: iptables mühərrikindən nftables-ə. `switch` yoxlayır, geri qaytarma skriptini yazır və onun üçün systemd taymeri qurur, `FIREWALL_ENGINE=nft` yazır, control plane-in "handed over to nftables" sətrini gözləyir, yoxlayır (cədvəl yüklənib, SSH portu açıqdır, qaydalar boot üçün saxlanılıb, fail2ban-ın ban hərəkəti var) və təsdiq üçün taymeri yenidən qurur (300 s). `confirm` taymeri dayandırır. Taymerdən sonrakı hər xəta geri qaytarmanı dərhal işə salır |
+| `host-setup.sh` | funksiyalar: avtomatik təhlükəsizlik yeniləmələri (`unattended-upgrades`), vaxt sinxronu və Docker log limiti (`daemon.json`; Docker-in işlədiyi parametrlərlə birlikdə `dockerd --validate` ilə yoxlanılır; restart alınmasa köhnə fayl geri qoyulur) üçün aşkarla → qur → təsdiqlə. Bir `[STATE] updates=… time=… docker-logs=…` sətri ilə bitir, onu `lib/hostsetup.js` oxuyur |
+| `host-setup-run.sh` | həmin funksiyaların ətrafında `check` və `apply <siyahı>`. Center onu fayl kimi yükləyir: **Server setup** üçün və təmiz quraşdırma üçün (`install.sh` onu çağırır). `install.sh`-ın içində deyil, çünki o, tək SSH əmri kimi göndərilir və 32 KiB-dan kiçik qalmalıdır |
 | `uninstall.sh` | NovusGate-i silir |
 | `preflight.sh` | heç nə dəyişməzdən əvvəl host-u yoxlayır |
 | `helpers.sh` | `compose`, `apt_get` və başqa ortaq funksiyalar |

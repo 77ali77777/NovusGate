@@ -304,6 +304,9 @@ On a server that runs other Docker containers: with nftables, containers on thei
 
 The way back to iptables is done on the server and restarts Docker: [`docs/runbooks/p3b2-firewall-cutover.md`](./docs/runbooks/p3b2-firewall-cutover.md), "Geri qayıdış".
 
+### Server setup
+A new installation also sets up three things the server needs to run unattended: **automatic security updates**, **time sync** and a **size limit for Docker's logs** (10 MB × 3 files per container). For a server installed earlier: Center → the server's page → **Server setup → Open…**. The check changes nothing; **Set up** switches on only what you tick. The Docker log limit restarts Docker once. Details: [`NovusGate Center/USER_GUIDE.md`](./NovusGate%20Center/USER_GUIDE.md).
+
 ### Updating
 The right order:
 1. Get the new version onto your computer: `git checkout main && git pull`
